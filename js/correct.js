@@ -65,39 +65,69 @@
     return [total, total ** 4 / sum(parts.map(([s, f]) => (f ? s ** 4 / f : 0)))];
   }
 
-  /* y and call: 0 or 1; a: scanner from 0; twice: per rescanned tile one call for each scanner. */
+  /* Share called positive on every scanner, with all rescanned slides and without one slide each. A slide counts alike on
+     every scanner, whatever its number of tiles there: the scans need not show the same tiles. */
+  function calledPositive(twice, slide) {
+    const panel = new Map(), scanners = twice[0].map((_, j) => j);
+    twice.forEach((calls, i) => {
+      if (!panel.has(slide[i])) panel.set(slide[i], { m: scanners.map(() => 0), h: scanners.map(() => 0) });
+      const s = panel.get(slide[i]); calls.forEach((v, j) => { if (v !== null) { s.m[j] += 1; s.h[j] += v; } });
+    });
+    const slides = [...panel.values()].map(({ m, h }) => {
+      if (m.some((v) => !v)) throw new Error("a rescanned slide lacks a scanner");
+      return { m, rate: h.map((v, j) => v / m[j]) };
+    });
+    const whole = scanners.map((j) => sum(slides.map((s) => s.m[j]))), mean = (f) => sum(scanners.map(f)) / scanners.length;
+    const every = scanners.map((b) => scanners.map((j) => sum(slides.map((s) => s.m[b] * s.rate[j]))));
+    return {
+      all: scanners.map((j) => mean((b) => every[b][j] / whole[b])),
+      without: slides.map((s) => scanners.map((j) => mean((b) => (every[b][j] - s.m[b] * s.rate[j]) / (whole[b] - s.m[b])))),
+    };
+  }
+
+  /* Share of the tiles whose call is not the same on all scanners, and its interval. Missing if the scans are not matched. */
+  function changes(twice, slide, interval = 0.95) {
+    const panel = new Map();
+    twice.forEach((calls, i) => {
+      if (calls.some((v) => v === null)) return;
+      if (!panel.has(slide[i])) panel.set(slide[i], { m: 0, h: 0 });
+      const s = panel.get(slide[i]); s.m += 1; s.h += calls.some((c) => c !== calls[0]) ? 1 : 0;
+    });
+    const slides = [...panel.values()], m = sum(slides.map((s) => s.m)), h = sum(slides.map((s) => s.h)), share = h / m;
+    if (slides.length < 2) return { share, low: NaN, high: NaN };
+    const [error, freedom] = jackknife(slides.map((s) => (h - s.h) / (m - s.m))), reach = error * reachOf(interval, freedom);
+    return { share, low: Math.max(0, share - reach), high: Math.min(1, share + reach) };
+  }
+
+  /* y and call: 0 or 1; a: scanner from 0; twice: per rescanned tile one call for each scanner, null where it was not seen. */
   function correct({ y, a, call, slide, twice, twiceSlide, interval = 0.95 }) {
-    const scanners = twice[0].length, own = new Map(), scans = new Map();
+    const scanners = twice[0].length, own = new Map();
     y.forEach((v, i) => {
       if (!own.has(slide[i])) own.set(slide[i], { n: zeros(scanners), k: zeros(scanners) });
       const s = own.get(slide[i]); s.n[v][a[i]] += 1; s.k[v][a[i]] += call[i];
     });
-    twice.forEach((calls, i) => {
-      if (!scans.has(twiceSlide[i])) scans.set(twiceSlide[i], { m: 0, h: Array(scanners).fill(0) });
-      const s = scans.get(twiceSlide[i]); s.m += 1; calls.forEach((v, j) => { s.h[j] += v; });
-    });
-    if (own.size < 2 || scans.size < 2) throw new Error("the interval needs at least two slides in the test and two rescanned slides");
+    if (own.size < 2 || new Set(twiceSlide).size < 2) throw new Error("the interval needs at least two slides in the test and two rescanned slides");
     const add = (list, key) => list.reduce((t, s) => t.map((row, i) => row.map((v, j) => v + s[key][i][j])), zeros(scanners));
-    const slides = [...own.values()], panel = [...scans.values()], whole = add(slides, "n"), right = add(slides, "k");
-    const tiles = sum(panel.map((s) => s.m)), calls = panel[0].h.map((_, j) => sum(panel.map((s) => s.h[j])));
-    const called = calls.map((v) => v / tiles), cov = links(whole), over = overstated(cov, called), reported = accuracy(whole, right);
+    const slides = [...own.values()], whole = add(slides, "n"), right = add(slides, "k"), moved = changes(twice, twiceSlide, interval);
+    const { all: called, without } = calledPositive(twice, twiceSlide);
+    const cov = links(whole), over = overstated(cov, called), reported = accuracy(whole, right);
     const parts = [
       jackknife(slides.map((s) => { const n = minus(whole, s.n); return accuracy(n, minus(right, s.k)) - overstated(links(n), called); })),
-      jackknife(panel.map((s) => -overstated(cov, calls.map((v, j) => (v - s.h[j]) / (tiles - s.m))))),
+      jackknife(without.map((v) => -overstated(cov, v))),
     ];
     const [error, freedom] = together(parts), reach = error * reachOf(interval, freedom);
     const all = y.length, prior = whole.map((r) => sum(r) / all), share = whole[0].map((v, j) => (v + whole[1][j]) / all);
     const rate = whole.map((row, i) => row.map((n, j) => (i ? right[1][j] / n : 1 - right[0][j] / n)));
     return {
       own: reported, corrected: reported - over, low: Math.max(0, reported - over - reach), high: Math.min(1, reported - over + reach),
-      overstated: over, link: linkOf(whole), called, changed: sum(twice.map((v) => (v.some((c) => c !== v[0]) ? 1 : 0))) / twice.length,
+      overstated: over, link: linkOf(whole), called, changed: moved.share, changedLow: moved.low, changedHigh: moved.high,
       reweighted: sum(prior.map((p, i) => p * sum(rate[i].map((v, j) => v * share[j])))), error, freedom, errorTest: parts[0][0], errorRescans: parts[1][0],
       counts: whole,
     };
   }
 
   /* ---- Tables ------------------------------------------------------------------------------------------------------- */
-  const NEEDED = { "own test": ["label", "scanner", "call", "slide"], rescans: ["slide", "tile", "scanner", "call"] };
+  const NEEDED = { "own test": ["label", "scanner", "call", "slide"], rescans: ["slide", "scanner", "call"] };
   const MISSING = new Set(["", "NA", "N/A", "NaN", "nan", "null", "NULL", "None"]);
 
   function parse(text) {
@@ -117,37 +147,71 @@
     return rows.filter((r) => r.some((v) => v.trim() !== "")).map((r) => Object.fromEntries(names.map((k, i) => [k, (r[i] ?? "").trim()])));
   }
 
-  function fromTables(own, rescans, interval = 0.95) {
+  /* The two labels and the scanners of the test. Says in words what does not fit. */
+  function checked(own, rescans) {
     for (const [name, t] of [["own test", own], ["rescans", rescans]]) {
       if (!t.length) throw new Error(`the table of the ${name} is empty`);
       const lacking = NEEDED[name].filter((c) => !(c in t[0]));
       if (lacking.length) throw new Error(`the table of the ${name} has no column ${lacking.join(", ")}`);
-      if (t.some((r) => NEEDED[name].some((c) => MISSING.has(r[c])))) throw new Error(`the table of the ${name} has empty cells`);
+      const used = [...NEEDED[name], "tile"].filter((c) => c in t[0]);
+      if (t.some((r) => used.some((c) => MISSING.has(r[c])))) throw new Error(`the table of the ${name} has empty cells`);
     }
     const labels = [...new Set(own.map((r) => r.label))].sort();
     if (labels.length !== 2) throw new Error(`the correction needs a label with two values, this one has ${labels.length}`);
     const strange = [...new Set([...own, ...rescans].map((r) => r.call))].filter((c) => !labels.includes(c)).sort();
     if (strange.length) throw new Error(`calls have to use the words of the label (${labels.join(", ")}), not ${strange[0]}`);
-    const scanners = [...new Set(own.map((r) => r.scanner))].sort();
-    if (scanners.length < 2) throw new Error("the test holds only one scanner, so it cannot say anything about a link");
+    return [labels, [...new Set(own.map((r) => r.scanner))].sort()];
+  }
+
+  /* The calls on the rescans, one row per tile, with the slide of each row and what was counted and left out. */
+  function seenOn(rescans, scanners, positive) {
+    const code = new Map(scanners.map((s, i) => [s, i])), rows = rescans.filter((r) => code.has(r.scanner)), matched = "tile" in rescans[0];
+    const blank = () => Array(scanners.length).fill(null), yes = (r) => (r.call === positive ? 1 : 0);
+    let full, dropped;
+    if (matched) {
+      const tiles = new Map();
+      rows.forEach((r) => {
+        const key = JSON.stringify([r.slide, r.tile]);
+        if (!tiles.has(key)) tiles.set(key, { slide: r.slide, calls: blank() });
+        const t = tiles.get(key), j = code.get(r.scanner);
+        if (t.calls[j] !== null) throw new Error("a rescanned tile appears twice on the same scanner");
+        t.calls[j] = yes(r);
+      });
+      full = [...tiles.values()].filter((t) => t.calls.every((c) => c !== null)); dropped = tiles.size - full.length;
+      if (!full.length) throw new Error("no rescanned tile was seen on every scanner (if the scans are not matched, leave out the column tile)");
+    } else {
+      const on = new Map();
+      rows.forEach((r) => { if (!on.has(r.slide)) on.set(r.slide, new Set()); on.get(r.slide).add(r.scanner); });
+      const whole = rows.filter((r) => on.get(r.slide).size === scanners.length);
+      if (!whole.length) throw new Error("no rescanned slide was seen on every scanner");
+      full = whole.map((r) => { const calls = blank(); calls[code.get(r.scanner)] = yes(r); return { slide: r.slide, calls }; }); dropped = rows.length - whole.length;
+    }
+    const twiceSlide = full.map((t) => t.slide);
+    return { twice: full.map((t) => t.calls), twiceSlide, rescannedTiles: full.length, rescannedSlides: new Set(twiceSlide).size, dropped, matched };
+  }
+
+  function fromTables(own, rescans, interval = 0.95) {
+    const [labels, scanners] = checked(own, rescans);
+    if (scanners.length < 2) throw new Error("the test holds only one scanner, so there is no link to correct");
     const seen = new Set(rescans.map((r) => r.scanner)), lacking = scanners.filter((s) => !seen.has(s));
     if (lacking.length) throw new Error(`no rescanned tile from scanner ${lacking[0]}`);
-    const code = new Map(scanners.map((s, i) => [s, i])), tiles = new Map();
-    rescans.filter((r) => code.has(r.scanner)).forEach((r) => {
-      const key = JSON.stringify([r.slide, r.tile]);
-      if (!tiles.has(key)) tiles.set(key, { slide: r.slide, calls: Array(scanners.length).fill(null) });
-      const t = tiles.get(key), j = code.get(r.scanner);
-      if (t.calls[j] !== null) throw new Error("a rescanned tile appears twice on the same scanner");
-      t.calls[j] = r.call === labels[1] ? 1 : 0;
-    });
-    const full = [...tiles.values()].filter((t) => t.calls.every((c) => c !== null));
-    if (!full.length) throw new Error("no rescanned tile was seen on every scanner of the test");
+    const code = new Map(scanners.map((s, i) => [s, i])), { twice, twiceSlide, ...about } = seenOn(rescans, scanners, labels[1]);
     const c = correct({
       y: own.map((r) => (r.label === labels[1] ? 1 : 0)), a: own.map((r) => code.get(r.scanner)), call: own.map((r) => (r.call === labels[1] ? 1 : 0)),
-      slide: own.map((r) => r.slide), twice: full.map((t) => t.calls), twiceSlide: full.map((t) => t.slide), interval,
+      slide: own.map((r) => r.slide), twice, twiceSlide, interval,
     });
-    return { ...c, scanners, labels, positive: labels[1], tiles: own.length, slides: new Set(own.map((r) => r.slide)).size, rescannedTiles: full.length,
-      rescannedSlides: new Set(full.map((t) => t.slide)).size, dropped: tiles.size - full.length, interval };
+    return { ...c, scanners, labels, positive: labels[1], tiles: own.length, slides: new Set(own.map((r) => r.slide)).size, ...about, interval };
+  }
+
+  /* The calls that change, for a test whose tiles all come from one scanner. */
+  function oneScanner(own, rescans, interval = 0.95) {
+    const [labels, [home]] = checked(own, rescans), others = [...new Set(rescans.map((r) => r.scanner))].filter((s) => s !== home).sort();
+    if (!others.length || !rescans.some((r) => r.scanner === home)) throw new Error(`the slides have to be scanned on ${home}, as in the test, and on another scanner`);
+    if (!("tile" in rescans[0])) throw new Error("the calls that change can only be counted if a column tile names the same tiles on all scans");
+    const { twice, twiceSlide, ...about } = seenOn(rescans, [home, ...others], labels[1]);
+    if (about.rescannedSlides < 2) throw new Error("the interval needs at least two rescanned slides");
+    return { ...changes(twice, twiceSlide, interval), own: own.filter((r) => r.label === r.call).length / own.length, home, others, tiles: own.length,
+      slides: new Set(own.map((r) => r.slide)).size, ...about, interval };
   }
 
   /* Without an interval, from counts that fit on a slip of paper: tiles by label and scanner, and shares called positive. */
@@ -156,6 +220,6 @@
     return { own, overstated: over, corrected: own - over, link: linkOf(counts), called, counts };
   }
 
-  const api = { correct, fromTables, fromCounts, parse, reachOf, links, linkOf };
+  const api = { correct, fromTables, fromCounts, oneScanner, changes, parse, reachOf, links, linkOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Correct = api;
 })(typeof window !== "undefined" ? window : globalThis);

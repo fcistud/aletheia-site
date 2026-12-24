@@ -19,10 +19,10 @@
   /* ---- Where the number comes from ---- */
   const right = Math.round(A.own * T.own_tiles), called = A.called.map((v) => Math.round(v * T.audit_tiles));
   table(get("counts"), ["Tiles", first, second], [["tumour", 1], ["dermis", 0]].map(([name, y]) => ({ cells: [name, ...T.counts[y].map(String)] })));
-  put("link", `${right} of the ${T.own_tiles} tiles were called correctly: ${pct(A.own, 1)}. Label and scanner go together with a strength of ${fix(A.phi)}, where 1 would be always.`);
+  put("link", `${right} of the ${T.own_tiles} tiles were called correctly: ${pct(A.own, 1)}. Label and scanner go together with a strength of ${fix(A.phi, 3)}, where 1 would be always.`);
   table(get("calls"), ["Tiles", first, second], [{ cells: ["called tumour", ...called.map(String)] }, { cells: ["called dermis", ...called.map((c) => String(T.audit_tiles - c))] }]);
   put("shift", `The same ${T.audit_tiles} tiles, read twice. On the ${home}, where most tumours of the test came from, ${points(Math.abs(A.shift))} points more of them are called tumour.`);
-  put("equation", `${pct(A.own, 1)} − ½ × ${fix(A.phi)} × ${points(A.shift)} points = ${pct(A.corrected, 1)}`);
+  put("equation", `${pct(A.own, 1)} − ½ × ${fix(A.phi, 3)} × ${points(A.shift)} points = ${pct(A.corrected, 1)}`);
 
   /* ---- The ten slides ---- */
   const n = r.calls.length, on = [0, 1].map((k) => r.calls.filter((c) => c[k]).length), changed = r.calls.filter((c) => c[0] !== c[1]).length;

@@ -8,7 +8,7 @@
     shown = d; get("message").hidden = true; get("out").hidden = false;
     get("r-own").textContent = pct(d.own, 1); get("r-corrected").textContent = pct(d.corrected, 1);
     const points = 100 * d.overstated, two = d.called.length === 2, net = d.called[1] - d.called[0], even = balanced(d.counts);
-    get("r-sum").textContent = two && even ? `${pct(d.own, 1)} − ½ × ${fix(Math.abs(d.link))} × ${fix(100 * net * Math.sign(d.link || 1), 1)} points = ${pct(d.corrected, 1)}`
+    get("r-sum").textContent = two && even ? `${pct(d.own, 1)} − ½ × ${fix(Math.abs(d.link), 3)} × ${fix(100 * net * Math.sign(d.link || 1), 1)} points = ${pct(d.corrected, 1)}`
       : `${pct(d.own, 1)} − ${fix(points, 1)} points = ${pct(d.corrected, 1)}${even ? "" : ", with the weights of an uneven test"}`;
     const interval = d.low === undefined ? "" : ` The 95% interval of the corrected accuracy runs from ${pct(d.low, 1)} to ${pct(d.high, 1)}.`;
     get("r-text").textContent = (Math.abs(points) < 0.05 ? "The link between label and scanner does not change this accuracy."
@@ -16,15 +16,20 @@
         : `The link between label and scanner hides ${fix(-points, 1)} points of accuracy.`) + interval;
     const lines = [["Link between label and scanner, from 0 to 1", fix(Math.abs(d.link))], ...d.called.map((v, i) => [`Called “${d.positive}” on ${d.scanners[i]}`, pct(v, 1)])];
     if (d.low !== undefined) {
-      lines.push(["Tiles whose call changes with the scanner", pct(d.changed, 1)]);
+      if (d.matched) lines.push(["Calls that change with the scanner", `${pct(d.changed, 1)} (95% interval ${pct(d.changedLow, 1)} to ${pct(d.changedHigh, 1)})`]);
       if (Number.isFinite(d.reweighted)) lines.push(["From the labels alone, every scanner counted alike", pct(d.reweighted, 1)]);
       lines.push(["Your test", `${d.tiles.toLocaleString("en")} tiles, ${d.slides} slides`], ["Rescanned", `${d.rescannedTiles.toLocaleString("en")} tiles, ${d.rescannedSlides} slides`]);
-      if (d.dropped) lines.push(["Left out, not seen on every scanner", `${d.dropped} tiles`]);
+      if (d.dropped) lines.push(["Left out, not seen on every scanner", `${d.dropped} tile${d.dropped > 1 ? "s" : ""}`]);
       if (points > 0.05 && d.error > 0) lines.push(["What would narrow the interval most", d.errorRescans > d.errorTest ? "more rescanned slides" : "more slides in the test"]);
       if (Math.min(d.slides, d.rescannedSlides) < 5) lines.push(["Take care", "fewer than five slides, so the interval is rough"]);
     }
     get("r-lines").replaceChildren(...lines.map(([k, v]) => { const row = document.createElement("div"); row.append(make("dt", k), make("dd", v)); return row; }));
     Ruler(get("ruler"), d);
+  }
+  /* A test from one scanner has no link. What the rescans still give is a ceiling: a call that stays the same stays right or wrong. */
+  function ceiling(d) {
+    refuse(`This test holds one scanner only, so there is no link to correct. Of the calls on your rescanned slides, ${pct(d.share, 1)} change with the scanner (95% interval ${pct(d.low, 1)} to ${pct(d.high, 1)}). `
+      + `A call that stays the same stays right or wrong. So on tissue like that of these slides, the accuracy on ${d.others.join(" or ")} differs from your ${pct(d.own, 1)} by ${fix(100 * d.high, 0)} points at most, up or down. That is a ceiling, not a forecast.`);
   }
   function refuse(text) { shown = null; get("out").hidden = true; get("message").hidden = false; get("message").textContent = text; }
 
@@ -54,7 +59,10 @@
   const text = { own: null, rescans: null };
   function fromTables() {
     if (text.own === null || text.rescans === null) return refuse(text.own === null && text.rescans === null ? "Choose the two tables, or use our example." : "Now choose the second table.");
-    try { return show(Correct.fromTables(Correct.parse(text.own), Correct.parse(text.rescans))); } catch (e) { return refuse(`This cannot be corrected: ${e.message}.`); }
+    try {
+      const own = Correct.parse(text.own), rescans = Correct.parse(text.rescans);
+      return new Set(own.map((r) => r.scanner)).size === 1 && own[0].scanner ? ceiling(Correct.oneScanner(own, rescans)) : show(Correct.fromTables(own, rescans));
+    } catch (e) { return refuse(`This cannot be corrected: ${e.message}.`); }
   }
   for (const k of ["own", "rescans"]) get(`file-${k}`).addEventListener("change", async (e) => { const f = e.target.files[0]; text[k] = f ? await f.text() : null; fromTables(); });
   get("load").addEventListener("click", async () => {

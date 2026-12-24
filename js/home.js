@@ -24,7 +24,7 @@
     ["own", "corrected", "accuracy"].forEach((k) => { get(k).textContent = pct(d[k]); });
     get("link-text").textContent = d.dose === 0 ? "Here the model has seen both tissues equally often from both scanners." : d.dose === 1 ? "Here every tumour the model has seen came from one scanner and all other tissue from the second one."
       : `Here ${pct(share)} of the tumours the model has seen came from the ${ex.scanners[tumour]}, and ${pct(share)} of the other tissue from the second scanner.`;
-    get("sum").textContent = `${pct(d.own, 1)} − ½ × ${fix(d.phi)} × ${fix(100 * d.shift, 1)} points = ${pct(d.corrected, 1)}, with a 95% interval from ${pct(d.low)} to ${pct(d.high)}`;
+    get("sum").textContent = `${pct(d.own, 1)} − ½ × ${fix(d.phi, 3)} × ${fix(100 * d.shift, 1)} points = ${pct(d.corrected, 1)}, with a 95% interval from ${pct(d.low)} to ${pct(d.high)}`;
     slider.setAttribute("aria-valuetext", `link ${d.dose}: own test ${pct(d.own)}, corrected ${pct(d.corrected)}, true ${pct(d.accuracy)}`);
     drawRuler();
   }

@@ -54,7 +54,7 @@
     <div><h3 style="margin-bottom:0.9rem">With fewer slides, complete link</h3><div id="fix-slides"></div>
       <p class="small" style="margin-top:0.9rem">Harmful shortcuts found and clean twins flagged for links of 0.5 or more. Tumour or dermis / which group of slides.</p></div>
     <div><h3 style="margin-bottom:0.9rem">On other data, complete link</h3><div id="fix-other"></div>
-      <p class="small" style="margin-top:0.9rem">Between hospitals no slide exists twice, so tissue outside the task takes the place of the rescans. For lymph node there is none. The first three rows use other tissue scanned on every device.</p></div>
+      <p class="small" style="margin-top:0.9rem">None of our slides was scanned in two hospitals, so tissue outside the task takes the place of the rescans. For lymph node there is none. The first three rows use other tissue scanned on every device.</p></div>
   </div>
   <h3 style="margin:3rem 0 0.9rem">Seven conditions</h3>
   <p style="max-width:44rem">We derived the correction late, after the first encoder of the second study (DINOv2-B). Before we looked at the other four we wrote down what would have to hold. A condition counts as confirmed when it holds for at least three of these four. All of them read the same slides, so this confirms the arithmetic for other encoders, not for other tissue.</p>
@@ -67,13 +67,13 @@
   <div id="audit-table"></div>
   <p class="small" style="margin-top:1rem;max-width:52rem">Tumour or dermis / which group of slides. “Blind”: the audit needs tiles that go against the link, and there are none. A dash: not possible, or no reading. <span id="alarm-note"></span></p>
   <h3 style="margin:3rem 0 0.9rem">Choosing between models</h3>
-  <p style="max-width:44rem">Thirteen ways to train on the same tiles: as usual, repaired in different ways, or badly. Each reading picks one. How often does it prefer the better of two, and how accurate is its choice?</p>
+  <p style="max-width:44rem">Up to thirteen ways to train on the same tiles: as usual, repaired in different ways, or badly. Only pairs at least five points apart count. Each reading picks one. How often does it prefer the better of two, and how accurate is its choice?</p>
   <div id="choice-table" style="margin-top:1.2rem"></div>
 </section>
 
 <section class="wrap" id="own">
   <h2>Reading the embeddings instead</h2>
-  <p class="lead" style="margin:0.9rem 0 1.6rem">With access to the embeddings, the ten slides can also be read by erasing what differs between their scans, and that repairs the model. A plan with six rules was fixed before any encoder had seen these slides: public scans of 44 skin tumours of dogs, each made on five scanners.</p>
+  <p class="lead" style="margin:0.9rem 0 1.6rem">With access to the embeddings, the ten slides can also be read by erasing what differs between their scans. The erasure also repairs the model, which then has to be tested on other slides. A plan with six rules was fixed before any encoder had seen these slides: public scans of 44 skin tumours of dogs, each made on five scanners.</p>
   <div id="own-rules"></div>
   <p class="small" style="margin-top:0.9rem;max-width:52rem">Every rule is judged on two tasks and has to hold on each one that a shortcut can harm. The last rule tests our own method: if it held, a laboratory can find shortcuts by running the model on both scans, and needs the erasure only for the repair. That comparison has a price. It also flags models that saw a single scanner in training and merely react to a second one: at worst <span data-fact="own_quiet_plain">17–60%</span> of them, depending on the encoder. The reading of the training tiles flags <span data-fact="own_quiet_reading">0%</span>.</p>
   <p class="small" style="margin-top:0.9rem;max-width:52rem">The rules borrow their cut-off from the first study. For ten slides it is strict: false alarms are rare, and weaker shortcuts slip through. Among models that lose five points on tiles going against the shortcut, it finds <span data-fact="own_hard_found">83–100%</span>. A cut-off made for this reading finds <span data-fact="own_cut_found">99–100%</span> of them and flags <span data-fact="own_cut_flagged">3–8%</span> of clean models. We added this comparison after the first results.</p>

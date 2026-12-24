@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aletheia: how much of the accuracy is the scanner?</title>
-<meta name="description" content="A pathology model can learn the scanner instead of the disease. Ten slides scanned on both scanners tell how much of its reported accuracy that is, without a single label.">
+<meta name="description" content="A pathology model can learn the scanner instead of the disease. Ten slides scanned on both scanners tell how much of its reported accuracy that is. Nobody has to label them.">
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -77,8 +77,8 @@
   </div>
   <div class="split" style="margin-top:2.6rem">
     <div class="stack">
-      <p>It needs a table of label against scanner, and the model’s calls on ten slides scanned twice. No labels on those slides, no weights, no embeddings, no help from the vendor.</p>
-      <p>The arithmetic is exact for any model that answers yes or no. One thing has to be assumed: the scanner moves the calls on your ten slides as it does on the tissue of the test. So rescan slides of the kind that the test holds.</p>
+      <p>It needs a table of your test by label and scanner, and the model’s calls on ten slides scanned twice. No labels on those slides, no weights, no embeddings. If you bought the model, ask the vendor for the table.</p>
+      <p>The arithmetic is exact for any model that answers yes or no. One thing has to be assumed: the scanner moves the calls on your ten slides as it does on the tissue of the test. So take slides of the kind that the test holds, with both answers in about equal shares. The two scans need not be aligned.</p>
       <p><a href="correct.html">Try it with your own numbers</a></p>
     </div>
     <details class="proof" open><summary>Why it is exact</summary>
@@ -99,7 +99,7 @@
         <div><dt>Distance from the truth</dt><dd class="what">Mean error of one corrected accuracy at a complete link. The developer’s own test is off by <span data-fact="off_own">38</span> points.</dd><dd class="value num"><span data-fact="off_corrected">3</span><small>points</small></dd></div>
         <div><dt>Harmful shortcuts found</dt><dd class="what">Models that lost five points or more to the link, and whose test the correction lowers by five points or more.</dd><dd class="value num"><span data-fact="found">99.7–100%</span></dd></div>
         <div><dt>False alarms</dt><dd class="what">Clean twins whose test it lowers as much, for links of 0.5 or more. When the link is complete it is <span data-fact="flagged_complete">4.5%</span>. Their calls move with the scanner, too, only less.</dd><dd class="value num"><span data-fact="flagged">2%</span></dd></div>
-        <div><dt>Better of two models preferred</dt><dd class="what">Thirteen ways to train on the same tiles, complete link. The own test prefers the better one in <span data-fact="choice_own">31%</span> of pairs.</dd><dd class="value num"><span data-fact="choice_corrected">94%</span></dd></div>
+        <div><dt>Better of two models preferred</dt><dd class="what">Twelve ways to train on the same tiles, complete link, pairs at least five points apart. The own test prefers the better one in <span data-fact="choice_own">31%</span> of them.</dd><dd class="value num"><span data-fact="choice_corrected">94%</span></dd></div>
       </dl>
     </div>
     <figure>
@@ -116,11 +116,11 @@
   <h2 style="max-width:22em">The same models, audited in other ways</h2>
   <p class="lead" style="margin:1rem 0 2rem">When the link is complete, the developer’s own labels can no longer tell a good model from a bad one. Ten slides scanned twice still can.</p>
   <div id="audit-table"></div>
-  <p class="small" style="margin-top:1.1rem;max-width:58rem">Means over two tasks, DINOv2-B. “Blind”: the test holds no tile that goes against the link, so there is nothing to compare. Better of two: 50% is guessing. The versions of published methods are ours. We ran the same tests on encoders that we may use for research only. Those <a href="results.html">results have their own page</a>.</p>
+  <p class="small" style="margin-top:1.1rem;max-width:58rem">Means over two tasks, DINOv2-B. “Blind”: the test holds no tile that goes against the link, so there is nothing to compare. Better of two: of pairs at least five points apart, and 50% is guessing. The versions of published methods are ours. We ran the same tests on encoders that we may use for research only. Those <a href="results.html">results have their own page</a>.</p>
 </section>
 
 <section class="wrap" id="repair">
-  <h2>The same slides help to repair the model</h2>
+  <h2>Ten more slides repair the model</h2>
   <figure style="margin-top:1.8rem">
     <div class="scroll"><div class="strip-five"><div class="names"><span>Aperio CS2</span><span>Aperio GT450</span><span>Hamamatsu S210</span><span>Hamamatsu 2.0-HT</span><span>3DHISTECH P1000</span></div>
     <img src="img/skin.webp" width="1144" height="454" alt="Two squares of tissue, one of tumour and one of dermis, each shown as five scanners see the same glass slide. The colours differ strongly." loading="lazy"></div></div>
@@ -130,7 +130,7 @@
     <div class="stack">
       <p>The plain way works: scan ten of the training slides on the other scanner as well, add them, and train again. With a complete link this wins back <span data-fact="won_added_skin">99.8%</span> of the lost accuracy for tumour or dermis, and <span data-fact="won_added_groups">75%</span> in a harder, artificial task.</p>
       <p>If the training tiles are gone, erase from the embeddings what differs between the two scans. That wins back <span data-fact="won_erased_skin">96%</span> and <span data-fact="won_erased_groups">87%</span>.</p>
-      <p>A repair is not perfect. With a complete shortcut, <span data-fact="flips_linked">61–85%</span> of the calls changed when only the scanner changed. After the repair it was <span data-fact="flips_repaired">12–28%</span>, and <span data-fact="flips_never">9–19%</span> for models that never had the shortcut. So correct the test of a repaired model as well.</p>
+      <p>A repair is not perfect. With a complete shortcut, <span data-fact="flips_linked">61–85%</span> of the calls changed when only the scanner changed. After the repair it was <span data-fact="flips_repaired">12–28%</span>, and <span data-fact="flips_never">9–19%</span> for models that never had the shortcut. So correct the test of a repaired model as well, and use ten slides that did not teach it. On those that did, it looks better than it is.</p>
     </div>
     <figure>
       <p class="chart-title">How many slides does a repair take?</p>
@@ -144,12 +144,12 @@
 <section class="wrap" id="limits">
   <h2>Where it stops</h2>
   <div class="six">
-    <div><h3>Between hospitals</h3><p>There the patients differ too, and no slide exists twice. We tried tissue outside the task instead. In one of two tasks the corrected accuracy came out far too low.</p></div>
+    <div><h3>Other tissue on the ten slides</h3><p>They must show the kind of tissue that the test holds. With ten pieces of other organs, the correction went more than ten points too far for two of four encoders. Between hospitals, where none of our slides was scanned twice, it did so in one of two tasks.</p></div>
     <div><h3>Losses that nobody planted</h3><p>Models lose accuracy at new hospitals for many reasons. Our readings followed such losses only weakly, no better than the model’s own low confidence did.</p></div>
     <div><h3>Our own predictions</h3><p>We fixed <span data-fact="rules">22</span> rules in two time-stamped plans before we analysed these encoders. <span data-fact="rules_outcome">With two of five encoders in, none have held, five have failed and seventeen are open</span>. <a href="results.html#predictions">See all of them</a>. The correction came later and had seven conditions of its own.</p></div>
     <div><h3>One change of scanner</h3><p>Ten slides scanned on two scanners say nothing about a third one, or about a laboratory whose staining differs too.</p></div>
     <div><h3>Equipment only</h3><p>A shortcut through age, sex, biopsy type or a pen mark needs a different test.</p></div>
-    <div><h3>Dogs, tiles, small models</h3><p>Skin tumours of dogs, single tiles at low magnification, small classifiers on frozen encoders. Human slides with labels and several scanners are the next test. This is research, not a medical device.</p></div>
+    <div><h3>Dogs, tiles, small models</h3><p>Skin tumours of dogs, about eighteen tiles from each slide at low magnification, small classifiers on frozen encoders. A model with one answer per slide needs about a hundred slides instead of ten, by our calculation. Human slides with labels and several scanners are the next test.</p></div>
   </div>
   <p class="small" style="margin-top:2.2rem">Where this began: in March 2026 we published an audit that sorted a model’s features into “biology” and “artefact”. That recipe almost never raises the alarm, as the table above shows. <a href="archive/index.html">Read it, with its correction</a>.</p>
 </section>
@@ -168,9 +168,9 @@
       </div>
       <div class="split even">
         <div><h3>What we need</h3>
-          <ul class="plain"><li>Your test: label, scanner and call for every slide or tile</li><li>The model’s calls on ten of your slides, scanned on both scanners. The slides stay with you</li><li>For a repair: the encoder’s output for your training tiles</li></ul></div>
+          <ul class="plain"><li>Your test: label, scanner and call for every slide or tile</li><li>The model’s calls on ten of your slides, with both answers on them, scanned on both scanners. The slides stay with you</li><li>For a repair: the encoder’s output for your training tiles</li></ul></div>
         <div><h3>What you get</h3>
-          <ul class="plain"><li>Your accuracy without the scanner, with a 95% interval</li><li>Which of your candidate models to use</li><li>If needed, a repaired classifier, corrected and tested again</li></ul></div>
+          <ul class="plain"><li>Your accuracy without the scanner, with a 95% interval. If your test holds one scanner only: how far the accuracy can move on a second one</li><li>Which of your candidate models to use</li><li>After a repair, the same measurement again, on ten other slides</li></ul></div>
       </div>
     </div>
   </div>

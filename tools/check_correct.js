@@ -1,10 +1,11 @@
-/* node tools/check_correct.js : the calculator against results of the Python version (python -m aletheia.correct).
-   tools/correct_cases.json holds random tables with two to four scanners, in three file formats, and what Python says. */
-const path = require("path"), Correct = require("../js/correct.js"), cases = require(path.join(__dirname, "correct_cases.json"));
+/* node tools/check_correct.js [FILE] : the calculator against results of the Python version (python -m aletheia.correct).
+   tools/correct_cases.json holds random tables with one to four scanners, matched or not, in three file formats, and what
+   Python says. */
+const path = require("path"), Correct = require("../js/correct.js"), cases = require(path.resolve(process.argv[2] || path.join(__dirname, "correct_cases.json")));
 let largest = 0, wrong = 0;
 cases.forEach((c, i) => {
   let mine;
-  try { mine = Correct.fromTables(Correct.parse(c.own), Correct.parse(c.rescans), c.interval); } catch (e) { mine = { refused: e.message }; }
+  try { mine = Correct[c.single ? "oneScanner" : "fromTables"](Correct.parse(c.own), Correct.parse(c.rescans), c.interval); } catch (e) { mine = { refused: e.message }; }
   for (const [key, theirs] of Object.entries(c.out)) {
     [theirs].flat().forEach((v, j) => {
       const w = [mine[key]].flat()[j], number = typeof v === "number", off = number ? Math.abs(v - w) : 0;
