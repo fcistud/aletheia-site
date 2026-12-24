@@ -2,3 +2,6 @@
 # encoder was analysed. The plan is in the repository fcistud/aletheia, commit 3c5227ba2346080b5df3eee9fd9f5243332ab15f.
 # Check it with: sha256sum -c plan.sha256
 194a6af25b3a33f6fb8042e224efa500824b5dfc92e9b081e89abda9d19e54eb  PROTOCOL.md
+# The second plan (protocol/LOCAL_PANEL.md, version 1.0), pushed on 24 December 2026 before any encoder was run on the
+# slides it uses. Commit 79b5805a7f7ffa0319a9d8ec30ea4452c5482066.
+8815429411f9b899db00e7170539d49eb8433fa63fea2b59c8314118e5581268  LOCAL_PANEL.md
