@@ -1,24 +1,34 @@
-/* Sample report: fills the document from the audit data (experiments/sample_audit.py). */
+/* Sample report: fills the document from the audit data (experiments/site_correction.py). */
 (function () {
   const { el, canvas, scale, hoverable, table, onResize, css, pct, fix } = Chart;
-  const r = window.REPORT, T = r.task, M = r.method, get = (id) => document.getElementById(id);
-  const A = r.models.linked, R = r.models.repaired, B = r.models.clean, [first, second] = T.scanners;
+  const r = window.REPORT, T = r.task, M = r.method, A = r.models.linked, R = r.models.repaired, B = r.models.clean, [first, second] = T.scanners;
+  const get = (id) => document.getElementById(id), put = (id, text) => { get(id).textContent = text; }, points = (v, d = 1) => fix(100 * v, d);
   const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"], word = (n) => WORDS[n] || String(n), Word = (n) => word(n).replace(/^./, (c) => c.toUpperCase());
-  const text = { ...T, encoder: r.encoder, licence: r.licence, name: r.name, scanners: `${first} and ${second}`, first, second, panel_slides: Word(T.panel_slides), test_slides: Word(T.test_slides), cutoff: fix(M.cutoff),
-    date: new Date(r.date + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) };
+  const home = T.scanners[T.tumour_from], away = T.scanners[1 - T.tumour_from], range = (m) => `${pct(m.low)} to ${pct(m.high)}`;
+  const text = { ...T, encoder: r.encoder.replace("-", "\u2011"), licence: r.licence, of: r.of, scanners: `${first} and ${second}`, first: first.replace("-", "\u2011"), second: second.replace("-", "\u2011"), home, away, audit_slides: Word(T.audit_slides), own_slides: word(T.own_slides),
+    train_slides: word(T.train_slides), linked: pct((1 + T.dose) / 2), date: new Date(r.date + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) };
   document.querySelectorAll("[data-r]").forEach((n) => { n.textContent = text[n.dataset.r]; });
 
-  const flagged = A.reading > M.cutoff, linked = pct((1 + T.dose) / 2);
-  get("outcome-mark").textContent = flagged ? "Model A: flagged" : "Model A: not flagged";
-  if (flagged) get("outcome-mark").dataset.flag = "";
-  get("headline").textContent = `When only the scanner changes, ${pct(A.calls)} of model A’s calls change. After our repair it is ${pct(R.calls)}, and ${pct(B.calls)} for its clean twin, model B.${flagged ? "" : " Even so, this audit missed a shortcut that we know is there."}`;
-  get("twin").textContent = `We planted the shortcut: ${linked} of model A’s tumour tiles came from one scanner and ${linked} of its dermis tiles from the other. Model B is its clean twin: same task, same number of tiles, no link. In a customer audit there is one model, and the link, if any, is unknown.`;
-  table(get("outcome"), ["", "Model A", "A, repaired", "Model B (clean)"], [
-    ["Accuracy in the developer’s own test, with the same link", "internal"],
-    ["Accuracy on new slides, both scanners", "balanced"],
-    ["Accuracy on tiles that go against the link", "conflicting"],
-    ["Calls that change with the scanner", "calls"],
-  ].map(([name, k]) => ({ cells: [name, ...[A, R, B].map((m) => pct(m[k], 1))] })));
+  /* ---- Result ---- */
+  const over = A.own - A.corrected, harmful = over >= 0.05;
+  put("headline", harmful ? `${points(over)} of the ${points(A.own)} points come from the link between tumour and scanner. Without it this model is right on about ${pct(A.corrected)} of the tiles.`
+    : "The link between tumour and scanner adds less than five points to this accuracy.");
+  put("own", pct(A.own, 1)); put("corrected", pct(A.corrected, 1)); put("accuracy", pct(A.accuracy, 1)); put("interval", `95% interval ${range(A)}`);
+  put("known", `A customer audit ends with the second number. Here we could check it: the third one was measured on ${word(T.other_slides)} further slides, on both scanners, with tumour and scanner not linked. The audit never saw them.`);
+
+  /* ---- Where the number comes from ---- */
+  const right = Math.round(A.own * T.own_tiles), called = A.called.map((v) => Math.round(v * T.audit_tiles));
+  table(get("counts"), ["Tiles", first, second], [["tumour", 1], ["dermis", 0]].map(([name, y]) => ({ cells: [name, ...T.counts[y].map(String)] })));
+  put("link", `${right} of the ${T.own_tiles} tiles were called correctly: ${pct(A.own, 1)}. Label and scanner go together with a strength of ${fix(A.phi)}, where 1 would be always.`);
+  table(get("calls"), ["Tiles", first, second], [{ cells: ["called tumour", ...called.map(String)] }, { cells: ["called dermis", ...called.map((c) => String(T.audit_tiles - c))] }]);
+  put("shift", `The same ${T.audit_tiles} tiles, read twice. On the ${home}, where most tumours of the test came from, ${points(Math.abs(A.shift))} points more of them are called tumour.`);
+  put("equation", `${pct(A.own, 1)} − ½ × ${fix(A.phi)} × ${points(A.shift)} points = ${pct(A.corrected, 1)}`);
+
+  /* ---- The ten slides ---- */
+  const n = r.calls.length, on = [0, 1].map((k) => r.calls.filter((c) => c[k]).length), changed = r.calls.filter((c) => c[0] !== c[1]).length;
+  Band(get("pairs"), n).mark(r.calls);
+  put("band-text", `One tile from each of the ${word(n)} slides, drawn at random. A frame means that model A calls it tumour. It changes its mind on ${word(changed)} of ${word(n)}, although only the scanner is different.`);
+  get("pairs").setAttribute("aria-label", `${Word(n)} pieces of tissue, each as two scanners see it. Model A calls ${on[0]} of them tumour on the ${first} and ${on[1]} on the ${second}.`);
 
   /* One row per slide: share of tiles called tumour on either scanner. The line between the dots is the scanner's doing. */
   function slides() {
@@ -41,50 +51,35 @@
     });
   }
 
-  function gauge() {
-    const host = get("gauge"), w = host.clientWidth, h = 118, left = w < 520 ? 0 : 96, svg = canvas(host, w, h, `Reading of model A ${fix(A.reading)}, model B ${fix(B.reading)}, cut-off ${fix(M.cutoff)}`);
-    const hi = Math.max(0.2, Math.ceil(Math.max(A.reading, B.reading, M.cutoff) * 12) / 10), x = scale(0, hi, left, w - 48);
-    [["Model A", A.reading, "--shortcut"], ["Model B", B.reading, "--quiet"]].forEach(([name, v, colour], i) => {
-      const y = 28 + i * 34, end = x(Math.max(v, 0));
-      el("text", { x: 0, y: y + (left ? 13 : -4), class: "strong" }, svg, name);
-      if (v > 0) el("path", { d: `M${x(0)} ${y}H${Math.max(x(0), end - 4)}a4 4 0 0 1 4 4V${y + 14}a4 4 0 0 1 -4 4H${x(0)}Z`, fill: css(colour) }, svg);
-      el("text", { x: end + 8, y: y + 14, class: "strong" }, svg, fix(v));
-    });
-    el("line", { x1: x(M.cutoff), x2: x(M.cutoff), y1: 14, y2: 88, class: "limit" }, svg);
-    el("text", { x: x(M.cutoff) + 5, y: 14 }, svg, `cut-off ${fix(M.cutoff)}`);
-    [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8].filter((t) => t <= hi).forEach((t) => el("text", { x: x(t), y: 110, "text-anchor": t ? "middle" : "start" }, svg, t.toFixed(1)));
-  }
+  /* ---- After a repair ---- */
+  put("repair", `From the features of model A’s training tiles we erased what differs between the two scans of the ten slides, and trained the classifier again. Its own test falls from ${pct(A.own, 1)} to ${pct(R.own, 1)}, and what is left holds: ${pct(R.corrected, 1)} after the correction, ${pct(R.accuracy, 1)} on the other slides.`);
+  table(get("models"), ["", "Model A", "A, repaired", "Model B (clean)"], [
+    ["Accuracy in the reported test", (m) => pct(m.own, 1)],
+    ["Corrected accuracy", (m) => pct(m.corrected, 1)],
+    ["Its 95% interval", range],
+    ["Accuracy on other slides", (m) => pct(m.accuracy, 1)],
+    ["Calls that change with the scanner", (m) => pct(m.changed, 1)],
+  ].map(([name, f]) => ({ cells: [name, ...[A, R, B].map(f)] })));
+  put("twin", `Model B is the clean twin: same task, same number of training tiles, no link between tumour and scanner. All three read the same tiles. The intervals of the last two are wide because the reported test holds only ${word(T.own_slides)} slides.`);
 
-  [["Clean models flagged by mistake", `On the least favourable pair of scanners: ${pct(M.clean_worst)}`, pct(M.clean_flagged)],
-   ["Harmful shortcuts found", `Of ${M.harmful} models that lost at least 5 points of accuracy to a planted link`, pct(M.found)],
-   ["Detection limit", M.lod === null ? "No link, however strong, is revealed by 95% of models" : "Weakest link that at least 95% of models reveal, from 0 to 1. Weaker links are missed more often, so silence is no proof.", M.lod === null ? "not reached" : fix(M.lod, 1)],
-   ["Lost accuracy won back by the repair", "Mean over all pairs of scanners, for a complete link", pct(M.won)]].forEach(([name, what, value]) => {
+  [["Distance from the truth", `Mean over ${M.models} models with a link of this strength. The reported accuracy is off by ${points(M.off_own)} points.`, points(M.off), "points"],
+   ["Interval holds the truth", "It should be 95%. The error of the measured truth is taken into account.", pct(M.covered)],
+   ["False alarms", `Clean models whose accuracy the correction lowers by five points or more, of ${M.clean.toLocaleString("en")}`, pct(M.flagged)],
+   ["Harmful shortcuts found", `Of ${M.harmful} models that lost at least five points of accuracy to a planted link`, pct(M.found)],
+   ["Lost accuracy won back by the repair", "Mean over all pairs of scanners, for a complete link", pct(M.won)]].forEach(([name, what, value, unit]) => {
     const row = document.createElement("div");
-    [["dt", name, ""], ["dd", what, "what"], ["dd", value, "value num"]].forEach(([tag, t, c]) => { const n = document.createElement(tag); n.textContent = t; if (c) n.className = c; row.appendChild(n); });
+    [["dt", name, ""], ["dd", what, "what"], ["dd", value, "value num"]].forEach(([tag, t, c]) => { const e = document.createElement(tag); e.textContent = t; if (c) e.className = c; row.appendChild(e); });
+    if (unit) { const u = document.createElement("small"); u.textContent = unit; row.lastChild.appendChild(u); }
     get("trust").appendChild(row);
   });
 
-  /* Pictures */
-  const ex = r.examples, kind = (tumour) => (tumour ? "tumour" : "dermis");
-  if (ex.calls.length) {
-    const same = [0, 1].every((k) => ex.calls.every((c) => c[k] === ex.calls[0][k]));
-    get("pictures-text").textContent = `Each column is one piece of tissue. ${same ? `Model A calls all the upper pictures ${kind(ex.calls[0][0])} and all the lower ones ${kind(ex.calls[0][1])}.` : "Model A calls the two pictures differently."} One tile per slide, drawn at random among those whose call changes.`;
-    const box = document.createElement("div"), names = document.createElement("div"), img = document.createElement("img");
-    box.className = "flips"; names.className = "names";
-    T.scanners.forEach((s, k) => { const d = document.createElement("div"), b = document.createElement("b"); b.textContent = s; const row = document.createElement("span"); row.className = "row"; row.textContent = k ? "Lower row: " : "Upper row: "; d.append(row, b, same ? `called ${kind(ex.calls[0][k])}` : ""); names.appendChild(d); });
-    img.src = "img/flips.webp"; img.width = ex.size * ex.calls.length; img.height = ex.size * 2;
-    img.alt = `${ex.calls.length} pieces of tissue, each shown as scanned by the ${first} and the ${second}. The upper pictures are called ${ex.calls.map((c) => kind(c[0])).join(", ")}, the lower ones the opposite.`;
-    box.append(names, img); get("pictures").appendChild(box);
-  } else get("pictures-section").remove();
+  (harmful ? [
+    `Report ${pct(A.corrected)} for model A, not ${pct(A.own)}. A test with the same link cannot show the difference.`,
+    R.corrected - A.corrected >= 0.05 ? `Use the repaired classifier instead, once it has passed a test on new patients scanned on both scanners.` : "Do not rely on the repair. It wins back less than five points.",
+    "For the next version, collect tumour and dermis from both scanners.",
+    "Repeat the audit when a scanner, its software or the encoder changes.",
+  ] : ["The correction finds no harmful link. That says nothing about other shortcuts.", "Repeat the audit when a scanner, its software or the encoder changes."])
+    .forEach((t) => { const li = document.createElement("li"); li.textContent = t; get("next").appendChild(li); });
 
-  // Below half of the loss, the second plan calls a repair failed.
-  const won = (R.balanced - A.balanced) / (B.balanced - A.balanced), gain = `from ${pct(A.balanced, 1)} to ${pct(R.balanced, 1)}`;
-  const repair = won >= 1 / 2 ? `Use the repaired classifier in its place, once it has passed a test on both scans of new patients. Here such a test was possible: accuracy rose ${gain}, against ${pct(B.balanced, 1)} for model B.`
-    : `Do not rely on the repair. Accuracy on new slides went ${gain}, while model B reaches ${pct(B.balanced, 1)}.`;
-  const next = flagged
-    ? ["Do not use model A on the strength of its own test. That test repeats the link and hides the fault.", repair, "For the next version, collect tumour and dermis from both scanners.", "Repeat the audit when a scanner, its software or the encoder changes."]
-    : ["Treat the silence with care: the link was real and this audit did not find it.", "Test on slides from both scanners in which scanner and label are not linked before any release."];
-  next.forEach((t) => { const li = document.createElement("li"); li.textContent = t; get("next").appendChild(li); });
-
-  onResize(() => { slides(); gauge(); });
+  onResize(() => { Ruler(get("ruler"), { own: A.own, corrected: A.corrected, accuracy: A.accuracy, low: A.low, high: A.high }); slides(); });
 })();

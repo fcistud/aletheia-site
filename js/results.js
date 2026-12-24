@@ -1,6 +1,6 @@
 /* Results explorer: one row of filters drives the charts and tables below it. */
 (function () {
-  const { el, canvas, scale, path, tip, hideTip, hoverable, table, onResize, css, pct, fix, bar } = Chart;
+  const { el, canvas, scale, path, tip, hideTip, hoverable, table, onResize, css, pct, fix, bar } = Chart, trial = window.RESULTS.trial;
   const res = window.RESULTS, NAMES = window.READOUTS, FAMILIES = window.FAMILIES;
   const get = (id) => document.getElementById(id), encoder = get("encoder"), family = get("family");
   const option = (parent, value, text) => { const o = document.createElement("option"); o.value = value; o.textContent = text; parent.appendChild(o); };
@@ -36,12 +36,21 @@
     L5: "The reading stays silent when tissue is the confounder",
     L6: "Simply comparing the model’s outputs on both scans finds the shortcuts as well",
   };
+  const CONDITIONS = {
+    C1: "Corrected accuracy: for every way of training within 3 points of the truth on average (link 0.8 and 1)",
+    C2: "It prefers the better of two models in at least 80% of pairs at a complete link, and more often than the own test and the count of changed calls",
+    C3: "It lowers the test by 5 points or more for at least 80% of harmful shortcuts, and for at most 10% of clean twins",
+    C4: "At a complete link it is off by at most 6 points for a single model",
+    E1: "Lower bound: within 3 points of the truth on average for models trained as usual (link 0.8 and 1)",
+    E2: "Lower bound: prefers the better of two models, as above",
+    E3: "Lower bound: for no way of training more than 3 points above the truth",
+  };
   const GROUPS = { P1: "Primary", S1: "Secondary", N1: "New slides, not used in development" };
   /* One row per prediction, one column per encoder. */
-  function predictions(host, texts, judged, groups = {}) {
+  function predictions(host, texts, judged, groups = {}, title = ["Prediction", "Supported"]) {
     const names = Object.keys(res.encoders), wrap = document.createElement("div"); wrap.className = "scroll";
     const t = document.createElement("table"), head = t.createTHead().insertRow();
-    ["Prediction", ...names.map((n) => res.encoders[n].name), "Supported"].forEach((h) => { const th = document.createElement("th"); th.scope = "col"; th.textContent = h; head.appendChild(th); });
+    [title[0], ...names.map((n) => res.encoders[n].name), title[1]].forEach((h) => { const th = document.createElement("th"); th.scope = "col"; th.textContent = h; th.style.whiteSpace = "nowrap"; head.appendChild(th); });
     const body = t.createTBody();
     const mark = (cell, holds, yes, no, none) => {
       const m = document.createElement("span"), open = holds === null;
@@ -49,7 +58,7 @@
     };
     Object.entries(texts).forEach(([id, text]) => {
       if (groups[id]) { const line = body.insertRow(), c = document.createElement("th"); c.colSpan = names.length + 2; c.scope = "rowgroup"; c.className = "group"; c.textContent = groups[id]; line.appendChild(c); }
-      const h = judged[Object.keys(judged).find((k) => k.startsWith(id + " "))], row = body.insertRow();
+      const h = judged[id] || judged[Object.keys(judged).find((k) => k.startsWith(id + " "))], row = body.insertRow();
       const th = document.createElement("th");
       th.scope = "row"; th.textContent = text; th.style.minWidth = "17rem"; th.style.fontWeight = 400; row.appendChild(th);
       names.forEach((n) => mark(row.insertCell(), h.holds[n], "Held", "Failed", "Not judged")); // too little harm to judge
@@ -73,6 +82,7 @@
       el("text", { x: left + 6, y: sy(limit) - 7 }, svg, `cut-off ${fix(limit, 3)}`);
     }
     series.forEach((s) => {
+      if (s.dots) { s.values.forEach((v, i) => el("circle", { cx: sx(x[i]), cy: sy(v), r: 5, fill: css(s.colour), stroke: css("--page"), "stroke-width": 2 }, svg)); return; }
       el("path", { d: path(x.map(sx), s.values.map(sy)), fill: "none", stroke: css(s.colour), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
       el("circle", { cx: sx(x.at(-1)), cy: sy(s.values.at(-1)), r: 5, fill: css(s.colour), stroke: css("--page"), "stroke-width": 2 }, svg);
     });
@@ -114,7 +124,7 @@
     get("flag-sub").textContent = silent ? "Every flag here is a false alarm: the imbalance is biological" : "A flag at link strength 0 is a false alarm";
     table(get("dose-table"), ["Link strength", "Developer’s test", "Unlinked", "Harmful", "Mean reading", "Clean twins", "Above cut-off", "Clean twins above"],
       d.dose.map((x, i) => ({ cells: [String(x), pct(t.internal_accuracy[i], 1), pct(t.true_accuracy[i], 1), pct(t.harmful[i]), fix(d.mean[i], 3), fix(c.mean[i], 3), pct(d.flagged[i]), pct(c.flagged[i])] })));
-    endpoints(); pairs(); verdicts(); unplanted(); if (res.own) own();
+    endpoints(); pairs(); verdicts(); unplanted(); own(); corrected(); audits();
   }
 
   function flags(d, silent) {
@@ -169,9 +179,9 @@
     const e = encoder.value;
     get("own-name").textContent = res.encoders[e].name;
     ["skin", "groups"].forEach((task) => { Own.repaired(get(`own-${task}`), [res.own.repairs[e][task]]); compared(get(`own-${task}-table`), res.own.readings[e][task], res.own.repairs[e][task]); });
-    const left = res.own.after[e], both = (state, key) => ["skin", "groups"].map((task) => pct(left[task][state][key]).replace("%", "")).join("\u00a0/\u00a0") + "%";
+    const left = res.own.after[e], shares = (state, key) => ["skin", "groups"].map((task) => pct(left[task][state][key]).replace("%", "")).join("\u00a0/\u00a0") + "%";
     table(get("own-after"), ["Model", "Tiles that agree with the shortcut", "Tiles that go against it", "Calls that change with the scanner"],
-      [["never", "Never had the shortcut"], ["linked", "Has the shortcut"], ["repaired", "Repaired with ten slides", true]].map(([state, name, focus]) => ({ focus, cells: [name, both(state, "aligned"), both(state, "conflicting"), both(state, "flips")] })));
+      [["never", "Never had the shortcut"], ["linked", "Has the shortcut"], ["repaired", "Repaired with ten slides", true]].map(([state, name, focus]) => ({ focus, cells: [name, shares(state, "aligned"), shares(state, "conflicting"), shares(state, "flips")] })));
   }
 
   function compared(host, reads, fixes) {
@@ -185,8 +195,55 @@
     ]);
   }
 
+  /* ---- The corrected accuracy ------------------------------------------------------------------------------------ */
+  const TASKS = ["skin", "groups"], twice = (f) => TASKS.map(f).join(" / "), gap = (v) => (v === null || v === undefined ? "–" : fix(100 * v, 1));
+  const bare = (v) => (v === null || v === undefined ? "–" : pct(v).replace("%", "")), both = (f) => { const v = TASKS.map((k) => bare(f(k))); return v.every((x) => x === "–") ? "–" : `${v.join(" / ")}%`; };
+  function corrected() {
+    const e = encoder.value, c = trial.corrected[e], n = c.skin.dose.length - 1;
+    TASKS.forEach((task) => lines(get(`fix-${task}`), {
+      x: c[task].dose, lo: 0.4, hi: 1, ticks: [0.4, 0.6, 0.8, 1], format: (v, full) => pct(v, full ? 1 : 0), label: "Own test, truth and corrected accuracy by link",
+      series: [{ name: "own test", values: c[task].own, colour: "--shortcut" }, { name: "true", values: c[task].accuracy, colour: "--ink" }, { name: "corrected", values: c[task].corrected, colour: "--audit", dots: true }],
+    }));
+    table(get("fix-table"), ["Link", "Own test", "By the labels alone", "Corrected", "True", "Own test off by", "Corrected off by", "Interval holds the truth"],
+      c.skin.dose.map((d, i) => ({ cells: [String(d), ...["own", "reweighted", "corrected", "accuracy"].map((k) => both((task) => c[task][k][i])), ...["off_own", "off_corrected"].map((k) => twice((task) => gap(c[task][k][i]))), both((task) => c[task].covered[i])] })));
+    const s = trial.slides[e];
+    table(get("fix-slides"), ["Slides", "Off by, points", "Harmful found", "Clean flagged"], s.skin.slides.map((k, i) => ({ focus: k === 10, cells: [String(k), twice((task) => gap(s[task].off[i])), both((task) => s[task].found[i]), both((task) => s[task].flagged[i])] })));
+    const OTHER = { rescans: "Other set, human tissue, five scanners", bench_scanner: "Public panel, seven scanners", bench_stain: "Public panel, thirteen stains", cancer_type: "Hospitals, cancer type", oesophagus: "Hospitals, oesophagus", lymph_node: "Hospitals, lymph node" };
+    table(get("fix-other"), ["Data", "Own test", "Corrected", "True"], Object.entries(OTHER).filter(([k]) => c[k]).map(([k, name]) => ({ cells: [name, ...["own", "corrected", "accuracy"].map((v) => (c[k][v][c[k].dose.length - 1] === null ? "–" : pct(c[k][v][c[k].dose.length - 1])))] })));
+  }
+
+  /* ---- All audits on the same models ---------------------------------------------------------------------------- */
+  const AUDITS = [
+    ["The developer’s own tiles and labels", { table: "Table of label against scanner", recipe: "Sorting features, our recipe of March 2026", weights: "Comparison with a scanner classifier", subgroups: "Accuracy with and against the link", confounder: "Partial confounder test", regression: "Output regressed on the scanner" }],
+    ["A public panel", { attr_plism: "Erasing the equipment from the embeddings", fit_colour: "Output explained by seven colour measurements" }],
+    ["Ten slides scanned on both scanners, no labels", { overstated: "Own test, corrected", flips_paired10: "Counting the calls that change", move_paired10: "Comparing the outputs", attr_paired10: "Erasing the difference between the scans", tcav: "Concept vectors, sign test", concept: "Concept vector, size of the cosine" }],
+    ["Ten ordinary slides from each scanner, no labels", { ordinary: "Comparing the outputs", attr_unpaired10: "Erasing the difference between the scanners" }],
+  ];
+  const READINGS = { home: "Own test, as it stands", reweighted: "Own test, by the labels alone", confounder: "Partial confounder test", weights: "Comparison with a scanner classifier", public: "Public panel, erasure", flips: "Calls that change", moved: "Outputs compared", erasure: "Erasure of the difference", ordinary: "Ordinary slides compared", corrected: "Own test, corrected", balanced: "A labelled test without the link" };
+  function grouped(host, head, groups) {
+    const t = document.createElement("table"), row = t.createTHead().insertRow(), body = t.createTBody(), wrap = document.createElement("div"); wrap.className = "scroll bleed";
+    head.forEach((h, i) => { const th = document.createElement("th"); th.scope = "col"; th.textContent = h; if (i) th.className = "n"; row.appendChild(th); });
+    groups.forEach(([name, rows]) => {
+      if (name) { const g = document.createElement("th"); g.colSpan = head.length; g.scope = "rowgroup"; g.className = "group"; g.textContent = name; body.insertRow().appendChild(g); }
+      rows.forEach(({ cells, focus }) => { const line = body.insertRow(); if (focus) line.className = "focus"; cells.forEach((c, i) => { const cell = document.createElement(i ? "td" : "th"); if (i) cell.className = "n"; else { cell.scope = "row"; cell.style.fontWeight = focus ? 600 : 400; } cell.textContent = c; line.appendChild(cell); }); });
+    });
+    wrap.appendChild(t); host.replaceChildren(wrap);
+  }
+  function audits() {
+    const a = trial.audits[encoder.value], c = trial.choice[encoder.value], share = (k, key) => {
+      if (key === "complete" && TASKS.every((task) => (a[task][k] || {}).blind_complete)) return "blind";
+      return both((task) => (a[task][k] || {})[key]);
+    }, hospital = (k, key) => { const v = (a.hospitals[k] || {}); return v[`blind_${key}`] ? "blind" : bare(v[key]) === "–" ? "–" : pct(v[key]); };
+    grouped(get("audit-table"), ["Audit", "Clean flagged", "Found, partial link", "Found, complete link", "Hospitals: clean flagged", "Hospitals: found, complete link"],
+      AUDITS.map(([name, rows]) => [name, Object.entries(rows).map(([k, label]) => ({ focus: k === "overstated", cells: [label, share(k, "flagged"), share(k, "partial"), share(k, "complete"), hospital(k, "flagged"), hospital(k, "complete")] }))]));
+    const at = (k, key, dose, task) => { const v = c[task][k]; return v ? v[key][v.dose.indexOf(dose)] : null; };
+    grouped(get("choice-table"), ["Reading", "Better of two, link 0.8", "Better of two, complete link", "Accuracy of its choice, link 0.8", "Accuracy of its choice, complete link"],
+      [["", Object.entries(READINGS).filter(([k]) => c.skin[k]).map(([k, label]) => ({ focus: k === "corrected", cells: [label, both((task) => at(k, "prefers", 0.8, task)), both((task) => at(k, "prefers", 1, task)), both((task) => at(k, "chosen", 0.8, task)), both((task) => at(k, "chosen", 1, task))] }))]]);
+  }
+
   [encoder, family].forEach((s) => s.addEventListener("change", draw));
   predictions(get("hypotheses"), TEXT, res.hypotheses, GROUPS);
-  if (res.own) { get("own").hidden = false; predictions(get("own-rules"), RULES, res.own.rules); }
+  predictions(get("own-rules"), RULES, res.own.rules);
+  predictions(get("conditions"), CONDITIONS, trial.conditions, {}, ["Condition", "Confirmed"]);
   onResize(draw);
 })();

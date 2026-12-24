@@ -1,0 +1,52 @@
+/* The calculator: what you have on the left, what it means on the right */
+.calc-head { padding-block: clamp(1.4rem, 3.5vw, 3rem) clamp(1.6rem, 3vw, 2.4rem); }
+.calc-head h1 { font-size: clamp(2.3rem, 5vw, 4rem); letter-spacing: -0.035em; line-height: 1.02; }
+.calc-head .lead { margin-top: 1rem; max-width: 44rem; }
+.calc { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 2.4rem clamp(2rem, 5vw, 4.5rem); align-items: start; padding-bottom: clamp(3rem, 6vw, 5rem); }
+.calc fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.calc form fieldset { border-top: 1px solid var(--rule-strong); padding: 1.1rem 0 1.5rem; }
+.calc legend { float: left; width: 100%; font-weight: 600; font-size: 1.125rem; padding: 0; margin-bottom: 0.7rem; }
+.calc legend + * { clear: both; }
+.calc .ways { position: relative; }
+.calc legend.hidden { position: absolute; float: none; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.ways { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.6rem !important; }
+.ways label { cursor: pointer; }
+.ways input { position: absolute; opacity: 0; }
+.ways span { display: block; padding: 0.55rem 1rem; border: 1px solid var(--rule-strong); border-radius: 6px; font-size: 0.975rem; font-weight: 500; color: var(--ink-2); }
+.ways input:checked + span { border-color: var(--audit); color: var(--ink); box-shadow: inset 0 0 0 1px var(--audit); }
+.ways input:focus-visible + span { outline: 3px solid var(--audit); outline-offset: 2px; }
+.calc input:not([type]) { font: inherit; font-variant-numeric: tabular-nums; color: var(--ink); background: var(--raised); border: 1px solid var(--rule-strong); border-radius: 6px; padding: 0.45rem 0.6rem; width: 6.5rem; text-align: right; }
+.calc input:not([type]):hover { border-color: var(--ink-3); }
+.calc input:not([type]):focus-visible { outline: 2px solid var(--audit); outline-offset: 0; border-color: var(--audit); }
+.calc input[aria-invalid="true"] { border-color: var(--shortcut); box-shadow: inset 0 0 0 1px var(--shortcut); }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0.45rem 0; max-width: none; }
+.row label { color: var(--ink-2); }
+.unit { white-space: nowrap; }
+.unit input { margin-right: 0.25rem; }
+table.grid { width: 100%; margin-top: 1.1rem; border-collapse: collapse; table-layout: fixed; }
+.grid caption { text-align: left; color: var(--ink-2); padding-bottom: 0.4rem; font-size: inherit; }
+.grid td, .grid th { border: 0; padding: 0.2rem 0 0.2rem 0.6rem; background: none; }
+.grid tr > :first-child { padding-left: 0; }
+.grid input:not([type]) { width: 100%; }
+.grid th input:not([type]) { border-color: transparent; background: none; font-weight: 500; font-size: 0.9375rem; padding-inline: 0.35rem; }
+.grid th input:not([type]):hover { border-color: var(--rule-strong); }
+.grid tbody th input:not([type]) { text-align: left; padding-left: 0; }
+.hint { color: var(--ink-2); font-size: 0.975rem; }
+.file input { font: inherit; font-size: 0.9375rem; color: var(--ink-2); max-width: 100%; }
+.file input::file-selector-button { font: inherit; font-weight: 500; color: var(--ink); background: var(--raised); border: 1px solid var(--rule-strong); border-radius: 6px; padding: 0.5rem 0.9rem; margin-right: 0.8rem; cursor: pointer; }
+button.link { font: inherit; color: var(--audit-text); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+.calc code, .how code { font-size: 0.92em; }
+.result { position: sticky; top: 1.5rem; background: var(--raised); border: 1px solid var(--rule); border-radius: 12px; padding: clamp(1.2rem, 2.4vw, 2rem); }
+.trio-numbers.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.result #r-sum { font-size: 0.9375rem; color: var(--ink-2); margin-top: 0.5rem; max-width: none; }
+.result #r-text { margin-top: 0.9rem; font-size: 1.0625rem; max-width: none; }
+.lines { margin: 1.1rem 0 0; font-size: 0.9375rem; }
+.lines div { display: flex; justify-content: space-between; gap: 1.5rem; border-top: 1px solid var(--rule); padding-block: 0.55rem; }
+.lines dt { color: var(--ink-2); }
+.lines dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.how { counter-reset: step; list-style: none; margin: 1.6rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(2rem, 5vw, 4.5rem); }
+.how li { counter-increment: step; border-top: 1px solid var(--rule-strong); padding: 1rem 0 1.4rem 2.2rem; position: relative; color: var(--ink-2); max-width: none; }
+.how li::before { content: counter(step); position: absolute; left: 0; font-weight: 600; color: var(--ink-3); }
+.how b { color: var(--ink); }
+@media (max-width: 62rem) { .calc, .how { grid-template-columns: minmax(0, 1fr); } .result { position: static; } }
+@media (max-width: 40rem) { .grid th input:not([type]) { font-size: 0.75rem; padding-inline: 0.1rem; } }

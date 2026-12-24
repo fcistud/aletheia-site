@@ -15,23 +15,25 @@
 .legend i.open { background: none; border: 2px solid var(--ink); }
 .report code { font-size: 0.9em; overflow-wrap: anywhere; }
 .report .defs dd.value { font-size: 1.7rem; }
-.flips { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 1rem; margin-top: 1.4rem; align-items: stretch; }
-.flips img { width: 100%; height: auto; border-radius: 3px; }
-.flips .names { display: grid; grid-template-rows: 1fr 1fr; align-items: center; font-size: 0.875rem; line-height: 1.3; }
-.flips .names b { display: block; }
-.flips .row { display: none; }
+.trio-numbers dd.range { font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--ink-2); margin-top: 0.25rem; }
+.sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; }
+.sources h3 { margin-bottom: 0.4rem; font-size: 1.05rem; }
+.sources .small { margin-top: 0.7rem; }
+.equation { font-size: clamp(1.15rem, 2.6vw, 1.7rem); font-weight: 600; letter-spacing: -0.02em; margin: 1.8rem 0 0.5rem; max-width: none; }
+.small-band { grid-template-columns: 8.6rem minmax(0, 1fr); margin-top: 1.4rem; }
 .steps { padding-left: 1.3rem; margin: 0; }
 .steps li { padding-block: 0.45rem; max-width: 44rem; }
 .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin-top: 2.6rem; font-size: 0.9375rem; color: var(--ink-2); }
 .sign div { border-top: 1px solid var(--ink); padding-top: 0.6rem; display: flex; justify-content: space-between; }
 .sign span { color: var(--ink-3); }
-@media (max-width: 40rem) { .facts, .trio { grid-template-columns: minmax(0, 1fr); } .flips { grid-template-columns: minmax(0, 1fr); } .flips .names { grid-template-rows: auto auto; gap: 0.2rem; margin-bottom: 0.7rem; } .flips .names b { display: inline; margin-right: 0.35em; } .flips .row { display: inline; } .sign { gap: 1.5rem; } .sign div { display: block; } .sign span { display: block; } }
+@media (max-width: 40rem) { .facts, .trio, .sources { grid-template-columns: minmax(0, 1fr); } .small-band { grid-template-columns: minmax(0, 1fr); } .small-band .band-names { gap: 0.1rem; } .sign { gap: 1.5rem; } .sign div { display: block; } .sign span { display: block; } }
 @page { size: A4; margin: 16mm 15mm; }
 @media print {
   .top { display: none; }
   .report { width: 100%; margin: 0; }
   .report section { padding-block: 5mm; }
   .stamp { margin-top: 0; }
-  h2, .chart-title { break-after: avoid; }
-  .trio, .flips, .defs > div, table, .sign, #gauge { break-inside: avoid; }
+  h2, .chart-title, .legend { break-after: avoid; }
+  .trio, .band, .trio-numbers, #ruler, .sources, .defs > div, table, .sign { break-inside: avoid; }
+  .shot, .legend i, .trio-numbers i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

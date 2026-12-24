@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ["index.html", "results.html", "sample-report.html", "archive/index.html"]
+PAGES = ["index.html", "results.html", "correct.html", "sample-report.html", "archive/index.html"]
 
 if len(sys.argv) != 2 or not sys.argv[1].strip() or re.search(r"[<>&]", sys.argv[1]):
     sys.exit(__doc__)

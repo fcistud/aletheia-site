@@ -13,8 +13,8 @@
   <a class="brand" href="index.html" data-brand>Aletheia</a>
   <nav aria-label="Main">
     <a href="results.html" aria-current="page">Results</a>
+    <a href="correct.html">Correct a test</a>
     <a href="sample-report.html">Sample report</a>
-    <a href="index.html#method">Method</a>
     <a href="index.html#teams">For teams</a>
     <a href="https://github.com/fcistud/Aletheia">Code</a>
   </nav>
@@ -22,23 +22,77 @@
 </header>
 
 <main id="main">
-<div class="wrap" style="padding-block:clamp(2rem,5vw,4rem) clamp(2rem,4vw,3rem)">
-  <h1 style="max-width:16em">What each audit found, and what it missed</h1>
-  <p class="lead" style="margin-top:1.1rem;max-width:52rem">The analysis plan was fixed and time-stamped before any of these encoders was analysed. All design choices were made on a sixth encoder that is not shown. Failed predictions are listed with the rest.</p>
-  <p class="small" style="margin-top:0.8rem">Time stamp: <a href="plan.sha256">SHA-256 of the plan</a>, pushed to this public repository on 23 December 2026.</p>
+<div class="wrap" style="padding-block:clamp(2rem,5vw,4rem) clamp(1.2rem,3vw,2rem)">
+  <h1 style="max-width:16em">All results, encoder by encoder</h1>
+  <p class="lead" style="margin-top:1.1rem;max-width:52rem">Every audit, every rule we wrote down, and which of them failed. All design choices were made on a sixth encoder that is not shown.</p>
 </div>
+<div class="filter"><div class="wrap"><label>Pathology encoder <select id="encoder"></select></label></div></div>
+
+<section class="wrap" id="corrected">
+  <h2>The corrected accuracy</h2>
+  <p class="lead" style="margin:0.9rem 0 1.6rem">200 training sets for every strength of the link, on all pairs of five scanners. The truth is measured on other tissue, where label and scanner are not linked.</p>
+  <div class="split even">
+    <figure><p class="chart-title">Tumour or dermis</p><p class="chart-sub">Mean accuracy by link</p>
+      <ul class="legend"><li><i class="line" style="background:var(--shortcut)"></i>Own test</li><li><i class="line" style="background:var(--ink)"></i>True</li><li><i style="background:var(--audit)"></i>Corrected</li></ul>
+      <div id="fix-skin"></div></figure>
+    <figure><p class="chart-title">Which group of slides</p><p class="chart-sub">An artificial task: which of two random groups a slide belongs to</p>
+      <ul class="legend"><li><i class="line" style="background:var(--shortcut)"></i>Own test</li><li><i class="line" style="background:var(--ink)"></i>True</li><li><i style="background:var(--audit)"></i>Corrected</li></ul>
+      <div id="fix-groups"></div></figure>
+  </div>
+  <h3 style="margin:2.6rem 0 0.9rem">One model at a time</h3>
+  <div id="fix-table"></div>
+  <p class="small" style="margin-top:0.9rem;max-width:52rem">First number: tumour or dermis. Second: which group of slides. “Off by”: mean distance of one model’s number from its true accuracy. “By the labels alone”: every scanner counted alike for each label, which is impossible when the link is complete. The interval should hold the truth in 95% of models; the error of the measured truth is taken into account.</p>
+  <div class="split even" style="margin-top:3rem">
+    <div><h3 style="margin-bottom:0.9rem">With fewer slides, complete link</h3><div id="fix-slides"></div>
+      <p class="small" style="margin-top:0.9rem">Harmful shortcuts found and clean twins flagged at any strength of the link. Tumour or dermis / which group of slides.</p></div>
+    <div><h3 style="margin-bottom:0.9rem">On other data, complete link</h3><div id="fix-other"></div>
+      <p class="small" style="margin-top:0.9rem">Between hospitals no slide exists twice, so tissue outside the task takes the place of the rescans. For lymph node there is none. The first three rows use other tissue scanned on every device.</p></div>
+  </div>
+  <h3 style="margin:3rem 0 0.9rem">Seven conditions</h3>
+  <p style="max-width:44rem">We derived the correction late, after the first encoder of the second study (DINOv2-B). Before we looked at the other four we wrote down what would have to hold. A condition counts as confirmed when it holds for at least three of these four. All of them read the same slides, so this confirms the arithmetic for other encoders, not for other tissue.</p>
+  <div id="conditions" style="margin-top:1.2rem"></div>
+</section>
+
+<section class="wrap" id="audits">
+  <h2>Every audit on the same models</h2>
+  <p class="lead" style="margin:0.9rem 0 1.6rem">How often an audit flags a clean twin, and how many harmful shortcuts it finds. The versions of published methods are ours.</p>
+  <div id="audit-table"></div>
+  <p class="small" style="margin-top:1rem;max-width:52rem">Tumour or dermis / which group of slides. “Blind”: the audit needs tiles that go against the link, and there are none. A dash: not possible, or no reading.</p>
+  <h3 style="margin:3rem 0 0.9rem">Choosing between models</h3>
+  <p style="max-width:44rem">Thirteen ways to train on the same tiles: as usual, repaired in different ways, or badly. Each reading picks one. How often does it prefer the better of two, and how accurate is its choice?</p>
+  <div id="choice-table" style="margin-top:1.2rem"></div>
+</section>
+
+<section class="wrap" id="own">
+  <h2>Reading the embeddings instead</h2>
+  <p class="lead" style="margin:0.9rem 0 1.6rem">With access to the embeddings, the ten slides can also be read by erasing what differs between their scans, and that repairs the model. A plan with six rules was fixed before any encoder had seen these slides: public scans of 44 skin tumours of dogs, each made on five scanners.</p>
+  <div id="own-rules"></div>
+  <p class="small" style="margin-top:0.9rem;max-width:52rem">Every rule is judged on two tasks and has to hold on each one that a shortcut can harm. The last rule tests our own method: if it held, a laboratory can find shortcuts by running the model on both scans, and needs the erasure only for the repair. That comparison has a price. It also flags models that saw a single scanner in training and merely react to a second one: at worst <span data-fact="own_quiet_plain">17–60%</span> of them, depending on the encoder. The reading of the training tiles flags <span data-fact="own_quiet_reading">0%</span>.</p>
+  <p class="small" style="margin-top:0.9rem;max-width:52rem">The rules borrow their cut-off from the first study. For ten slides it is strict: false alarms are rare, and weaker shortcuts slip through. Among models that lose five points on tiles going against the shortcut, it finds <span data-fact="own_hard_found">83–100%</span>. A cut-off made for this reading finds <span data-fact="own_cut_found">99–100%</span> of them and flags <span data-fact="own_cut_flagged">3–8%</span> of clean models. We added this comparison after the first results.</p>
+  <h3 style="margin-top:3rem">Accuracy won back, by number of slides</h3>
+  <p class="small" style="margin:0.4rem 0 1rem"><span id="own-name"></span>. Share of the accuracy lost to a complete link between scanner and label.</p>
+  <ul class="legend"><li><i class="line" style="background:var(--audit)"></i>The same slides on both scanners</li><li><i class="line" style="background:var(--ink-3)"></i>Other slides on the other scanner</li></ul>
+  <div class="split even" style="margin-top:1.4rem">
+    <div><figure><p class="chart-title">Tumour or dermis</p><p class="chart-sub">Tested on held-out slides</p><div id="own-skin"></div></figure><div id="own-skin-table" style="margin-top:1.4rem"></div></div>
+    <div><figure><p class="chart-title">Which group of slides</p><p class="chart-sub">Tested on held-out tissue of the same slides</p><div id="own-groups"></div></figure><div id="own-groups-table" style="margin-top:1.4rem"></div></div>
+  </div>
+  <h3 style="margin-top:3rem">What a repair leaves behind</h3>
+  <p class="small" style="margin:0.4rem 0 1rem;max-width:52rem">A mean can hide a remnant of the shortcut, so here the test tiles are split. The first two columns show accuracy at a complete link. The last column counts calls that change when only the scanner changes, on ten slides that did not teach the repair. First number: tumour or dermis. Second: which group of slides. We added this table after the first results of the second study. No rule depends on it.</p>
+  <div id="own-after"></div>
+  <p class="small" style="margin-top:1.4rem">All panels are read with the cut-off from the first study. Data: Wilm et al. 2023, CC BY 4.0.</p>
+</section>
 
 <section class="wrap" id="predictions">
-  <h2>Sixteen predictions</h2>
-  <p class="lead" style="margin:0.9rem 0 1.6rem">Written down in advance and checked by a script. A prediction counts as supported when it holds for at least four of the five encoders.</p>
+  <h2>The first study: a public panel</h2>
+  <p class="lead" style="margin:0.9rem 0 1.6rem">Before we asked for a laboratory’s own slides, we tried a public panel: one piece of tissue under 13 stains and 7 scanners. Sixteen predictions were written down in advance and checked by a script. A prediction counts as supported when it holds for at least four of the five encoders.</p>
+  <p class="small" style="margin:-0.6rem 0 1.6rem">Time stamp: <a href="plan.sha256">SHA-256 of the plan</a>, pushed to this public repository on 23 December 2026.</p>
   <div id="hypotheses"></div>
 </section>
 
 <section class="wrap" id="explore">
-  <h2>Look at one encoder and one task</h2>
+  <h2>The public panel, one task at a time</h2>
   <p class="lead" style="margin:0.9rem 0 1.8rem">Link strength (“dose”) runs from 0, label and source unrelated in the training tiles, to 1, always together.</p>
   <div class="controls">
-    <label>Pathology encoder <select id="encoder"></select></label>
     <label>Task <select id="family"></select></label>
   </div>
   <div class="split even">
@@ -64,7 +118,7 @@
 </section>
 
 <section class="wrap" id="all">
-  <h2>All audits on this task</h2>
+  <h2>First study, all audits on this task</h2>
   <p class="lead" style="margin:0.9rem 0 1.6rem" id="all-lead"></p>
   <div id="endpoint-table"></div>
   <p class="small" style="margin-top:1.2rem;max-width:52rem">AUROC: how well an audit ranks models at link strength 0.5 or higher above their clean twins on the same tiles; “harmful only” keeps those that lose at least 5 points of accuracy. Intervals resample whole scanners, stains or hospitals. Oesophagus has four cohorts, lymph node three hospitals and the new slides three scanners. These are too few for an interval, so every pair is listed below. A star marks audits that need hospital labels.</p>
@@ -73,25 +127,6 @@
     <div><h3 style="margin-bottom:0.9rem">What the March recipe says about planted models</h3><div id="verdict-table"></div>
       <p class="small" style="margin-top:0.9rem">Harmful shortcut models at every link strength, in the four tasks that were used to build the method. The recipe never looks at the audited model, so its answer is the same for a shortcut model and for its clean twin.</p></div>
   </div>
-</section>
-
-<section class="wrap" id="own" hidden>
-  <h2>Ten slides, scanned twice</h2>
-  <p class="lead" style="margin:0.9rem 0 1.6rem">The public panel shows other people’s tissue. A laboratory can take ten slides of its own and scan them on both scanners. A second plan with six rules was fixed after the first results and before any encoder had seen these slides: public scans of 44 skin tumours of dogs, each made on five scanners.</p>
-  <div id="own-rules"></div>
-  <p class="small" style="margin-top:0.9rem;max-width:52rem">Every rule is judged on two tasks and has to hold on each one that a shortcut can harm. The last rule tests our own method: if it held, a laboratory can find shortcuts by running the model on both scans, and needs the erasure only for the repair. That comparison has a price. It also flags models that saw a single scanner in training and merely react to a second one: at worst <span data-fact="own_quiet_plain">17–60%</span> of them, depending on the encoder. The reading of the training tiles flags <span data-fact="own_quiet_reading">0%</span>.</p>
-  <p class="small" style="margin-top:0.9rem;max-width:52rem">The rules borrow their cut-off from the first study. For ten slides it is strict: false alarms are rare, and weaker shortcuts slip through. Among models that lose five points on tiles going against the shortcut, it finds <span data-fact="own_hard_found">83–100%</span>. A cut-off made for this reading finds <span data-fact="own_cut_found">99–100%</span> of them and flags <span data-fact="own_cut_flagged">3–8%</span> of clean models. We added this comparison after the first results.</p>
-  <h3 style="margin-top:3rem">Accuracy won back, by number of slides</h3>
-  <p class="small" style="margin:0.4rem 0 1rem"><span id="own-name"></span>. Share of the accuracy lost to a complete link between scanner and label.</p>
-  <ul class="legend"><li><i class="line" style="background:var(--audit)"></i>The same slides on both scanners</li><li><i class="line" style="background:var(--ink-3)"></i>Other slides on the other scanner</li></ul>
-  <div class="split even" style="margin-top:1.4rem">
-    <div><figure><p class="chart-title">Tumour or dermis</p><p class="chart-sub">Tested on held-out slides</p><div id="own-skin"></div></figure><div id="own-skin-table" style="margin-top:1.4rem"></div></div>
-    <div><figure><p class="chart-title">Which group of slides</p><p class="chart-sub">Tested on held-out tissue of the same slides</p><div id="own-groups"></div></figure><div id="own-groups-table" style="margin-top:1.4rem"></div></div>
-  </div>
-  <h3 style="margin-top:3rem">What a repair leaves behind</h3>
-  <p class="small" style="margin:0.4rem 0 1rem;max-width:52rem">A mean can hide a remnant of the shortcut, so here the test tiles are split. The first two columns show accuracy at a complete link. The last column counts calls that change when only the scanner changes, on ten slides that did not teach the repair. First number: tumour or dermis. Second: which group of slides. We added this table after the first results of the second study. No rule depends on it.</p>
-  <div id="own-after"></div>
-  <p class="small" style="margin-top:1.4rem">All panels are read with the cut-off from the first study. Data: Wilm et al. 2023, CC BY 4.0.</p>
 </section>
 
 <section class="wrap" id="unplanted">

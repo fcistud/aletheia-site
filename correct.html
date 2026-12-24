@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correct your own test | Aletheia</title>
+<meta name="description" content="Work out how much of a reported accuracy is the scanner, from a few counts or two tables. Runs in your browser; no file leaves your computer.">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/correct.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+  <a class="brand" href="index.html" data-brand>Aletheia</a>
+  <nav aria-label="Main">
+    <a href="results.html">Results</a>
+    <a href="correct.html" aria-current="page">Correct a test</a>
+    <a href="sample-report.html">Sample report</a>
+    <a href="index.html#teams">For teams</a>
+    <a href="https://github.com/fcistud/Aletheia">Code</a>
+  </nav>
+  <button class="theme" type="button" aria-label="Switch between light and dark">Dark</button>
+</header>
+
+<main id="main">
+<div class="wrap calc-head">
+  <h1>Correct your own test</h1>
+  <p class="lead">If one label came mostly from one scanner, your accuracy is too high. Fill in your counts to see by how much. Everything runs in this page: nothing you type or open leaves your computer.</p>
+</div>
+
+<div class="wrap calc">
+  <div>
+    <fieldset class="ways"><legend class="hidden">What you have</legend>
+      <label><input type="radio" name="way" value="counts" checked><span>A few counts</span></label>
+      <label><input type="radio" name="way" value="tables"><span>Two tables, for an interval</span></label>
+    </fieldset>
+
+    <form id="counts" autocomplete="off" novalidate>
+      <fieldset><legend>The test you reported</legend>
+        <p class="row"><label for="own">Accuracy</label><span class="unit"><input id="own" inputmode="decimal"> %</span></p>
+        <table class="grid"><caption>How many tiles or slides it holds</caption>
+          <thead><tr><td></td><th scope="col"><input id="name-0" aria-label="Name of the first scanner"></th><th scope="col"><input id="name-1" aria-label="Name of the second scanner"></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><input id="label-1" aria-label="Name of the first label"></th><td><input id="n-1-0" inputmode="numeric" aria-label="First label, first scanner"></td><td><input id="n-1-1" inputmode="numeric" aria-label="First label, second scanner"></td></tr>
+            <tr><th scope="row"><input id="label-0" aria-label="Name of the second label"></th><td><input id="n-0-0" inputmode="numeric" aria-label="Second label, first scanner"></td><td><input id="n-0-1" inputmode="numeric" aria-label="Second label, second scanner"></td></tr>
+          </tbody></table>
+      </fieldset>
+      <fieldset><legend>The same slides on both scanners</legend>
+        <p class="row"><label for="tiles">Tiles seen on both</label><input id="tiles" inputmode="numeric"></p>
+        <p class="row"><label for="called-0">Called <span data-label="1"></span> on <span data-name="0"></span></label><input id="called-0" inputmode="numeric"></p>
+        <p class="row"><label for="called-1">Called <span data-label="1"></span> on <span data-name="1"></span></label><input id="called-1" inputmode="numeric"></p>
+      </fieldset>
+      <p class="small">Filled in: the model of our <a href="sample-report.html">sample report</a>. Its true accuracy, measured on other tissue, is <span id="known"></span>.</p>
+    </form>
+
+    <form id="tables" hidden>
+      <fieldset><legend>The test you reported</legend>
+        <p class="hint">One row per tile or slide, with the columns <code>label</code>, <code>scanner</code>, <code>call</code> and <code>slide</code>.</p>
+        <p class="file"><input type="file" id="file-own" accept=".csv,.tsv,.txt" aria-label="Table of the test you reported"></p>
+      </fieldset>
+      <fieldset><legend>The same slides on every scanner</legend>
+        <p class="hint">One row per tile and scanner, with the columns <code>slide</code>, <code>tile</code>, <code>scanner</code> and <code>call</code>. No labels.</p>
+        <p class="file"><input type="file" id="file-rescans" accept=".csv,.tsv,.txt" aria-label="Table of the rescanned slides"></p>
+      </fieldset>
+      <p class="small"><button type="button" class="link" id="load">Use our example</button>, or open its two files to see the format: <a href="data/own_test.csv" download>own_test.csv</a> and <a href="data/rescans.csv" download>rescans.csv</a>. More than two scanners are fine. If a patient has several slides, put the patient under <code>slide</code>.</p>
+    </form>
+  </div>
+
+  <div class="result" aria-live="polite">
+    <div id="message" class="note" hidden></div>
+    <div id="out">
+      <dl class="trio-numbers two">
+        <div><dt><i style="background:var(--shortcut)"></i>As reported</dt><dd class="num" id="r-own"></dd></div>
+        <div><dt><i style="background:var(--audit)"></i>Corrected</dt><dd class="num" id="r-corrected"></dd></div>
+      </dl>
+      <div id="ruler"></div>
+      <p class="num" id="r-sum"></p>
+      <p id="r-text"></p>
+      <dl class="lines" id="r-lines"></dl>
+    </div>
+  </div>
+</div>
+
+<section class="wrap">
+  <h2>How to get the numbers</h2>
+  <ol class="how">
+    <li><b>Count your test.</b> For every tile or slide of the test you reported: its label, the scanner it came from, and what the model called it.</li>
+    <li><b>Scan ten slides on both scanners.</b> Take slides of the kind that the test holds, with both labels in about the test’s shares. Nobody has to mark anything on them.</li>
+    <li><b>Run the model on the same tiles in both scans.</b> Two scans of a slide are shifted and slightly turned. Our code has a tool that finds the matching tiles.</li>
+    <li><b>Keep the cut-off.</b> Use the one with which you reported the accuracy, on both scanners.</li>
+  </ol>
+</section>
+
+<section class="wrap">
+  <h2>When not to trust it</h2>
+  <div class="six">
+    <div><h3>Other tissue on the ten slides</h3><p>The scanner may move the calls on other tissue more or less than on yours. Between hospitals, where we had to use other tissue, it overshot in one of the two tasks we could try.</p></div>
+    <div><h3>More than the scanner changes</h3><p>If each scanner stands in another hospital, patients and staining differ as well. The correction takes out what the rescans show, and that is the scanner alone.</p></div>
+    <div><h3>More than two labels</h3><p>The net shift no longer settles the accuracy. Correct one label against all others, one at a time.</p></div>
+  </div>
+  <p class="small" style="margin-top:1.8rem">The same calculation on the command line: <code>python -m aletheia.correct own_test.csv rescans.csv</code>. Page and program agree on 900 random tables to twelve decimal places.</p>
+</section>
+</main>
+
+<footer><div class="wrap split">
+  <p><b data-brand>Aletheia</b> is an independent research project from London. It is not connected with Rolls-Royce’s Aletheia Framework or other projects of the same name.</p>
+  <p>This is a research tool, not a medical device. It comes without a warranty. Typeface: Instrument Sans, OFL.</p>
+</div></footer>
+<script src="data/report.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/shared.js"></script>
+<script src="js/correct.js"></script>
+<script src="js/calculator.js"></script>
+</body>
+</html>
