@@ -59,7 +59,7 @@
   <h3 id="kinds" style="margin:3rem 0 0.9rem">Other kinds of model, tumour or dermis, complete link</h3>
   <p style="max-width:44rem">The sum does not ask how a model was built. So we repeated the test with networks, with an image network trained from start to finish, and with models that judge eight squares of a slide at once.</p>
   <div id="fix-kinds" style="margin-top:1.2rem"></div>
-  <p class="small" style="margin-top:0.9rem;max-width:52rem">DINOv2-B or ResNet-18, whichever encoder is chosen above. In the last row a group of eight counts as positive when it holds tumour. The groups on the ten slides were put together with labels. <span id="any-note"></span></p>
+  <p class="small" style="margin-top:0.9rem;max-width:52rem">DINOv2-B or ResNet-18, whichever encoder is chosen above. In the last row a group of eight counts as positive when it holds tumour. The groups on the ten slides were put together with labels. The small network was trained on 100 sets of tiles, each image network on 40, the others on 200. <span id="any-note"></span></p>
   <div class="split" id="human" style="margin-top:3.4rem">
     <div class="stack"><h3>Human tissue</h3>
       <p>The slides above come from dogs, because we had no access to human slides with both a diagnosis and several scans. This set shows 48 human slides on five scanners (SCORPION, CC BY 4.0). The task: is a square rich or poor in cells? We counted the nuclei on all five scans, so the label belongs to the tissue. It is no diagnosis.</p>
