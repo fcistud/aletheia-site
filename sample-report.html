@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample report: scanner audit of a tumour classifier | Aletheia</title>
+<meta name="description" content="A complete audit of one tumour classifier with ten slides scanned on two scanners: what changes with the scanner, how far to trust the result, and what a repair does.">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/report.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+  <a class="brand" href="index.html" data-brand>Aletheia</a>
+  <nav aria-label="Main">
+    <a href="results.html">Results</a>
+    <a href="sample-report.html" aria-current="page">Sample report</a>
+    <a href="index.html#method">Method</a>
+    <a href="index.html#teams">For teams</a>
+    <a href="https://github.com/fcistud/Aletheia">Code</a>
+  </nav>
+  <button class="theme" type="button" aria-label="Switch between light and dark">Dark</button>
+</header>
+
+<main id="main" class="report">
+  <p class="stamp">Sample report. Public encoder, public slides, real measurements. Not a customer audit.</p>
+  <h1>Scanner audit of a tumour classifier</h1>
+  <dl class="facts">
+    <div><dt>Model</dt><dd>Linear tumour-versus-dermis classifier on <span data-r="encoder"></span> features</dd></div>
+    <div><dt>Question</dt><dd>Did the model learn the scanner, and can it be repaired?</dd></div>
+    <div><dt>Trained on</dt><dd><span data-r="n_train"></span> tiles from <span data-r="train_slides"></span> slides, skin tumours of dogs, two scanners</dd></div>
+    <div><dt>Audited with</dt><dd><span data-r="panel_slides"></span> other slides, each scanned on both: <span data-r="scanners"></span></dd></div>
+  </dl>
+
+  <section>
+    <h2>Result</h2>
+    <p class="verdict big" id="outcome-mark"></p>
+    <p class="lead" id="headline"></p>
+    <div id="outcome" style="margin-top:1.6rem"></div>
+    <p class="small" style="margin-top:0.9rem" id="twin"></p>
+  </section>
+
+  <section>
+    <h2>Same slide, two scanners</h2>
+    <p>Each row is one of the audit slides. The dots show what share of its tiles the model calls tumour on each scanner. The glass is the same, so the distance between the dots comes from the equipment.</p>
+    <ul class="legend" style="margin-top:1rem"><li><i style="background:var(--ink)"></i><span data-r="first"></span></li><li><i class="open"></i><span data-r="second"></span></li></ul>
+    <div class="trio" id="slides"></div>
+    <p class="small" style="margin-top:0.9rem">The repair is judged on slides it has not seen: each one is read by a classifier whose repair was learned on the others.</p>
+  </section>
+
+  <section id="pictures-section">
+    <h2>Pictures behind the numbers</h2>
+    <p id="pictures-text"></p>
+    <div id="pictures"></div>
+  </section>
+
+  <section>
+    <h2>The audit’s reading</h2>
+    <p>We erase from the training tiles what differs between the two scans and see how strongly the model’s output reacts. The cut-off was set on clean models, on other tissue.</p>
+    <div id="gauge" style="margin-top:1.4rem"></div>
+    <h3 style="margin-top:2.2rem">How far to trust it</h3>
+    <p style="margin-top:0.5rem">These are the audit’s own error rates for this encoder. We measured them on the same collection of slides, so for this sample they are a best case.</p>
+    <dl class="defs" id="trust" style="margin-top:1.2rem"></dl>
+  </section>
+
+  <section>
+    <h2>What we would do next</h2>
+    <ol class="steps" id="next"></ol>
+  </section>
+
+  <section>
+    <h2>Scope and limits</h2>
+    <ul class="plain">
+      <li>This audit compares two scanners. It says nothing about a third one, about another laboratory’s staining, or about shortcuts through age, sex or patient selection.</li>
+      <li>Tiles were judged one by one, at low magnification. Whole-slide performance was not tested.</li>
+      <li>Every slide was scanned once per scanner, so we do not know how much a reading moves from day to day.</li>
+      <li>This is research, not a conformity assessment. It does not replace clinical validation or a notified body’s review.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Materials</h2>
+    <div class="scroll"><table>
+      <tbody>
+        <tr><th scope="row">Encoder</th><td><span data-r="encoder"></span>, <span data-r="licence"></span></td></tr>
+        <tr><th scope="row">Slides</th><td>Canine cutaneous tumours on five scanners (Wilm et al., 2023), CC BY 4.0</td></tr>
+        <tr><th scope="row">Test slides</th><td><span data-r="test_slides"></span> further slides, <span data-r="test_tiles"></span> tiles from both scanners. The audit never sees their labels.</td></tr>
+        <tr><th scope="row">Cut-off</th><td><span data-r="cutoff"></span>, the 95th percentile of clean models on the PLISM panel, same encoder</td></tr>
+        <tr><th scope="row">Command</th><td><code>python -m aletheia.rescan audit.npz --encoder <span data-r="name"></span></code></td></tr>
+        <tr><th scope="row">Code</th><td><a href="https://github.com/fcistud/Aletheia">experiments/sample_audit.py</a> rebuilds every number on this page</td></tr>
+        <tr><th scope="row">Date</th><td><span data-r="date"></span></td></tr>
+      </tbody></table></div>
+    <div class="sign"><div>Prepared by<span>Unsigned sample</span></div><div>Reviewed by<span>Unsigned sample</span></div></div>
+  </section>
+</main>
+<script src="data/report.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/report.js"></script>
+</body>
+</html>

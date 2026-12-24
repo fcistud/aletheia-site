@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correction to the March 2026 audit | Aletheia</title>
+<meta name="description" content="What this site said about Phikon-v2 in March 2026, and why the conclusion does not hold.">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+  <a class="brand" href="../index.html" data-brand>Aletheia</a>
+  <nav aria-label="Main">
+    <a href="../results.html">Results</a>
+    <a href="../sample-report.html">Sample report</a>
+    <a href="../index.html#method">Method</a>
+    <a href="../index.html#teams">For teams</a>
+    <a href="https://github.com/fcistud/Aletheia">Code</a>
+  </nav>
+  <button class="theme" type="button" aria-label="Switch between light and dark">Dark</button>
+</header>
+
+<main id="main">
+<div class="wrap" style="padding-block:clamp(2rem,5vw,4rem) clamp(1rem,2vw,2rem)">
+  <h1 style="max-width:17em">Correction: our March 2026 audit does not show what we said</h1>
+  <p class="lead" style="margin-top:1.1rem;max-width:52rem">In March 2026 this site reported an audit of Phikon-v2, a public pathology encoder. We sorted the features of a sparse autoencoder into “biology” and “artefact”, switched each group off, and concluded that the model relies mainly on tissue biology while shortcuts are present. That does not follow from the numbers.</p>
+</div>
+
+<section class="wrap" style="border-top:0">
+  <div class="split">
+    <h2>What was wrong</h2>
+    <ul class="plain">
+      <li><b>The groups were chosen with the answer in hand.</b> A feature was called “biology” because it followed the tissue label. Removing such features must hurt a tissue classifier, whatever they stand for.</li>
+      <li><b>A shortcut would have been in neither group.</b> A shortcut follows both the label and the colour. The recipe dropped features that do both.</li>
+      <li><b>The audited model was never read.</b> The recipe trained a classifier of its own and drew its conclusion from that.</li>
+      <li><b>The test tiles helped to choose the features.</b> Accuracy was then measured on the same tiles.</li>
+      <li><b>Nothing was repeated.</b> There was one data set, one seed, no interval and no control.</li>
+      <li><b>The pages went further than the work.</b> The demo on the old front page showed an invented audit, with invented numbers, of a model that we never audited. The pages also suggested that such a report meets rules of the EU, the UK and the US. No such claim can be made.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="split">
+    <h2>What we did about it</h2>
+    <div class="stack">
+      <p>We ran the same recipe on labels that hold no biology, and on models with shortcuts that we had planted ourselves. <a href="../index.html#our-mistake">The result is on the front page</a>. We then tested other audits in the same way, with rules that were fixed before the results were seen.</p>
+      <p>The old pages stay available, because links to them exist. Each has a notice at the top. In the demo, the name of a real model was replaced.</p>
+      <ul class="plain">
+        <li><a href="march-2026/index.html">Front page and demo, March 2026</a></li>
+        <li><a href="march-2026/results.html">Results page, March 2026</a></li>
+        <li><a href="march-2026/Aletheia-presentation/Aletheia_Notebook_Present.html">Walkthrough, March 2026</a></li>
+        <li><a href="march-2026/notebooks/Aletheia_Experiment_Findings.ipynb">Notebook, March 2026</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap split">
+  <p><b data-brand>Aletheia</b> is an independent research project from London. It is not connected with Rolls-Royce’s Aletheia Framework or other projects of the same name.</p>
+  <p>Typeface: Instrument Sans, OFL.</p>
+</div></footer>
+<script src="../js/chart.js"></script>
+</body>
+</html>
