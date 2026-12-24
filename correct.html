@@ -59,7 +59,7 @@
         <p class="file"><input type="file" id="file-own" accept=".csv,.tsv,.txt" aria-label="Table of the test you reported"></p>
       </fieldset>
       <fieldset><legend>The same slides on every scanner</legend>
-        <p class="hint">One row per tile and scanner, with the columns <code>slide</code>, <code>tile</code>, <code>scanner</code> and <code>call</code>. No labels. If the scans are not aligned, leave out <code>tile</code>.</p>
+        <p class="hint">One row per tile and scanner, with the columns <code>slide</code>, <code>tile</code>, <code>scanner</code> and <code>call</code>. No labels. If the scans are not aligned, leave out <code>tile</code>. If some are slides of your test, name them alike in both files.</p>
         <p class="file"><input type="file" id="file-rescans" accept=".csv,.tsv,.txt" aria-label="Table of the rescanned slides"></p>
       </fieldset>
       <p class="small"><button type="button" class="link" id="load">Use our example</button>, or open its two files to see the format: <a href="data/own_test.csv" download>own_test.csv</a> and <a href="data/rescans.csv" download>rescans.csv</a>. More than two scanners are fine. A test from a single scanner has no link to correct; the page then says how many calls change on the other one. If a patient has several slides, put the patient under <code>slide</code>.</p>
@@ -98,7 +98,7 @@
     <div><h3>More than the scanner changes</h3><p>If each scanner stands in another hospital, patients and staining differ as well. The correction takes out what the rescans show, and that is the scanner alone.</p></div>
     <div><h3>More than two labels</h3><p>The net shift no longer settles the accuracy. Correct one label against all others, one at a time.</p></div>
   </div>
-  <p class="small" style="margin-top:1.8rem">The same calculation on the command line: <code>python -m aletheia.correct own_test.csv rescans.csv</code>. Page and program agree on 900 random tables to twelve decimal places.</p>
+  <p class="small" style="margin-top:1.8rem">The same calculation on the command line: <code>python -m aletheia.correct own_test.csv rescans.csv</code>. Page and program agree on 1,000 random tables to twelve decimal places.</p>
 </section>
 </main>
 

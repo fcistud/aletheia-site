@@ -65,8 +65,8 @@
     return [total, total ** 4 / sum(parts.map(([s, f]) => (f ? s ** 4 / f : 0)))];
   }
 
-  /* Share called positive on every scanner, with all rescanned slides and without one slide each. A slide counts alike on
-     every scanner, whatever its number of tiles there: the scans need not show the same tiles. */
+  /* Share called positive on every scanner, with all rescanned slides and without one slide each (by its name). A slide
+     counts alike on every scanner, whatever its number of tiles there: the scans need not show the same tiles. */
   function calledPositive(twice, slide) {
     const panel = new Map(), scanners = twice[0].map((_, j) => j);
     twice.forEach((calls, i) => {
@@ -81,7 +81,10 @@
     const every = scanners.map((b) => scanners.map((j) => sum(slides.map((s) => s.m[b] * s.rate[j]))));
     return {
       all: scanners.map((j) => mean((b) => every[b][j] / whole[b])),
-      without: slides.map((s) => scanners.map((j) => mean((b) => (every[b][j] - s.m[b] * s.rate[j]) / (whole[b] - s.m[b])))),
+      without: new Map([...panel.keys()].map((name, i) => {
+        const s = slides[i];
+        return [name, scanners.map((j) => mean((b) => (every[b][j] - s.m[b] * s.rate[j]) / (whole[b] - s.m[b])))];
+      })),
     };
   }
 
@@ -99,8 +102,9 @@
     return { share, low: Math.max(0, share - reach), high: Math.min(1, share + reach) };
   }
 
-  /* y and call: 0 or 1; a: scanner from 0; twice: per rescanned tile one call for each scanner, null where it was not seen. */
-  function correct({ y, a, call, slide, twice, twiceSlide, interval = 0.95 }) {
+  /* y and call: 0 or 1; a: scanner from 0; twice: per rescanned tile one call for each scanner, null where it was not seen.
+     joint: slides with the same name in the test and in the rescans are the same slides, so each is left out of both at once. */
+  function correct({ y, a, call, slide, twice, twiceSlide, interval = 0.95, joint = false }) {
     const scanners = twice[0].length, own = new Map();
     y.forEach((v, i) => {
       if (!own.has(slide[i])) own.set(slide[i], { n: zeros(scanners), k: zeros(scanners) });
@@ -111,11 +115,10 @@
     const slides = [...own.values()], whole = add(slides, "n"), right = add(slides, "k"), moved = changes(twice, twiceSlide, interval);
     const { all: called, without } = calledPositive(twice, twiceSlide);
     const cov = links(whole), over = overstated(cov, called), reported = accuracy(whole, right);
-    const parts = [
-      jackknife(slides.map((s) => { const n = minus(whole, s.n); return accuracy(n, minus(right, s.k)) - overstated(links(n), called); })),
-      jackknife(without.map((v) => -overstated(cov, v))),
-    ];
-    const [error, freedom] = together(parts), reach = error * reachOf(interval, freedom);
+    const estimate = (s, calls) => { const n = s ? minus(whole, s.n) : whole; return accuracy(n, s ? minus(right, s.k) : right) - overstated(links(n), calls); };
+    const parts = [jackknife(slides.map((s) => estimate(s, called))), jackknife([...without.values()].map((v) => -overstated(cov, v)))];
+    const every = [...new Set([...own.keys(), ...without.keys()])];
+    const [error, freedom] = joint ? jackknife(every.map((s) => estimate(own.get(s), without.get(s) || called))) : together(parts), reach = error * reachOf(interval, freedom);
     const all = y.length, prior = whole.map((r) => sum(r) / all), share = whole[0].map((v, j) => (v + whole[1][j]) / all);
     const rate = whole.map((row, i) => row.map((n, j) => (i ? right[1][j] / n : 1 - right[0][j] / n)));
     return {
@@ -196,11 +199,12 @@
     const seen = new Set(rescans.map((r) => r.scanner)), lacking = scanners.filter((s) => !seen.has(s));
     if (lacking.length) throw new Error(`no rescanned tile from scanner ${lacking[0]}`);
     const code = new Map(scanners.map((s, i) => [s, i])), { twice, twiceSlide, ...about } = seenOn(rescans, scanners, labels[1]);
+    const tested = new Set(own.map((r) => r.slide)), shared = [...new Set(twiceSlide)].filter((s) => tested.has(s)).length;
     const c = correct({
       y: own.map((r) => (r.label === labels[1] ? 1 : 0)), a: own.map((r) => code.get(r.scanner)), call: own.map((r) => (r.call === labels[1] ? 1 : 0)),
-      slide: own.map((r) => r.slide), twice, twiceSlide, interval,
+      slide: own.map((r) => r.slide), twice, twiceSlide, interval, joint: shared > 0,
     });
-    return { ...c, scanners, labels, positive: labels[1], tiles: own.length, slides: new Set(own.map((r) => r.slide)).size, ...about, interval };
+    return { ...c, scanners, labels, positive: labels[1], tiles: own.length, slides: tested.size, ...about, shared, interval };
   }
 
   /* The calls that change, for a test whose tiles all come from one scanner. */

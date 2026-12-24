@@ -21,6 +21,8 @@
       lines.push(["Your test", `${d.tiles.toLocaleString("en")} tiles, ${d.slides} slides`], ["Rescanned", `${d.rescannedTiles.toLocaleString("en")} tiles, ${d.rescannedSlides} slides`]);
       if (d.dropped) lines.push(["Left out, not seen on every scanner", `${d.dropped} tile${d.dropped > 1 ? "s" : ""}`]);
       if (points > 0.05 && d.error > 0) lines.push(["What would narrow the interval most", d.errorRescans > d.errorTest ? "more rescanned slides" : "more slides in the test"]);
+      if (d.shared) lines.push(["Slides in both tables", `${d.shared}, each left out of both at once for the interval`]);
+      if (d.high - d.low < 0.001) lines.push(["Take care", "all slides agree, so the interval has no width and says nothing about other slides"]);
       if (Math.min(d.slides, d.rescannedSlides) < 5) lines.push(["Take care", "fewer than five slides, so the interval is rough"]);
     }
     get("r-lines").replaceChildren(...lines.map(([k, v]) => { const row = document.createElement("div"); row.append(make("dt", k), make("dd", v)); return row; }));
