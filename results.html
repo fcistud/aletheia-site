@@ -56,7 +56,17 @@
     <div><h3 style="margin-bottom:0.9rem">On other data, complete link</h3><div id="fix-other"></div>
       <p class="small" style="margin-top:0.9rem">None of our slides was scanned in two hospitals, so tissue outside the task takes the place of the rescans. For lymph node there is none. The first three rows use other tissue scanned on every device.</p></div>
   </div>
-  <h3 style="margin:3rem 0 0.9rem">Seven conditions</h3>
+  <div class="split" id="human" style="margin-top:3.4rem">
+    <div class="stack"><h3>Human tissue</h3>
+      <p>The slides above come from dogs, because we had no access to human slides with both a diagnosis and several scans. This set shows 48 human slides on five scanners (SCORPION, CC BY 4.0). The task: is a square rich or poor in cells? We counted the nuclei on all five scans, so the label belongs to the tissue. It is no diagnosis.</p>
+      <p>We fixed four conditions before any encoder was read on this task. A condition counts as confirmed when it holds for at least four of five. <span data-fact="human_outcome">All four held</span>.</p>
+      <p>About one square in five on the ten slides is neither rich nor poor, and the scanner moves those calls most. That pulls the corrected number down a little. So count the calls on the kind of tissue that your test holds.</p></div>
+    <figure><p class="chart-title">Rich or poor in cells, human tissue</p><p class="chart-sub">Mean accuracy by link, 200 training sets for each</p>
+      <ul class="legend"><li><i class="line" style="background:var(--shortcut)"></i>Own test</li><li><i class="line" style="background:var(--ink)"></i>True</li><li><i style="background:var(--audit)"></i>Corrected</li></ul>
+      <div id="fix-cells"></div></figure>
+  </div>
+  <div id="human-conditions" style="margin-top:1.6rem"></div>
+  <h3 style="margin:3rem 0 0.9rem">Seven conditions, skin tumours of dogs</h3>
   <p style="max-width:44rem">We derived the correction late, after the first encoder of the second study (DINOv2-B). Before we looked at the other four we wrote down what would have to hold. A condition counts as confirmed when it holds for at least three of these four. All of them read the same slides, so this confirms the arithmetic for other encoders, not for other tissue.</p>
   <div id="conditions" style="margin-top:1.2rem"></div>
 </section>
@@ -75,8 +85,8 @@
   <h2>Reading the embeddings instead</h2>
   <p class="lead" style="margin:0.9rem 0 1.6rem">With access to the embeddings, the ten slides can also be read by erasing what differs between their scans. The erasure also repairs the model, which then has to be tested on other slides. A plan with six rules was fixed before any encoder had seen these slides: public scans of 44 skin tumours of dogs, each made on five scanners.</p>
   <div id="own-rules"></div>
-  <p class="small" style="margin-top:0.9rem;max-width:52rem">Every rule is judged on two tasks and has to hold on each one that a shortcut can harm. The last rule tests our own method: if it held, a laboratory can find shortcuts by running the model on both scans, and needs the erasure only for the repair. That comparison has a price. It also flags models that saw a single scanner in training and merely react to a second one: at worst <span data-fact="own_quiet_plain">17–60%</span> of them, depending on the encoder. The reading of the training tiles flags <span data-fact="own_quiet_reading">0%</span>.</p>
-  <p class="small" style="margin-top:0.9rem;max-width:52rem">The rules borrow their cut-off from the first study. For ten slides it is strict: false alarms are rare, and weaker shortcuts slip through. Among models that lose five points on tiles going against the shortcut, it finds <span data-fact="own_hard_found">83–100%</span>. A cut-off made for this reading finds <span data-fact="own_cut_found">99–100%</span> of them and flags <span data-fact="own_cut_flagged">3–8%</span> of clean models. We added this comparison after the first results.</p>
+  <p class="small" style="margin-top:0.9rem;max-width:52rem">Every rule is judged on two tasks and has to hold on each one that a shortcut can harm. The last rule tests our own method: if it held, a laboratory can find shortcuts by running the model on both scans, and needs the erasure only for the repair. That comparison has a price. It also flags models that saw a single scanner in training and merely react to a second one: at worst <span data-fact="own_quiet_plain">5–60%</span> of them, depending on the encoder. The reading of the training tiles flags <span data-fact="own_quiet_reading">0%</span>.</p>
+  <p class="small" style="margin-top:0.9rem;max-width:52rem">The rules borrow their cut-off from the first study. For ten slides it is strict: false alarms are rare, and weaker shortcuts slip through. Among models that lose five points on tiles going against the shortcut, it finds <span data-fact="own_hard_found">83–100%</span>. A cut-off made for this reading finds <span data-fact="own_cut_found">99–100%</span> of them and flags <span data-fact="own_cut_flagged">3–14%</span> of clean models. We added this comparison after the first results.</p>
   <h3 style="margin-top:3rem">Accuracy won back, by number of slides</h3>
   <p class="small" style="margin:0.4rem 0 1rem"><span id="own-name"></span>. Share of the accuracy lost to a complete link between scanner and label.</p>
   <ul class="legend"><li><i class="line" style="background:var(--audit)"></i>The same slides on both scanners</li><li><i class="line" style="background:var(--ink-3)"></i>Other slides on the other scanner</li></ul>

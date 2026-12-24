@@ -32,14 +32,14 @@
 
   /* ---- Own test, correction and truth by link ------------------------------------------------------------------------- */
   const TASKS = { skin: "Tumour or dermis", groups: "Which group of slides" };
+  const CURVES = { ...TASKS, cells: "Human tissue, rich or poor in cells" };
   const LINES = [["own", "--shortcut", "developer’s own test"], ["accuracy", "--ink", "true without the link"], ["corrected", "--audit", "corrected"]];
   const by = (task, k) => { const runs = encoders.map((e) => trial.corrected[e][task]); return runs[0].dose.map((_, i) => runs.map((r) => r[k][i])); };
 
   function drawCurves() {
-    const host = get("curves"); host.replaceChildren();
-    Object.entries(TASKS).forEach(([task, name], col) => {
-      const box = make("div"); host.appendChild(box);
-      const w = box.clientWidth, h = 300, left = col && innerWidth > 992 ? 12 : 46, bottom = 46, doses = trial.corrected[encoders[0]][task].dose;
+    get("curves").querySelectorAll("[data-task]").forEach((box, k) => {
+      const task = box.dataset.task, name = CURVES[task]; box.replaceChildren();
+      const w = box.clientWidth, h = 300, left = k % 2 && innerWidth > 992 ? 12 : 46, bottom = 46, doses = trial.corrected[encoders[0]][task].dose;
       const svg = canvas(box, w, h, `${name}: ${LINES.map(([k, , said]) => `${said} ${pct(mean(by(task, k)[0]))} with no link, ${pct(mean(by(task, k).at(-1)))} with a complete one`).join("; ")}`);
       const sx = scale(0, 1, left + 8, w - 12), sy = scale(0.48, 1, h - bottom, 30);
       el("text", { x: left, y: 14, class: "strong" }, svg, name);
@@ -58,8 +58,8 @@
       doses.forEach((d, i) => hoverable(el("rect", { x: sx(d) - step / 2, y: 22, width: step, height: h - bottom - 16, class: "hit" }, svg),
         () => [[null, `Link ${d}`], ...LINES.map(([k, , said]) => [pct(mean(by(task, k)[i]), 1), said])]));
     });
-    table(get("curves-table"), ["Link", ...Object.values(TASKS).flatMap((t) => LINES.map(([, , said]) => `${t}: ${said}`))],
-      trial.corrected[encoders[0]].skin.dose.map((d, i) => ({ cells: [String(d), ...Object.keys(TASKS).flatMap((t) => LINES.map(([k]) => pct(mean(by(t, k)[i]), 1)))] })));
+    table(get("curves-table"), ["Link", ...Object.values(CURVES).flatMap((t) => LINES.map(([, , said]) => `${t}: ${said}`))],
+      trial.corrected[encoders[0]].skin.dose.map((d, i) => ({ cells: [String(d), ...Object.keys(CURVES).flatMap((t) => LINES.map(([k]) => pct(mean(by(t, k)[i]), 1)))] })));
   }
 
   /* ---- Every audit on the same models ------------------------------------------------------------------------------- */

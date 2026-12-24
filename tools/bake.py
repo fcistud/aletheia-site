@@ -54,6 +54,8 @@ def mean(values):
 def outcome(held, encoders):
     """How the predictions came out. None: still open, because not all five encoders are in."""
     words = [(["none"] + WORDS[1:])[sum(h is state for h in held)] for state in (True, False, None)]
+    if all(held):
+        return f"All {WORDS[len(held)]} held"
     if None not in held:
         return f"{words[0].capitalize()} of them held"
     return f"With {WORDS[encoders]} of five encoders in, {words[0]} have held, {words[1]} have failed and {words[2]} are open"
@@ -76,20 +78,32 @@ def facts(r, names):
         c = choice[e]["scanners"][reading]
         return c["prefers"][c["dose"].index(1)]
 
-    found = percent(audits[e]["scanners"]["overstated"][k] for e in names for k in ("partial", "complete"))
+    human = lambda key: each(lambda e: fixed[e]["cells"][key][-1])  # noqa: E731 (human tissue, link 1)
+    judged = [h["supported"] for h in trial["human"].values()]
+    alarms = [audits[e][t]["overstated"] for e in names for t in tasks]  # harmful shortcuts, partial and complete links
+    harmful = sum(v[f"harmful_{k}"] for v in alarms for k in ("partial", "complete"))
+    found = sum(round(v[k] * v[f"harmful_{k}"]) for v in alarms for k in ("partial", "complete"))
     won = lambda task, way: each(lambda e: own["repairs"][e][task][way]["won_back"], unit="%")  # noqa: E731
     rules = [h["supported"] for h in (*r["hypotheses"].values(), *own["rules"].values())]  # of all encoders
     out = {
         "models": f"{audited[0]:,}",
         "off_own": off("off_own"),
         "off_corrected": off("off_corrected"),
-        "found": spread(found, unit="%"),
+        "found": spread([100 * found / harmful], digits=1, unit="%"),
+        "found_count": f"{found:,} of {harmful:,}",
         "flagged": each(lambda e: audits[e]["scanners"]["overstated"]["flagged"], unit="%"),
         "flagged_complete": each(lambda e: audits[e]["scanners"]["overstated"]["flagged_complete"], digits=1, unit="%"),
         "choice_own": each(lambda e: picks(e, "home"), unit="%"),
         "choice_corrected": each(lambda e: picks(e, "corrected"), unit="%"),
+        "human_own": human("own"),
+        "human_true": human("accuracy"),
+        "human_corrected": human("corrected"),
+        "human_off_own": human("off_own"),
+        "human_off_corrected": human("off_corrected"),
+        "human_outcome": outcome(judged, len(r["encoders"])),
         "rules": str(len(rules)),
         "rules_outcome": outcome(rules, len(r["encoders"])),
+        "conditions_outcome": outcome([h["supported"] for h in trial["conditions"].values()], len(r["encoders"])),
     }
     out |= {f"won_{k}_{t}": won(t, way) for k, way in (("added", "added10"), ("erased", "paired10")) for t in tasks}
     after, silence, strict = (own[k] for k in ("after", "quiet", "strict"))

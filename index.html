@@ -97,7 +97,7 @@
       <p>Every shortcut model has a clean twin: same task, same number of tiles, no link. An audit should flag the first and pass the second.</p>
       <dl class="defs compact">
         <div><dt>Distance from the truth</dt><dd class="what">Mean error of one corrected accuracy at a complete link. The developer’s own test is off by <span data-fact="off_own">38</span> points.</dd><dd class="value num"><span data-fact="off_corrected">3</span><small>points</small></dd></div>
-        <div><dt>Harmful shortcuts found</dt><dd class="what">Models that lost five points or more to the link, and whose test the correction lowers by five points or more.</dd><dd class="value num"><span data-fact="found">99.7–100%</span></dd></div>
+        <div><dt>Harmful shortcuts found</dt><dd class="what"><span data-fact="found_count">1,627 of 1,630</span> models that lost five points or more to the link. The correction lowers their test by five points or more.</dd><dd class="value num"><span data-fact="found">99.8%</span></dd></div>
         <div><dt>False alarms</dt><dd class="what">Clean twins whose test it lowers as much, for links of 0.5 or more. When the link is complete it is <span data-fact="flagged_complete">4.5%</span>. Their calls move with the scanner, too, only less.</dd><dd class="value num"><span data-fact="flagged">2%</span></dd></div>
         <div><dt>Better of two models preferred</dt><dd class="what">Twelve ways to train on the same tiles, complete link, pairs at least five points apart. The own test prefers the better one in <span data-fact="choice_own">31%</span> of them.</dd><dd class="value num"><span data-fact="choice_corrected">94%</span></dd></div>
       </dl>
@@ -106,7 +106,9 @@
       <p class="chart-title">The stronger the link, the better the test looks and the worse the model gets</p>
       <p class="chart-sub">Mean accuracy of 200 training sets at each step</p>
       <ul class="legend"><li><i class="line" style="background:var(--shortcut)"></i>Developer’s own test</li><li><i class="line" style="background:var(--ink)"></i>True without the link</li><li><i style="background:var(--audit)"></i>Corrected</li></ul>
-      <div class="facets pair" id="curves"></div>
+      <div class="facets pair" id="curves"><div data-task="skin"></div><div data-task="groups"></div><div data-task="cells"></div>
+        <div class="beside"><p><b>And on human tissue?</b> On 48 human slides from five scanners we asked whether a square is rich or poor in cells. We counted the nuclei ourselves, so this is no diagnosis. With a complete link the developer’s own test said <span data-fact="human_own">97</span>%, the corrected one <span data-fact="human_corrected">70</span>%, and <span data-fact="human_true">72</span>% was true.</p>
+        <p>One own test was off by <span data-fact="human_off_own">25</span> points on average, one corrected value by <span data-fact="human_off_corrected">5</span>. <a href="results.html#human">More on this test</a>.</p></div></div>
       <details style="margin-top:0.8rem"><summary>Show the numbers</summary><div id="curves-table"></div></details>
     </figure>
   </div>
@@ -128,7 +130,7 @@
   </figure>
   <div class="split" style="margin-top:2.8rem">
     <div class="stack">
-      <p>The plain way works: scan ten of the training slides on the other scanner as well, add them, and train again. With a complete link this wins back <span data-fact="won_added_skin">99.8%</span> of the lost accuracy for tumour or dermis, and <span data-fact="won_added_groups">75%</span> in a harder, artificial task.</p>
+      <p>The plain way works: scan up to ten of the training slides on the other scanner as well, add them, and train again. With a complete link this wins back <span data-fact="won_added_skin">99.8%</span> of the lost accuracy for tumour or dermis, and <span data-fact="won_added_groups">75%</span> in a harder, artificial task.</p>
       <p>If the training tiles are gone, erase from the embeddings what differs between the two scans. That wins back <span data-fact="won_erased_skin">96%</span> and <span data-fact="won_erased_groups">87%</span>.</p>
       <p>A repair is not perfect. With a complete shortcut, <span data-fact="flips_linked">61–85%</span> of the calls changed when only the scanner changed. After the repair it was <span data-fact="flips_repaired">12–28%</span>, and <span data-fact="flips_never">9–19%</span> for models that never had the shortcut. So correct the test of a repaired model as well, and use ten slides that did not teach it. On those that did, it looks better than it is.</p>
     </div>
@@ -144,12 +146,12 @@
 <section class="wrap" id="limits">
   <h2>Where it stops</h2>
   <div class="six">
-    <div><h3>Other tissue on the ten slides</h3><p>They must show the kind of tissue that the test holds. With ten pieces of other organs, the correction went more than ten points too far for two of four encoders. Between hospitals, where none of our slides was scanned twice, it did so in one of two tasks.</p></div>
+    <div><h3>Other tissue on the ten slides</h3><p>They must show the kind of tissue that the test holds. With ten pieces of other organs, the correction went more than ten points too far for three of five encoders. Between hospitals, where none of our slides was scanned twice, it did so in one of two tasks.</p></div>
     <div><h3>Losses that nobody planted</h3><p>Models lose accuracy at new hospitals for many reasons. Our readings followed such losses only weakly, no better than the model’s own low confidence did.</p></div>
-    <div><h3>Our own predictions</h3><p>We fixed <span data-fact="rules">22</span> rules in two time-stamped plans before we analysed these encoders. <span data-fact="rules_outcome">With two of five encoders in, none have held, five have failed and seventeen are open</span>. <a href="results.html#predictions">See all of them</a>. The correction came later and had seven conditions of its own.</p></div>
+    <div><h3>Our own predictions</h3><p>We fixed <span data-fact="rules">22</span> rules in two time-stamped plans before we analysed these encoders. <span data-fact="rules_outcome">Thirteen of them held</span>. <a href="results.html#predictions">See all of them</a>. The correction came later and had seven conditions of its own. <span data-fact="conditions_outcome">Five of them held</span>.</p></div>
     <div><h3>One change of scanner</h3><p>Ten slides scanned on two scanners say nothing about a third one, or about a laboratory whose staining differs too.</p></div>
     <div><h3>Equipment only</h3><p>A shortcut through age, sex, biopsy type or a pen mark needs a different test.</p></div>
-    <div><h3>Dogs, tiles, small models</h3><p>Skin tumours of dogs, about eighteen tiles from each slide at low magnification, small classifiers on frozen encoders. A model with one answer per slide needs about a hundred slides instead of ten, by our calculation. Human slides with labels and several scanners are the next test.</p></div>
+    <div><h3>Dogs, tiles, small models</h3><p>Skin tumours of dogs, about eighteen tiles from each slide at low magnification, small classifiers on frozen encoders. A model with one answer per slide needs about a hundred slides instead of ten, by our calculation. On human slides we could only count cells. Human slides with a diagnosis and several scanners are the next test.</p></div>
   </div>
   <p class="small" style="margin-top:2.2rem">Where this began: in March 2026 we published an audit that sorted a model’s features into “biology” and “artefact”. That recipe almost never raises the alarm, as the table above shows. <a href="archive/index.html">Read it, with its correction</a>.</p>
 </section>

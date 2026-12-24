@@ -45,6 +45,12 @@
     E2: "Lower bound: prefers the better of two models, as above",
     E3: "Lower bound: for no way of training more than 3 points above the truth",
   };
+  const HUMAN = {
+    H1: "Within 3 points of the truth on average, for every link",
+    H2: "For at least 90% of the models the 95% interval of the difference from the truth holds zero",
+    H3: "It lowers the test by 5 points or more for at least 80% of harmful shortcuts, and for at most 10% of clean twins",
+    H4: "It prefers the better of two models at least five points apart in at least 80% of pairs at a complete link, and more often than the own test and the count of changed calls",
+  };
   const GROUPS = { P1: "Primary", S1: "Secondary", N1: "New slides, not used in development" };
   /* One row per prediction, one column per encoder. */
   function predictions(host, texts, judged, groups = {}, title = ["Prediction", "Supported"]) {
@@ -208,7 +214,11 @@
       c.skin.dose.map((d, i) => ({ cells: [String(d), ...["own", "reweighted", "corrected", "accuracy"].map((k) => both((task) => c[task][k][i])), ...["off_own", "off_corrected"].map((k) => twice((task) => gap(c[task][k][i]))), both((task) => c[task].covered[i])] })));
     const s = trial.slides[e];
     table(get("fix-slides"), ["Slides", "Off by, points", "Harmful found", "Clean flagged"], s.skin.slides.map((k, i) => ({ focus: k === 10, cells: [String(k), twice((task) => gap(s[task].off[i])), both((task) => s[task].found[i]), both((task) => s[task].flagged[i])] })));
-    const OTHER = { rescans: "Other set, human tissue, five scanners", bench_scanner: "Public panel, seven scanners", bench_stain: "Public panel, thirteen stains", cancer_type: "Hospitals, cancer type", oesophagus: "Hospitals, oesophagus", lymph_node: "Hospitals, lymph node" };
+    lines(get("fix-cells"), {
+      x: c.cells.dose, lo: 0.4, hi: 1, ticks: [0.4, 0.6, 0.8, 1], format: (v, full) => pct(v, full ? 1 : 0), label: "Human tissue: own test, truth and corrected accuracy by link",
+      series: [{ name: "own test", values: c.cells.own, colour: "--shortcut" }, { name: "true", values: c.cells.accuracy, colour: "--ink" }, { name: "corrected", values: c.cells.corrected, colour: "--audit", dots: true }],
+    });
+    const OTHER = { cells: "Human tissue, rich or poor in cells", rescans: "Human tissue, two groups of slides", bench_scanner: "Public panel, seven scanners", bench_stain: "Public panel, thirteen stains", cancer_type: "Hospitals, cancer type", oesophagus: "Hospitals, oesophagus", lymph_node: "Hospitals, lymph node" };
     table(get("fix-other"), ["Data", "Own test", "Corrected", "True"], Object.entries(OTHER).filter(([k]) => c[k]).map(([k, name]) => ({ cells: [name, ...["own", "corrected", "accuracy"].map((v) => (c[k][v][c[k].dose.length - 1] === null ? "–" : pct(c[k][v][c[k].dose.length - 1])))] })));
   }
 
@@ -246,5 +256,6 @@
   predictions(get("hypotheses"), TEXT, res.hypotheses, GROUPS);
   predictions(get("own-rules"), RULES, res.own.rules);
   predictions(get("conditions"), CONDITIONS, trial.conditions, {}, ["Condition", "Confirmed"]);
+  predictions(get("human-conditions"), HUMAN, trial.human, {}, ["Condition", "Confirmed"]);
   onResize(draw);
 })();
