@@ -146,7 +146,7 @@
 
   /* ---- Tables ------------------------------------------------------------------------------------------------------- */
   const NEEDED = { "own test": ["label", "scanner", "call", "slide"], rescans: ["slide", "scanner", "call"] };
-  const MISSING = new Set(["", "NA", "N/A", "NaN", "nan", "null", "NULL", "None"]);
+  const MISSING = new Set(["", "NA", "N/A", "n/a", "#N/A", "NaN", "nan", "null", "NULL", "None"]);
 
   function parse(text) {
     const src = text.replace(/^\uFEFF/, ""), head = src.split(/\r?\n/, 1)[0];
@@ -172,7 +172,8 @@
       const lacking = NEEDED[name].filter((c) => !(c in t[0]));
       if (lacking.length) throw new Error(`the table of the ${name} has no column ${lacking.join(", ")}`);
       const used = [...NEEDED[name], "tile"].filter((c) => c in t[0]);
-      if (t.some((r) => used.some((c) => MISSING.has(r[c])))) throw new Error(`the table of the ${name} has empty cells`);
+      const gap = used.find((c) => t.some((r) => MISSING.has(r[c])));
+      if (gap) throw new Error(`the table of the ${name} has empty cells in the column ${gap} (NA, None and null count as empty)`);
     }
     const labels = [...new Set(own.map((r) => r.label))].sort();
     if (labels.length !== 2) throw new Error(`the correction needs a label with two values, this one has ${labels.length}`);
@@ -219,6 +220,9 @@
       y: own.map((r) => (r.label === labels[1] ? 1 : 0)), a: own.map((r) => code.get(r.scanner)), call: own.map((r) => (r.call === labels[1] ? 1 : 0)),
       slide: own.map((r) => r.slide), twice, twiceSlide, interval, joint: shared > 0,
     });
+    if (c.low - c.high > 1e-9) { // the whole interval lies outside
+      throw new Error(`the model would be right for ${(100 * c.corrected).toFixed(0)}% of the tiles, so the scanner does not move the calls on the rescanned slides as it does in the test (are the names of the scanners the right way round?)`);
+    }
     return { ...c, scanners, labels, positive: labels[1], tiles: own.length, slides: tested.size, ...about, shared, interval };
   }
 

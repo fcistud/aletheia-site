@@ -20,8 +20,8 @@
       lines.push(["Your test", `${d.tiles.toLocaleString("en")} tiles, ${d.slides} slides`], ["Rescanned", `${d.rescannedTiles.toLocaleString("en")} tiles, ${d.rescannedSlides} slides`]);
       if (d.dropped) lines.push(["Left out, not seen on every scanner", `${d.dropped} tile${d.dropped > 1 ? "s" : ""}`]);
       if (points > 0.05 && d.error > 0) lines.push(["What would narrow the interval most", d.errorRescans > d.errorTest ? "more rescanned slides" : "more slides in the test"]);
-      if (d.shared) lines.push(["Slides in both tables", `${d.shared}, each left out of both at once for the interval`]);
-      if (d.high - d.low < 0.001) lines.push(["Take care", "all slides agree, so the interval has no width and says nothing about other slides"]);
+      if (d.shared) lines.push(["Slides in both tables", `${d.shared}, each left out of both at once for the interval. If these are different slides, give them different names`]);
+      if (d.error < 1e-9) lines.push(["Take care", "all slides agree, so the interval has no width and says nothing about other slides"]);
       if (Math.min(d.slides, d.rescannedSlides) < 5) lines.push(["Take care", "fewer than five slides, so the interval is rough"]);
     }
     get("r-lines").replaceChildren(...lines.map(([k, v]) => { const row = document.createElement("div"); row.append(make("dt", k), make("dd", v)); return row; }));
@@ -31,7 +31,8 @@
   function ceiling(d) {
     refuse(`This test holds one scanner only, so there is no link to correct. Of the calls on your rescanned slides, ${pct(d.share, 1)} change with the scanner (95% interval ${pct(d.low, 1)} to ${pct(d.high, 1)}). `
       + `A call that stays the same stays right or wrong. So on tissue like that of these slides, the accuracy on ${d.others.join(" or ")} differs from your ${pct(d.own, 1)} by ${Math.ceil(100 * d.high)} points at most, up or down. That is a ceiling, not a forecast.`
-      + (d.share === 0 ? " No call changed on these slides. That does not show that none would on others." : ""));
+      + (d.share === 0 ? " No call changed on these slides. That does not show that none would on others." : "")
+      + (d.dropped ? ` ${d.dropped} rescanned tiles were left out, because a scanner is missing.` : "") + (d.rescannedSlides < 5 ? " Fewer than five slides: the interval is rough." : ""));
   }
   function refuse(text) { shown = null; get("out").hidden = true; get("message").hidden = false; get("message").textContent = text; }
 
@@ -45,19 +46,22 @@
   }
 
   /* ---- A few counts ---- */
-  const number = (id) => { const v = get(id).value.trim().replace("%", "").replace(",", "."); return v === "" ? NaN : Number(v); };
+  /* 1,000 and 1.000 are a thousand tiles, but 96,5 is an accuracy. */
+  const number = (id) => { const v = get(id).value.trim(), t = id === "own" ? v.replace(/\s*%$/, "").replace(",", ".") : v.replace(/[\s,.'’](?=\d{3}(?!\d))/g, ""); return t === "" ? NaN : Number(t); };
   function fromCounts() {
     const names = [0, 1].map((i) => get(`name-${i}`).value.trim() || `scanner ${i + 1}`), labels = [0, 1].map((i) => get(`label-${i}`).value.trim() || `label ${2 - i}`);
     document.querySelectorAll("#counts [data-name]").forEach((n) => { n.textContent = names[+n.dataset.name]; });
     document.querySelectorAll("#counts [data-label]").forEach((n) => { n.textContent = labels[+n.dataset.label]; });
     const bad = [], need = (id, ok) => { const v = number(id), fine = Number.isFinite(v) && ok(v); get(id).setAttribute("aria-invalid", String(!fine)); if (!fine) bad.push(id); return v; };
-    const own = need("own", (v) => v >= 0 && v <= 100) / 100, whole = (v) => v >= 0 && Number.isInteger(v);
+    const own = need("own", (v) => v > 1 && v <= 100) / 100, whole = (v) => v >= 0 && Number.isInteger(v);
     const counts = [0, 1].map((y) => [0, 1].map((a) => need(`n-${y}-${a}`, whole))), tiles = need("tiles", (v) => whole(v) && v > 0);
     const called = [0, 1].map((a) => need(`called-${a}`, (v) => whole(v) && !(v > tiles)) / tiles);
-    if (bad.length) return refuse("Please check the marked fields: counts are whole numbers, and no more tiles can be called than were seen.");
+    if (bad.length) return refuse("Please check the marked fields: the accuracy is in percent, counts are whole numbers, and no more tiles can be called than were seen.");
     const some = (v) => v[0] + v[1] > 0;
     if (!counts.every(some) || ![0, 1].every((a) => some([counts[0][a], counts[1][a]]))) return refuse("The test needs tiles of both labels and from both scanners.");
-    return show({ ...Correct.fromCounts(own, counts, called), positive: labels[1], scanners: names });
+    const d = Correct.fromCounts(own, counts, called);
+    if (d.corrected > 1.02 || d.corrected < -0.02) return refuse(`The model would be right for ${pct(d.corrected, 0)} of the tiles, which cannot be. Are the counts of the two scanners the right way round?`);
+    return show({ ...d, positive: labels[1], scanners: names });
   }
 
   /* ---- Two tables ---- */

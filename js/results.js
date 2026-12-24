@@ -32,8 +32,8 @@
     L1: "With ten rescanned slides, harmful shortcuts read higher than their clean twins",
     L2: "The cut-off of the first study holds, and beats every audit that needs no slides of one’s own",
     L3: "Erasing the difference between the two scans wins at least half of the lost accuracy back",
-    L4: "Rescanning repairs better than anything that works without it",
-    L5: "The reading stays silent when tissue is the confounder",
+    L4: "Rescanning wins back at least 10 points more of the loss than anything that works without it",
+    L5: "The reading stays silent when patients are the confounder, and a positive control raises the alarm in at least 80%",
     L6: "Simply comparing the model’s outputs on both scans finds the shortcuts as well",
   };
   const CONDITIONS = {
