@@ -52,7 +52,7 @@
   <p class="small" style="margin-top:0.9rem;max-width:52rem">First number: tumour or dermis. Second: which group of slides. “Off by”: mean distance of one model’s number from its true accuracy. “By the labels alone”: every scanner counted alike for each label, which is impossible when the link is complete. The interval should hold the truth in 95% of models; the error of the measured truth is taken into account.</p>
   <div class="split even" style="margin-top:3rem">
     <div><h3 style="margin-bottom:0.9rem">With fewer slides, complete link</h3><div id="fix-slides"></div>
-      <p class="small" style="margin-top:0.9rem">Harmful shortcuts found and clean twins flagged at any strength of the link. Tumour or dermis / which group of slides.</p></div>
+      <p class="small" style="margin-top:0.9rem">Harmful shortcuts found and clean twins flagged for links of 0.5 or more. Tumour or dermis / which group of slides.</p></div>
     <div><h3 style="margin-bottom:0.9rem">On other data, complete link</h3><div id="fix-other"></div>
       <p class="small" style="margin-top:0.9rem">Between hospitals no slide exists twice, so tissue outside the task takes the place of the rescans. For lymph node there is none. The first three rows use other tissue scanned on every device.</p></div>
   </div>
@@ -63,9 +63,9 @@
 
 <section class="wrap" id="audits">
   <h2>Every audit on the same models</h2>
-  <p class="lead" style="margin:0.9rem 0 1.6rem">How often an audit flags a clean twin, and how many harmful shortcuts it finds. The versions of published methods are ours.</p>
+  <p class="lead" style="margin:0.9rem 0 1.6rem">How often an audit flags a clean twin, and how many harmful shortcuts it finds, for links of 0.5 or more. The versions of published methods are ours.</p>
   <div id="audit-table"></div>
-  <p class="small" style="margin-top:1rem;max-width:52rem">Tumour or dermis / which group of slides. “Blind”: the audit needs tiles that go against the link, and there are none. A dash: not possible, or no reading.</p>
+  <p class="small" style="margin-top:1rem;max-width:52rem">Tumour or dermis / which group of slides. “Blind”: the audit needs tiles that go against the link, and there are none. A dash: not possible, or no reading. <span id="alarm-note"></span></p>
   <h3 style="margin:3rem 0 0.9rem">Choosing between models</h3>
   <p style="max-width:44rem">Thirteen ways to train on the same tiles: as usual, repaired in different ways, or badly. Each reading picks one. How often does it prefer the better of two, and how accurate is its choice?</p>
   <div id="choice-table" style="margin-top:1.2rem"></div>

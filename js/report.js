@@ -64,7 +64,7 @@
 
   [["Distance from the truth", `Mean over ${M.models} models with a link of this strength. The reported accuracy is off by ${points(M.off_own)} points.`, points(M.off), "points"],
    ["Interval holds the truth", "It should be 95%. The error of the measured truth is taken into account.", pct(M.covered)],
-   ["False alarms", `Clean models whose accuracy the correction lowers by five points or more, of ${M.clean.toLocaleString("en")}`, pct(M.flagged)],
+   ["False alarms", `${M.twins} clean models, read at links from 0.5 to 1 (${M.clean.toLocaleString("en")} readings): how often the correction lowers their accuracy by five points or more. At a complete link: ${pct(M.flagged_complete, 1)}.`, pct(M.flagged)],
    ["Harmful shortcuts found", `Of ${M.harmful} models that lost at least five points of accuracy to a planted link`, pct(M.found)],
    ["Lost accuracy won back by the repair", "Mean over all pairs of scanners, for a complete link", pct(M.won)]].forEach(([name, what, value, unit]) => {
     const row = document.createElement("div");

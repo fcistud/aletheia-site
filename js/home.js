@@ -3,7 +3,7 @@
 (function () {
   const { el, canvas, scale, path, hoverable, table, onResize, css, pct, fix, mean } = Chart;
   const ex = window.EXAMPLE, res = window.RESULTS, trial = res.trial;
-  const get = (id) => document.getElementById(id), encoders = Object.keys(res.encoders), label = (e) => res.encoders[e].name;
+  const get = (id) => document.getElementById(id), encoders = Object.keys(res.encoders).filter((e) => /^(Apache|MIT)/.test(res.encoders[e].licence)), label = (e) => res.encoders[e].name;
   const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 
   /* ---- The example ------------------------------------------------------------------------------------------------- */
@@ -82,8 +82,13 @@
   const average = (v) => { const known = v.filter((x) => x !== null && x !== undefined); return known.length ? mean(known) : null; };
   function drawAudits() {
     const t = make("table", "audit"), head = t.createTHead().insertRow(), body = t.createTBody(), wrap = make("div", "scroll bleed");
-    [["Audit", ""], ["Clean models flagged", "n"], ["Shortcuts found, partial link", "n"], ["Shortcuts found, complete link", "n"], ["Better of two preferred, complete link", "n"]]
-      .forEach(([text, cls]) => { const th = make("th", cls, text); th.scope = "col"; head.appendChild(th); });
+    [["Audit", ""], ["Clean models flagged", "n", "Clean, flagged"], ["Shortcuts found, partial link", "n", "Found, partial link"],
+      ["Shortcuts found, complete link", "n", "Found, complete link"], ["Better of two preferred, complete link", "n", "Better of two"]]
+      .forEach(([text, cls, short]) => {
+        const th = make("th", cls); th.scope = "col"; head.appendChild(th);
+        th.appendChild(make("span", short ? "on-wide" : "", text));
+        if (short) th.appendChild(make("span", "on-narrow", short));
+      });
     const cell = (row, v, colour, word) => {
       const c = row.insertCell(); c.className = "n";
       c.appendChild(make("span", "", v === null ? word : pct(v)));
@@ -108,7 +113,7 @@
   /* ---- Repair ------------------------------------------------------------------------------------------------------- */
   function drawOwn() {
     const task = "skin";
-    get("own-task").textContent = `Share of the lost accuracy won back by erasing the difference. Task: ${TASKS[task].toLowerCase()}. Thin lines are single encoders.`;
+    get("own-task").textContent = `Share of the lost accuracy won back by erasing the difference. Task: ${TASKS[task].toLowerCase()}.`;
     Own.repaired(get("own-chart"), encoders.map((e) => res.own.repairs[e][task]));
   }
 

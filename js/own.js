@@ -21,7 +21,7 @@ window.Own = (function () {
     [0, 0.5, 1].forEach((t) => { el("line", { x1: left, x2: w - 4, y1: sy(t), y2: sy(t), class: "axis" }, svg); el("text", { x: left - 8, y: sy(t) + 4.5, "text-anchor": "end" }, svg, pct(t)); });
     const close = Math.abs(sy(won(marks[0][0])) - sy(won(marks[1][0]))) < 18;
     marks.forEach(([m]) => el("line", { x1: left, x2: w - 4, y1: sy(won(m)), y2: sy(won(m)), class: "limit" }, svg));
-    const named = marks.map(([m, name, short]) => `${close ? short : name} ${pct(won(m))}`), label = (text, m) => el("text", { x: w - 6, y: sy(won(m)) - 7, "text-anchor": "end" }, svg, text);
+    const named = marks.map(([m, name, short]) => `${close || w < 460 ? short : name} ${pct(won(m))}`), label = (text, m) => el("text", { x: w - 6, y: sy(won(m)) - 7, "text-anchor": "end" }, svg, text);
     if (close) label(named.join(", "), marks[0][0]); else marks.forEach(([m], i) => label(named[i], m));
     const line = (v, colour, width, opacity) => el("path", { d: path(SLIDES.map((_, i) => sx(i)), v.map(sy)), fill: "none", stroke: css(colour), "stroke-width": width, opacity, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
     KINDS.forEach(([k, colour]) => {

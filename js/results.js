@@ -236,6 +236,7 @@
     }, hospital = (k, key) => { const v = (a.hospitals[k] || {}); return v[`blind_${key}`] ? "blind" : bare(v[key]) === "–" ? "–" : pct(v[key]); };
     grouped(get("audit-table"), ["Audit", "Clean flagged", "Found, partial link", "Found, complete link", "Hospitals: clean flagged", "Hospitals: found, complete link"],
       AUDITS.map(([name, rows]) => [name, Object.entries(rows).map(([k, label]) => ({ focus: k === "overstated", cells: [label, share(k, "flagged"), share(k, "partial"), share(k, "complete"), hospital(k, "flagged"), hospital(k, "complete")] }))]));
+    get("alarm-note").textContent = `The corrected test reads higher the stronger the link. At a complete link it flags ${share("overstated", "flagged_complete")} of the clean twins.`;
     const at = (k, key, dose, task) => { const v = c[task][k]; return v ? v[key][v.dose.indexOf(dose)] : null; };
     grouped(get("choice-table"), ["Reading", "Better of two, link 0.8", "Better of two, complete link", "Accuracy of its choice, link 0.8", "Accuracy of its choice, complete link"],
       [["", Object.entries(READINGS).filter(([k]) => c.skin[k]).map(([k, label]) => ({ focus: k === "corrected", cells: [label, both((task) => at(k, "prefers", 0.8, task)), both((task) => at(k, "prefers", 1, task)), both((task) => at(k, "chosen", 0.8, task)), both((task) => at(k, "chosen", 1, task))] }))]]);

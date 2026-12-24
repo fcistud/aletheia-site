@@ -152,6 +152,7 @@ input[type="range"] { width: 100%; accent-color: var(--audit); height: 1.75rem; 
 
 /* Audits compared: a number with a thin level under it */
 .scroll.bleed { margin-inline: -0.8rem; padding-inline: 0.8rem; }
+.on-narrow { display: none; }
 table.audit { min-width: 46rem; border-collapse: separate; border-spacing: 0; }
 table.audit th:first-child { width: 38%; }
 table.audit td, table.audit tbody th { padding-block: 0.7rem; }
@@ -265,11 +266,13 @@ footer p { max-width: 44rem; }
   .top nav { order: 3; width: 100%; overflow-x: auto; }
   .top nav a { font-size: 0.9rem; }
   .top nav a[href^="https"] { display: none; }
+  .on-wide { display: none; }
+  .on-narrow { display: inline; }
   table.audit { min-width: 0; table-layout: fixed; font-size: 0.8125rem; }
-  table.audit th:first-child { width: 35%; }
+  table.audit th:first-child { width: 33%; }
   table.audit td { width: auto; }
   table.audit td, table.audit thead th { padding-left: 0.45rem; }
-  table.audit thead th { font-size: 0.75rem; line-height: 1.3; overflow-wrap: anywhere; }
+  table.audit thead th { font-size: 0.7rem; line-height: 1.3; }
   table.audit thead th:first-child { padding-left: 0; }
   .band { grid-template-columns: minmax(0, 1fr) auto; gap: 0.7rem 1rem; }
   .pairs { order: 3; grid-column: 1 / -1; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px 5px; }
