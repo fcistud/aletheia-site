@@ -37,6 +37,13 @@
     return (lo + hi) / 2;
   }
 
+  /* The value below which a beta variable lies with probability ``p``. */
+  function betaAt(p, a, b) {
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 200 && hi - lo > 1e-15; i++) { const mid = (lo + hi) / 2; if (incompleteBeta(a, b, mid) < p) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+
   /* ---- Counts, by label (rows) and scanner (columns) ------------------------------------------------------------------- */
   const zeros = (scanners) => [Array(scanners).fill(0), Array(scanners).fill(0)];
   const minus = (n, m) => n.map((row, y) => row.map((v, a) => v - m[y][a]));
@@ -88,6 +95,14 @@
     };
   }
 
+  /* Limits of a share that was counted on tiles from a few slides (Korn and Graubard, 1998). They have a width even if no tile was counted. */
+  function limits(share, error, tiles, slides, interval) {
+    let worth = error === 0 ? tiles : Math.min(tiles, (share * (1 - share)) / error ** 2);
+    if (tiles > slides) worth *= (reachOf(interval, tiles - 1) / reachOf(interval, slides - 1)) ** 2;
+    const hits = share * worth, side = (1 + interval) / 2;
+    return [share > 0 ? betaAt(1 - side, hits, worth - hits + 1) : 0, share < 1 ? betaAt(side, hits + 1, worth - hits) : 1];
+  }
+
   /* Share of the tiles whose call is not the same on all scanners, and its interval. Missing if the scans are not matched. */
   function changes(twice, slide, interval = 0.95) {
     const panel = new Map();
@@ -98,8 +113,8 @@
     });
     const slides = [...panel.values()], m = sum(slides.map((s) => s.m)), h = sum(slides.map((s) => s.h)), share = h / m;
     if (slides.length < 2) return { share, low: NaN, high: NaN };
-    const [error, freedom] = jackknife(slides.map((s) => (h - s.h) / (m - s.m))), reach = error * reachOf(interval, freedom);
-    return { share, low: Math.max(0, share - reach), high: Math.min(1, share + reach) };
+    const [error] = jackknife(slides.map((s) => (h - s.h) / (m - s.m))), [low, high] = limits(share, error, m, slides.length, interval);
+    return { share, low, high };
   }
 
   /* y and call: 0 or 1; a: scanner from 0; twice: per rescanned tile one call for each scanner, null where it was not seen.

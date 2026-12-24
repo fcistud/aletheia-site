@@ -30,7 +30,8 @@
   /* A test from one scanner has no link. What the rescans still give is a ceiling: a call that stays the same stays right or wrong. */
   function ceiling(d) {
     refuse(`This test holds one scanner only, so there is no link to correct. Of the calls on your rescanned slides, ${pct(d.share, 1)} change with the scanner (95% interval ${pct(d.low, 1)} to ${pct(d.high, 1)}). `
-      + `A call that stays the same stays right or wrong. So on tissue like that of these slides, the accuracy on ${d.others.join(" or ")} differs from your ${pct(d.own, 1)} by ${fix(100 * d.high, 0)} points at most, up or down. That is a ceiling, not a forecast.`);
+      + `A call that stays the same stays right or wrong. So on tissue like that of these slides, the accuracy on ${d.others.join(" or ")} differs from your ${pct(d.own, 1)} by ${Math.ceil(100 * d.high)} points at most, up or down. That is a ceiling, not a forecast.`
+      + (d.share === 0 ? " No call changed on these slides. That does not show that none would on others." : ""));
   }
   function refuse(text) { shown = null; get("out").hidden = true; get("message").hidden = false; get("message").textContent = text; }
 
