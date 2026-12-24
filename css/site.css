@@ -219,12 +219,18 @@ details > summary { cursor: pointer; font-size: 0.9375rem; color: var(--audit-te
 .scroll { overflow-x: auto; }
 .filter { position: sticky; top: 0; z-index: 5; background: var(--page); border-bottom: 1px solid var(--rule); padding-block: 0.6rem; font-size: 0.9375rem; color: var(--ink-2); }
 .filter + section { border-top: 0; }
+.toc { display: flex; flex-wrap: wrap; gap: 0.35rem 1.4rem; margin-top: 1.4rem; font-size: 0.9375rem; }
+
+/* Links to the research repository. It is private, so visitors would only see "not found".
+   Once it is public, write .if-private here instead of .if-public. */
+.if-public { display: none; }
 table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
 th, td { text-align: left; padding: 0.6rem 1rem 0.6rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
 th { font-weight: 600; color: var(--ink); }
 thead th { border-bottom-color: var(--rule-strong); font-size: 0.875rem; color: var(--ink-2); }
 th.group { padding-top: 1.5rem; font-size: 0.875rem; color: var(--ink-2); border-bottom-color: var(--rule-strong); }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+td.n { white-space: nowrap; }
 tr.focus td, tr.focus th { background: var(--wash); }
 tr.focus th:first-child, tr.focus td:first-child { box-shadow: -0.75rem 0 0 var(--wash); }
 .bleed tr.focus td:last-child { box-shadow: 0.75rem 0 0 var(--wash); }

@@ -16,7 +16,7 @@
     <a href="correct.html">Correct a test</a>
     <a href="sample-report.html">Sample report</a>
     <a href="index.html#teams">For teams</a>
-    <a href="https://github.com/fcistud/Aletheia">Code</a>
+    <a class="if-public" href="https://github.com/fcistud/Aletheia">Code</a>
   </nav>
   <button class="theme" type="button" aria-label="Switch between light and dark">Dark</button>
 </header>
@@ -25,6 +25,14 @@
 <div class="wrap" style="padding-block:clamp(2rem,5vw,4rem) clamp(1.2rem,3vw,2rem)">
   <h1 style="max-width:16em">All results, encoder by encoder</h1>
   <p class="lead" style="margin-top:1.1rem;max-width:52rem">Every audit, every rule we wrote down, and which of them failed. All design choices were made on a sixth encoder that is not shown.</p>
+  <nav class="toc" aria-label="On this page">
+    <a href="#corrected">Corrected accuracy</a>
+    <a href="#audits">Every audit</a>
+    <a href="#own">Reading the embeddings</a>
+    <a href="#predictions">The public panel</a>
+    <a href="#explore">Task by task</a>
+    <a href="#unplanted">Losses that nobody planted</a>
+  </nav>
 </div>
 <div class="filter"><div class="wrap"><label>Pathology encoder <select id="encoder"></select></label></div></div>
 
@@ -140,7 +148,8 @@
   <div class="split">
     <h2>Check it yourself</h2>
     <div class="stack">
-      <p>The plan, the code, the tests and every table behind this page are in the <a href="https://github.com/fcistud/Aletheia">research repository</a>. One command per encoder rebuilds the results.</p>
+      <p class="if-public">The plans, the code, the tests and every table behind this page are in the <a href="https://github.com/fcistud/Aletheia">research repository</a>. One command per encoder rebuilds the results.</p>
+      <p class="if-private">The plans, the code, the tests and every table behind this page will be public with the paper. Until then, the <a href="plan.sha256">hashes of the two plans</a> let anyone check later that we did not change them.</p>
       <p>Image data are public: PLISM, SCORPION and MIDOG (CC BY 4.0), CAMELYON (CC0), the oesophagus set of Tolkach et al. (CC BY-SA 4.0) and TCGA tiles (CC BY-NC-SA 4.0), the last three through PathoROB. Encoder weights keep their own licences. Phikon, Phikon-v2, Kaiko and PLIP results are shown here for non-commercial research only.</p>
     </div>
   </div>
