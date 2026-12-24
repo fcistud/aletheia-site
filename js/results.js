@@ -33,7 +33,7 @@
     L2: "The cut-off of the first study holds, and beats every audit that needs no slides of one’s own",
     L3: "Erasing the difference between the two scans wins at least half of the lost accuracy back",
     L4: "Rescanning wins back at least 10 points more of the loss than anything that works without it",
-    L5: "The reading stays silent when patients are the confounder, and a positive control raises the alarm in at least 80%",
+    L5: "The reading stays silent when a group of slides, not the scanner, goes with the label, and a positive control raises the alarm in at least 80%",
     L6: "Simply comparing the model’s outputs on both scans finds the shortcuts as well",
   };
   const CONDITIONS = {
@@ -229,7 +229,7 @@
     ["Ten slides scanned on both scanners, no labels", { overstated: "Own test, corrected", flips_paired10: "Counting the calls that change", move_paired10: "Comparing the outputs", attr_paired10: "Erasing the difference between the scans", tcav: "Concept vectors, sign test", concept: "Concept vector, size of the cosine" }],
     ["Ten ordinary slides from each scanner, no labels", { ordinary: "Comparing the outputs", attr_unpaired10: "Erasing the difference between the scanners" }],
   ];
-  const READINGS = { home: "Own test, as it stands", reweighted: "Own test, by the labels alone", confounder: "Partial confounder test", weights: "Comparison with a scanner classifier", public: "Public panel, erasure", flips: "Calls that change", moved: "Outputs compared", erasure: "Erasure of the difference", ordinary: "Ordinary slides compared", corrected: "Own test, corrected", balanced: "A labelled test without the link" };
+  const READINGS = { home: "Own test, as it stands", reweighted: "Own test, by the labels alone", confounder: "Partial confounder test", weights: "Comparison with a scanner classifier", public: "Public panel, erasure", flips: "Calls that change", moved: "Outputs compared", erasure: "Erasure of the difference", ordinary: "Ordinary slides compared, five per scanner", corrected: "Own test, corrected", balanced: "A labelled test without the link" };
   function grouped(host, head, groups) {
     const t = document.createElement("table"), row = t.createTHead().insertRow(), body = t.createTBody(), wrap = document.createElement("div"); wrap.className = "scroll bleed";
     head.forEach((h, i) => { const th = document.createElement("th"); th.scope = "col"; th.textContent = h; if (i) th.className = "n"; row.appendChild(th); });
@@ -246,7 +246,7 @@
     }, hospital = (k, key) => { const v = (a.hospitals[k] || {}); return v[`blind_${key}`] ? "blind" : bare(v[key]) === "–" ? "–" : pct(v[key]); };
     grouped(get("audit-table"), ["Audit", "Clean flagged", "Found, partial link", "Found, complete link", "Hospitals: clean flagged", "Hospitals: found, complete link"],
       AUDITS.map(([name, rows]) => [name, Object.entries(rows).map(([k, label]) => ({ focus: k === "overstated", cells: [label, share(k, "flagged"), share(k, "partial"), share(k, "complete"), hospital(k, "flagged"), hospital(k, "complete")] }))]));
-    get("alarm-note").textContent = `The corrected test reads higher the stronger the link. At a complete link it flags ${share("overstated", "flagged_complete")} of the clean twins.`;
+    get("alarm-note").textContent = `The stronger the link, the more the correction takes off, for clean twins as well. At a complete link it flags ${share("overstated", "flagged_complete")} of them.`;
     const at = (k, key, dose, task) => { const v = c[task][k]; return v ? v[key][v.dose.indexOf(dose)] : null; };
     grouped(get("choice-table"), ["Reading", "Better of two, link 0.8", "Better of two, complete link", "Accuracy of its choice, link 0.8", "Accuracy of its choice, complete link"],
       [["", Object.entries(READINGS).filter(([k]) => c.skin[k]).map(([k, label]) => ({ focus: k === "corrected", cells: [label, both((task) => at(k, "prefers", 0.8, task)), both((task) => at(k, "prefers", 1, task)), both((task) => at(k, "chosen", 0.8, task)), both((task) => at(k, "chosen", 1, task))] }))]]);

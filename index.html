@@ -93,7 +93,7 @@
   <h2 style="max-width:20em">We tried it on models whose true accuracy we know</h2>
   <div class="split" style="margin-top:1.4rem">
     <div class="stack">
-      <p>A laboratory tests an assay on samples whose content it knows. We did the same with audits. We planted the shortcut ourselves, from no link to a complete one, in <span data-fact="models">4,400</span> small classifiers on DINOv2-B, an open encoder. What each one can really do we measured on other tissue, where label and scanner are not linked.</p>
+      <p>A laboratory tests an assay on samples whose content it knows. We did the same with audits. We planted the shortcut ourselves, from no link to a complete one, in <span data-fact="models">4,400</span> small classifiers on DINOv2-B, an open encoder. Half of them tell tumour from dermis, the other half do an artificial task: which of two random groups does a slide belong to? What each one can really do we measured on other tissue, where label and scanner are not linked.</p>
       <p>Every shortcut model has a clean twin: same task, same number of tiles, no link. An audit should flag the first and pass the second.</p>
       <dl class="defs compact">
         <div><dt>Distance from the truth</dt><dd class="what">Mean error of one corrected accuracy at a complete link. The developer’s own test is off by <span data-fact="off_own">38</span> points. In the artificial task the models are close to guessing by then, so there a flat “50%” would do as well.</dd><dd class="value num"><span data-fact="off_corrected">3</span><small>points</small></dd></div>
@@ -107,7 +107,7 @@
       <p class="chart-sub">Mean accuracy of about 200 training sets at each step</p>
       <ul class="legend"><li><i class="line" style="background:var(--shortcut)"></i>Developer’s own test</li><li><i class="line" style="background:var(--ink)"></i>True without the link</li><li><i style="background:var(--audit)"></i>Corrected</li></ul>
       <div class="facets pair" id="curves"><div data-task="skin"></div><div data-task="groups"></div><div data-task="cells"></div>
-        <div class="beside"><p><b>And on human tissue?</b> On 48 human slides from five scanners we asked whether a square is rich or poor in cells. We counted the nuclei ourselves, so this is no diagnosis. With a complete link the developer’s own test said <span data-fact="human_own">97</span>%, the corrected one <span data-fact="human_corrected">70</span>%, and <span data-fact="human_true">72</span>% was true.</p>
+        <div class="beside"><p><b>And on human tissue?</b> On 48 human slides, each scanned on five scanners, we asked whether a square is rich or poor in cells. We counted the nuclei ourselves, so this is no diagnosis. With a complete link the developer’s own test said <span data-fact="human_own">97</span>%, the corrected one <span data-fact="human_corrected">70</span>%, and <span data-fact="human_true">72</span>% was true.</p>
         <p>One own test was off by <span data-fact="human_off_own">25</span> points on average, one corrected value by <span data-fact="human_off_corrected">5</span>. <a href="results.html#human">More on this test</a>.</p></div></div>
       <details style="margin-top:0.8rem"><summary>Show the numbers</summary><div id="curves-table"></div></details>
     </figure>
@@ -118,7 +118,7 @@
   <h2 style="max-width:22em">The same models, audited in other ways</h2>
   <p class="lead" style="margin:1rem 0 2rem">When the link is complete, the developer’s own labels can no longer tell a good model from a bad one. Ten slides scanned twice still can.</p>
   <div id="audit-table"></div>
-  <p class="small" style="margin-top:1.1rem;max-width:58rem">Means over two tasks, DINOv2-B. “Blind”: the test holds no tile that goes against the link, so there is nothing to compare. Better of two: of pairs at least five points apart, and 50% is guessing. The versions of published methods are ours. We ran the same tests on encoders that we may use for research only. Those <a href="results.html">results have their own page</a>.</p>
+  <p class="small" style="margin-top:1.1rem;max-width:58rem">Means over two tasks, DINOv2-B. “Blind”: the test holds no tile that goes against the link, so there is nothing to compare. Better of two: of pairs at least five points apart, and 50% is guessing. In this column the ordinary slides are five from each scanner. The versions of published methods are ours. We ran the same tests on encoders that we may use for research only. Those <a href="results.html">results have their own page</a>.</p>
 </section>
 
 <section class="wrap" id="repair">
@@ -131,7 +131,7 @@
   <div class="split" style="margin-top:2.8rem">
     <div class="stack">
       <p>The plain way works: scan up to ten of the training slides on the other scanner as well (here that was about half of them), add them, and train again. With a complete link this wins back <span data-fact="won_added_skin">99.8%</span> of the lost accuracy for tumour or dermis, and <span data-fact="won_added_groups">75%</span> in a harder, artificial task.</p>
-      <p>If the training tiles are gone, erase from the embeddings what differs between the two scans. That wins back <span data-fact="won_erased_skin">96%</span> and <span data-fact="won_erased_groups">87%</span>.</p>
+      <p>If the training slides cannot be scanned again, erase from the embeddings of the training tiles what differs between the two scans of ten slides, and train again. That wins back <span data-fact="won_erased_skin">96%</span> and <span data-fact="won_erased_groups">87%</span>.</p>
       <p>A repair is not perfect. With a complete shortcut, <span data-fact="flips_linked">61–85%</span> of the calls changed when only the scanner changed. After the repair it was <span data-fact="flips_repaired">12–28%</span>, and <span data-fact="flips_never">9–19%</span> for models that never had the shortcut. So correct the test of a repaired model as well, and use ten slides that did not teach it. On those that did, it looks better than it is.</p>
     </div>
     <figure>
@@ -148,7 +148,7 @@
   <div class="six">
     <div><h3>Other tissue on the ten slides</h3><p>They must show the kind of tissue that the test holds, and only the scanner may differ. With pieces of other organs, or with other slides from another hospital, the correction can go much too far.</p></div>
     <div><h3>Losses that nobody planted</h3><p>Models lose accuracy at new hospitals for many reasons. Our readings followed such losses weakly or not at all, no better than the model’s own low confidence did.</p></div>
-    <div><h3>Our own predictions</h3><p>We fixed <span data-fact="rules">22</span> rules in two time-stamped plans before we analysed these encoders. <span data-fact="rules_outcome">Thirteen of them held</span>. <a href="results.html#predictions">See all of them</a>. The correction came later and had seven conditions of its own. <span data-fact="conditions_outcome">Five of them held</span>.</p></div>
+    <div><h3>Our own predictions</h3><p>We fixed <span data-fact="rules">22</span> rules in two time-stamped plans before we judged five encoders by them. <span data-fact="rules_outcome">Thirteen of them held</span>. See <a href="results.html#predictions">the first 16</a> and <a href="results.html#own">the other six</a>. The correction came later and had seven conditions of its own. <span data-fact="conditions_outcome">Five of them held</span>.</p></div>
     <div><h3>One change of scanner</h3><p>Ten slides scanned on two scanners say nothing about a third one, or about a laboratory whose staining differs too.</p></div>
     <div><h3>Equipment only</h3><p>A shortcut through age, sex, biopsy type or a pen mark needs a different test.</p></div>
     <div><h3>Dogs, tiles, small models</h3><p>Skin tumours of dogs, about eighteen tiles from each slide at low magnification, small classifiers on frozen encoders. A model with one answer per slide needs about a hundred slides instead of ten, by our calculation. On human slides we could only count cells. Human slides with a diagnosis and several scanners are the next test.</p></div>
@@ -162,7 +162,7 @@
       <div class="stack">
         <h2>Adding a scanner? Scan ten slides twice.</h2>
         <p>We are looking for design partners: teams that build or buy pathology AI and have to show that a model works, for the right reasons, on a scanner it was not trained on.</p>
-        <p>An audit has a fixed scope and ends in a report with its own error rates printed on it. The sample report uses a public model and public data.</p>
+        <p>An audit has a fixed scope and ends in a report with its own error rates printed on it. The sample report uses a public encoder and public slides.</p>
         <div class="actions">
           <a class="button" href="sample-report.html">Read the sample report</a>
           <a class="button plain" href="https://github.com/fcistud/aletheia-site/issues/new">Get in touch on GitHub</a>

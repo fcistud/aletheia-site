@@ -24,7 +24,7 @@
 <main id="main">
 <div class="wrap" style="padding-block:clamp(2rem,5vw,4rem) clamp(1.2rem,3vw,2rem)">
   <h1 style="max-width:16em">All results, encoder by encoder</h1>
-  <p class="lead" style="margin-top:1.1rem;max-width:52rem">Every audit, every rule we wrote down, and which of them failed. The design choices of both plans were made on a sixth encoder that is not shown. The correction came later, from DINOv2-B.</p>
+  <p class="lead" style="margin-top:1.1rem;max-width:52rem">Every audit, every rule of our two plans, and which of them failed. The design choices of both plans were made on a sixth encoder that is not shown. The correction came later, from DINOv2-B.</p>
   <nav class="toc" aria-label="On this page">
     <a href="#corrected">Corrected accuracy</a>
     <a href="#audits">Every audit</a>
@@ -54,20 +54,20 @@
     <div><h3 style="margin-bottom:0.9rem">With fewer slides, complete link</h3><div id="fix-slides"></div>
       <p class="small" style="margin-top:0.9rem">Harmful shortcuts found and clean twins flagged for links of 0.5 or more. Tumour or dermis / which group of slides.</p></div>
     <div><h3 style="margin-bottom:0.9rem">On other data, complete link</h3><div id="fix-other"></div>
-      <p class="small" style="margin-top:0.9rem">None of our slides was scanned in two hospitals, so tissue outside the task takes the place of the rescans. For lymph node there is none. The first two rows use human slides scanned on every device. In the two rows of the public panel the ten pieces show other organs than the test, and the correction comes out up to 13 points too low.</p></div>
+      <p class="small" style="margin-top:0.9rem">None of our slides was scanned in two hospitals, so tissue outside the task takes the place of the rescans, and the correction comes out up to 22 points too low. For lymph node there is no such tissue. The first two rows use human slides scanned on every device. In the two rows of the public panel the ten pieces show other organs than the test, and the correction comes out up to 13 points too low.</p></div>
   </div>
   <div class="split" id="human" style="margin-top:3.4rem">
     <div class="stack"><h3>Human tissue</h3>
       <p>The slides above come from dogs, because we had no access to human slides with both a diagnosis and several scans. This set shows 48 human slides on five scanners (SCORPION, CC BY 4.0). The task: is a square rich or poor in cells? We counted the nuclei on all five scans, so the label belongs to the tissue. It is no diagnosis.</p>
       <p>We fixed four conditions before any encoder was read on this task. A condition counts as confirmed when it holds for at least four of five. <span data-fact="human_outcome">All four held</span>. We had left out the two conditions that had failed on the dog slides. One of them would have failed here again.</p>
-      <p>About one square in five on the ten slides is neither rich nor poor, and the scanner moves those calls most. That pulls the corrected number down a little. So count the calls on the kind of tissue that your test holds.</p></div>
+      <p>About one square in five on the ten slides is neither rich nor poor, and the scanner moves those calls most. That pulls the corrected number down a little. If somebody can mark the tissue, count only the kind that your test holds.</p></div>
     <figure><p class="chart-title">Rich or poor in cells, human tissue</p><p class="chart-sub">Mean accuracy by link, 196 training sets for each</p>
       <ul class="legend"><li><i class="line" style="background:var(--shortcut)"></i>Own test</li><li><i class="line" style="background:var(--ink)"></i>True</li><li><i style="background:var(--audit)"></i>Corrected</li></ul>
       <div id="fix-cells"></div></figure>
   </div>
   <div id="human-conditions" style="margin-top:1.6rem"></div>
   <h3 style="margin:3rem 0 0.9rem">Seven conditions, skin tumours of dogs</h3>
-  <p style="max-width:44rem">We derived the correction late, from the results of DINOv2-B, when the second study was done for three encoders. Before we computed it for the other four, we wrote down what would have to hold. A condition counts as confirmed when it holds for at least three of these four. All of them read the same slides, so this confirms the arithmetic for other encoders, not for other tissue.</p>
+  <p style="max-width:44rem">We derived the correction late, from the results of DINOv2-B, when all 22 rules further down had been judged for three encoders. Before we computed it for the other four, we wrote down what would have to hold. A condition counts as confirmed when it holds for at least three of these four. All of them read the same slides, so this confirms the arithmetic for other encoders, not for other tissue. The lower bound takes every call that changes in place of the net shift.</p>
   <div id="conditions" style="margin-top:1.2rem"></div>
 </section>
 
@@ -75,17 +75,17 @@
   <h2>Every audit on the same models</h2>
   <p class="lead" style="margin:0.9rem 0 1.6rem">How often an audit flags a clean twin, and how many harmful shortcuts it finds, for links of 0.5 or more. The versions of published methods are ours.</p>
   <div id="audit-table"></div>
-  <p class="small" style="margin-top:1rem;max-width:52rem">Tumour or dermis / which group of slides. “Blind”: the audit needs tiles that go against the link, and there are none. A dash: not possible, or no reading. <span id="alarm-note"></span></p>
+  <p class="small" style="margin-top:1rem;max-width:52rem">Tumour or dermis / which group of slides. “Hospitals”: oesophagus, lymph node and cancer type together, with tissue outside the task in place of the ten slides (for lymph node there is none). “Blind”: the audit needs tiles that go against the link, and there are none. A dash: not possible, or no reading. <span id="alarm-note"></span></p>
   <h3 style="margin:3rem 0 0.9rem">Choosing between models</h3>
   <p style="max-width:44rem">Up to thirteen ways to train on the same tiles: as usual, repaired in different ways, or badly. Only pairs at least five points apart count. Each reading picks one. How often does it prefer the better of two, and how accurate is its choice?</p>
   <div id="choice-table" style="margin-top:1.2rem"></div>
 </section>
 
 <section class="wrap" id="own">
-  <h2>Reading the embeddings instead</h2>
+  <h2>The second study: reading the embeddings instead</h2>
   <p class="lead" style="margin:0.9rem 0 1.6rem">With access to the embeddings, the ten slides can also be read by erasing what differs between their scans. The erasure also repairs the model, which then has to be tested on other slides. A plan with six rules was fixed before any encoder had seen these slides: public scans of 44 skin tumours of dogs, each made on five scanners.</p>
   <div id="own-rules"></div>
-  <p class="small" style="margin-top:0.9rem;max-width:52rem">Every rule is judged on two tasks and has to hold on each one that a shortcut can harm. The last rule tests our own method: if it held, a laboratory can find shortcuts by running the model on both scans, and needs the erasure only for the repair. That comparison has a price. It also flags models that saw a single scanner in training and merely react to a second one: at worst <span data-fact="own_quiet_plain">5–60%</span> of them, depending on the encoder. The reading of the training tiles flags <span data-fact="own_quiet_reading">0%</span>.</p>
+  <p class="small" style="margin-top:0.9rem;max-width:52rem">Every rule is judged on two tasks and has to hold on each one that a shortcut can harm. The last rule tests our own method, and it held: a laboratory can find shortcuts by running the model on both scans, and needs the erasure only for the repair. That comparison has a price. It also flags models that saw a single scanner in training and merely react to a second one: at worst <span data-fact="own_quiet_plain">5–60%</span> of them, depending on the encoder. The reading of the training tiles flags <span data-fact="own_quiet_reading">0%</span>. That is no evidence of silence, because its positive control fails (fifth rule).</p>
   <p class="small" style="margin-top:0.9rem;max-width:52rem">The rules borrow their cut-off from the first study. For ten slides it is strict: false alarms are rare, and weaker shortcuts slip through. Among models that lose five points on tiles going against the shortcut, it finds <span data-fact="own_hard_found">83–100%</span>. A cut-off made for this reading finds <span data-fact="own_cut_found">99–100%</span> of them and flags <span data-fact="own_cut_flagged">3–14%</span> of clean models. We added this comparison after the first results.</p>
   <h3 style="margin-top:3rem">Accuracy won back, by number of slides</h3>
   <p class="small" style="margin:0.4rem 0 1rem"><span id="own-name"></span>. Share of the accuracy lost to a complete link between scanner and label.</p>
@@ -139,7 +139,7 @@
   <h2>First study, all audits on this task</h2>
   <p class="lead" style="margin:0.9rem 0 1.6rem" id="all-lead"></p>
   <div id="endpoint-table"></div>
-  <p class="small" style="margin-top:1.2rem;max-width:52rem">AUROC: how well an audit ranks models at link strength 0.5 or higher above their clean twins on the same tiles; “harmful only” keeps those that lose at least 5 points of accuracy. Intervals resample whole scanners, stains or hospitals. Oesophagus has four cohorts, lymph node three hospitals and the new slides three scanners. These are too few for an interval, so every pair is listed below. A star marks audits that need hospital labels.</p>
+  <p class="small" style="margin-top:1.2rem;max-width:52rem">AUROC: how well an audit ranks models at link strength 0.5 or higher above their clean twins on the same tiles; “harmful only” keeps those that lose at least 5 points of accuracy. “Detection limit”: the weakest link from which the audit flags at least 95% of the models. Intervals resample whole scanners, stains or hospitals. Oesophagus has four cohorts, lymph node three hospitals and the new slides three scanners. These are too few for an interval, so every pair is listed below. A star marks audits that need hospital labels.</p>
   <div class="split even" style="margin-top:3rem">
     <div><h3 style="margin-bottom:0.9rem">Every pair of sources, reference panel</h3><div id="pair-table"></div></div>
     <div><h3 style="margin-bottom:0.9rem">What the March recipe says about planted models</h3><div id="verdict-table"></div>
@@ -149,7 +149,7 @@
 
 <section class="wrap" id="unplanted">
   <h2>Losses that nobody planted</h2>
-  <p class="lead" style="margin:0.9rem 0 1.6rem">Cancer-type classifiers trained on tiles from five random hospitals. How well does each reading of the training tiles track the accuracy lost at unseen hospitals?</p>
+  <p class="lead" style="margin:0.9rem 0 1.6rem">Cancer-type classifiers trained on tiles from five random hospitals as they come, or from two with the types balanced. How well does each reading of the training tiles track the accuracy lost at unseen hospitals?</p>
   <div id="unplanted-table"></div>
   <p class="small" style="margin-top:1.2rem;max-width:52rem">Rank correlation with the loss, with 95% intervals over cancer types. “Beyond home”: the correlation that remains once accuracy at home, the model’s confidence and cross-hospital validation are known.</p>
 </section>

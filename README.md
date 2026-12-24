@@ -14,7 +14,7 @@ third-party requests; the archived ones load fonts from Google.
 
 ## Numbers
 
-No result is typed by hand. The research repository writes the data files, and a script puts the numbers into the text:
+Tables, charts and the marked numbers in the text (`data-fact`) are not typed by hand. The research repository writes the data files, and a script puts the numbers into the text:
 
 ```
 python experiments/site_data.py --results results --out <site>/data/results.js --encoders phikonv2 phikon kaikob plip dinob
@@ -23,7 +23,7 @@ python3 tools/bake.py             # in this repository; --check fails if a page 
 node tools/check_correct.js       # the calculator against results of the Python version
 ```
 
-`tools/rename.py "New Name"` changes the name of the project on every page.
+`python3 tools/rename.py "New Name"` changes the name and the titles on the five new pages, and lists where the old name still stands.
 
 ## Look at it locally
 

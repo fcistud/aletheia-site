@@ -75,7 +75,7 @@
 
   (harmful ? [
     `Report ${pct(A.corrected)} for model A, not ${pct(A.own)}. A test with the same link cannot show the difference.`,
-    R.corrected - A.corrected >= 0.05 ? `Use the repaired classifier instead, once it has passed a test on new patients scanned on both scanners.` : "Do not rely on the repair. It wins back less than five points.",
+    R.corrected - A.corrected >= 0.05 ? `Use the repaired classifier instead, once it has passed a test on new slides scanned on both scanners.` : "Do not rely on the repair. It wins back less than five points.",
     "For the next version, collect tumour and dermis from both scanners.",
     "Repeat the audit when a scanner, its software or the encoder changes.",
   ] : ["The correction finds no harmful link. That says nothing about other shortcuts.", "Repeat the audit when a scanner, its software or the encoder changes."])
