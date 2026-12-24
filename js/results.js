@@ -130,7 +130,7 @@
     get("flag-sub").textContent = silent ? "Every flag here is a false alarm: the imbalance is biological" : "A flag at link strength 0 is a false alarm";
     table(get("dose-table"), ["Link strength", "Developer’s test", "Unlinked", "Harmful", "Mean reading", "Clean twins", "Above cut-off", "Clean twins above"],
       d.dose.map((x, i) => ({ cells: [String(x), pct(t.internal_accuracy[i], 1), pct(t.true_accuracy[i], 1), pct(t.harmful[i]), fix(d.mean[i], 3), fix(c.mean[i], 3), pct(d.flagged[i]), pct(c.flagged[i])] })));
-    endpoints(); pairs(); verdicts(); unplanted(); own(); corrected(); audits();
+    endpoints(); pairs(); verdicts(); unplanted(); own(); corrected(); kinds(); audits();
   }
 
   function flags(d, silent) {
@@ -220,6 +220,16 @@
     });
     const OTHER = { cells: "Human tissue, rich or poor in cells", rescans: "Human tissue, two groups of slides", bench_scanner: "Public panel, seven scanners", bench_stain: "Public panel, thirteen stains", cancer_type: "Hospitals, cancer type", oesophagus: "Hospitals, oesophagus", lymph_node: "Hospitals, lymph node" };
     table(get("fix-other"), ["Data", "Own test", "Corrected", "True"], Object.entries(OTHER).filter(([k]) => c[k]).map(([k, name]) => ({ cells: [name, ...["own", "corrected", "accuracy"].map((v) => (c[k][v][c[k].dose.length - 1] === null ? "–" : pct(c[k][v][c[k].dose.length - 1])))] })));
+  }
+
+  const KINDS = { network: "Small network on DINOv2-B", finetuned: "Image network trained from start to finish (ResNet-18)", augmented: "The same, with random colours in training", attention: "Eight squares at once, on DINOv2-B (attention)" };
+  function kinds() {
+    const all = { linear: { ...trial.corrected.dinob.skin, off: trial.corrected.dinob.skin.off_corrected }, ...res.kinds }, last = (k, key) => all[k][key][all[k].dose.length - 1];
+    table(get("fix-kinds"), ["Model", "Own test", "Corrected", "True", "Own test off by", "Corrected off by"],
+      Object.entries({ linear: "Small classifier on DINOv2-B, as above", ...KINDS }).map(([k, name]) => ({ cells: [name, ...["own", "corrected", "accuracy"].map((v) => pct(last(k, v))), ...["off_own", "off"].map((v) => gap(last(k, v)))] })));
+    const a = res.kinds.attention, most = Math.max(...a.corrected_any.map((v, i) => v - a.accuracy[i]));
+    const at = a.dose.findIndex((d) => Math.abs(d - 0.9) < 1e-6);
+    get("any-note").textContent = `Groups drawn at random need no labels, but then the scanner moves fewer calls, and the corrected number is on average up to ${Math.round(100 * most)} points too high. At a complete link these models only guess, so the row says little. At a link of 0.9 their own test shows ${pct(a.own[at])}, the corrected number is ${pct(a.corrected[at])}, and the truth ${pct(a.accuracy[at])}.`;
   }
 
   /* ---- All audits on the same models ---------------------------------------------------------------------------- */

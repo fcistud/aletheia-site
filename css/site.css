@@ -277,6 +277,11 @@ footer p { max-width: 44rem; }
   table.audit td, table.audit thead th { padding-left: 0.45rem; }
   table.audit thead th { font-size: 0.7rem; line-height: 1.3; }
   table.audit thead th:first-child { padding-left: 0; }
+  #fix-kinds table { min-width: 0; table-layout: fixed; font-size: 0.8125rem; }
+  #fix-kinds th:first-child { width: 29%; }
+  #fix-kinds th, #fix-kinds td { padding-left: 0.2rem; padding-right: 0; }
+  #fix-kinds th:first-child, #fix-kinds td:first-child { padding-left: 0; }
+  #fix-kinds thead th { font-size: 0.625rem; line-height: 1.3; vertical-align: bottom; }
   .band { grid-template-columns: minmax(0, 1fr) auto; gap: 0.7rem 1rem; }
   .pairs { order: 3; grid-column: 1 / -1; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px 5px; }
   .band-names { gap: 0.6rem; }
