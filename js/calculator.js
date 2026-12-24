@@ -7,9 +7,8 @@
   function show(d) {
     shown = d; get("message").hidden = true; get("out").hidden = false;
     get("r-own").textContent = pct(d.own, 1); get("r-corrected").textContent = pct(d.corrected, 1);
-    const points = 100 * d.overstated, two = d.called.length === 2, net = d.called[1] - d.called[0], even = balanced(d.counts);
-    get("r-sum").textContent = two && even ? `${pct(d.own, 1)} − ½ × ${fix(Math.abs(d.link), 3)} × ${fix(100 * net * Math.sign(d.link || 1), 1)} points = ${pct(d.corrected, 1)}`
-      : `${pct(d.own, 1)} − ${fix(points, 1)} points = ${pct(d.corrected, 1)}${even ? "" : ", with the weights of an uneven test"}`;
+    const points = 100 * d.overstated;
+    get("r-sum").textContent = sumOf(d);
     const interval = d.low === undefined ? "" : ` The 95% interval of the corrected accuracy runs from ${pct(d.low, 1)} to ${pct(d.high, 1)}.`;
     get("r-text").textContent = (Math.abs(points) < 0.05 ? "The link between label and scanner does not change this accuracy."
       : points > 0 ? `${fix(points, 1)} points of the reported accuracy come from the link between label and scanner.`
@@ -35,10 +34,13 @@
   }
   function refuse(text) { shown = null; get("out").hidden = true; get("message").hidden = false; get("message").textContent = text; }
 
-  /* As many tiles of each label, and from each scanner: then the short formula holds. */
-  function balanced(n) {
-    const [a, b] = n.map((r) => r.reduce((x, y) => x + y, 0)), by = n[0].map((v, i) => v + n[1][i]);
-    return a === b && by.every((v) => v === by[0]);
+  /* The sum in the form that a reader can check: half the link times the net shift if both labels are equally common in the
+     test, and twice the product of their shares in place of the half if not. */
+  function sumOf(d) {
+    const [a, b] = d.counts.map((r) => r.reduce((x, y) => x + y, 0)), p = b / (a + b), end = ` points = ${pct(d.corrected, 1)}`;
+    if (d.called.length !== 2) return `${pct(d.own, 1)} − ${fix(100 * d.overstated, 1)}${end}`;
+    const net = 100 * (d.called[1] - d.called[0]) * Math.sign(d.link || 1), half = a === b ? "½" : `2 × ${fix(p, 3)} × ${fix(1 - p, 3)}`;
+    return `${pct(d.own, 1)} − ${half} × ${fix(Math.abs(d.link), 3)} × ${fix(net, 1)}${end}`;
   }
 
   /* ---- A few counts ---- */

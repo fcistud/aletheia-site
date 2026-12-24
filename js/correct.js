@@ -48,11 +48,11 @@
   const accuracy = (n, k) => sum(n[1].map((_, a) => k[1][a] + n[0][a] - k[0][a])) / sum(n.map(sum));
   /* Accuracy that the link adds: twice the covariances times the shares called positive. */
   const overstated = (cov, called) => 2 * sum(cov.map((v, a) => v * called[a]));
-  /* Correlation of label and scanner; Cramér's V for more than two scanners. */
+  /* Share of the positive tiles from the second scanner minus that of the negative ones. With more than two scanners: the
+     share of the positive tiles that would have to come from another scanner to be spread like the negative ones. */
   function linkOf(n) {
-    const all = sum(n.map(sum)), cov = links(n), prior = n.map((r) => sum(r) / all);
-    const v = Math.sqrt(sum(cov.map((c, a) => { const share = (n[0][a] + n[1][a]) / all; return share > 0 ? (c * c) / share : 0; })) / (prior[0] * prior[1]));
-    return cov.length === 2 && cov[1] < 0 ? -v : v;
+    const each = n.map(sum), gap = n[1].map((v, a) => v / each[1] - n[0][a] / each[0]), v = sum(gap.map(Math.abs)) / 2;
+    return gap.length === 2 && gap[1] < 0 ? -v : v;
   }
 
   function jackknife(leftOut) {
