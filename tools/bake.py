@@ -106,6 +106,14 @@ def facts(r, names):
         "conditions_outcome": outcome([h["supported"] for h in trial["conditions"].values()], len(r["encoders"])),
     }
     out |= {f"won_{k}_{t}": won(t, way) for k, way in (("added", "added10"), ("erased", "paired10")) for t in tasks}
+    sixth = [r["sixth"][t] for t in tasks]  # the pathology encoder that may be used commercially, link 1
+    n, hits = (sum(v[k] for v in sixth) for k in ("harmful", "found"))
+    out |= {
+        "sixth_off_own": spread([100 * mean(v["off_own"] for v in sixth)]),
+        "sixth_off_corrected": spread([100 * mean(v["off"] for v in sixth)]),
+        "sixth_found": f"all {n:,}" if hits == n else f"{hits:,} of {n:,}",
+        "sixth_flagged": spread([100 * mean(v["flagged"] for v in sixth)], unit="%"),
+    }
     after, silence, strict = (own[k] for k in ("after", "quiet", "strict"))
     out |= {f"flips_{k}": over(lambda e, t, k=k: after[e][t][k]["flips"]) for k in ("never", "linked", "repaired")}
     for name, reading in (("plain", "move_paired10"), ("reading", "attr_paired10")):

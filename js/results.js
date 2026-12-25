@@ -222,7 +222,7 @@
     table(get("fix-other"), ["Data", "Own test", "Corrected", "True"], Object.entries(OTHER).filter(([k]) => c[k]).map(([k, name]) => ({ cells: [name, ...["own", "corrected", "accuracy"].map((v) => (c[k][v][c[k].dose.length - 1] === null ? "–" : pct(c[k][v][c[k].dose.length - 1])))] })));
   }
 
-  const KINDS = { network: "Small network on DINOv2-B", finetuned: "Image network trained from start to finish (ResNet-18)", augmented: "The same, with random colours in training", attention: "Eight squares at once, on DINOv2-B (attention)" };
+  const KINDS = { midnight: "Small classifier on Midnight-12k, a pathology encoder", network: "Small network on DINOv2-B", finetuned: "Image network trained from start to finish (ResNet-18)", augmented: "The same, with random colours in training", attention: "Eight squares at once, on DINOv2-B (attention)" };
   function kinds() {
     const all = { linear: { ...trial.corrected.dinob.skin, off: trial.corrected.dinob.skin.off_corrected }, ...res.kinds }, last = (k, key) => all[k][key][all[k].dose.length - 1];
     table(get("fix-kinds"), ["Model", "Own test", "Corrected", "True", "Own test off by", "Corrected off by"],
