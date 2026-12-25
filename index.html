@@ -115,6 +115,36 @@
   </div>
 </section>
 
+<section class="wrap" id="hospital">
+  <h2 style="max-width:20em">And a link that nobody planted?</h2>
+  <div class="split even" style="margin-top:1.4rem;align-items:center">
+    <div class="stack">
+      <p class="lead">A hospital in New York gave pictures of skin lesions to a public archive. Of those that we used, the dermatoscope, a lens held against the skin, took <span data-fact="ny_malignant">73%</span> of the malignant ones and <span data-fact="ny_benign">14%</span> of the harmless ones. The rest are cut out of photographs of the whole body.</p>
+      <p>This is no accident: a doctor reaches for the lens when a spot looks suspicious. But a model can then learn the lens instead of the spot.</p>
+    </div>
+    <figure class="spots">
+      <div class="spot-rows"><p>Body scan</p><p>Dermatoscope</p><img src="img/spots.webp" width="1344" height="448" alt="Six skin lesions, each on a body scan and through a dermatoscope. Colours, sharpness and distance differ strongly." loading="lazy"></div>
+      <figcaption>The same six spots on both devices, drawn at random from those that the hospital had recorded twice (Memorial Sloan Kettering Cancer Center, ISIC Archive, CC BY 4.0, resized).</figcaption>
+    </figure>
+  </div>
+  <div class="split" style="margin-top:2.6rem">
+    <div class="stack">
+      <p>We trained small classifiers on these pictures as they are, malignant or benign, on three encoders. On average their own test said <span data-fact="ny_own">86%</span>. Where the device does not go with the diagnosis, they reach <span data-fact="ny_true">72%</span>.</p>
+      <p>The correction read their calls on 100 lesions that the hospital itself had recorded on both devices, without a diagnosis. It said <span data-fact="ny_corrected">70%</span>.</p>
+      <p>If somebody has labelled pictures of all four combinations, malignant or benign on either device, weighting them evenly comes about as close (<span data-fact="ny_labels">71%</span>). The correction is for tests in which a combination is missing.</p>
+      <p>In a hospital in Buenos Aires device and diagnosis hardly go together. There the own test said <span data-fact="ba_own">82%</span> and <span data-fact="ba_true">82%</span> was true. The correction left it at <span data-fact="ba_corrected">83%</span>.</p>
+      <p>The rules for this test were <a href="results.html#hospitals">fixed before any encoder read a picture</a>.</p>
+    </div>
+    <figure>
+      <p class="chart-title">Malignant or benign: what the own test says, what is true, and what the correction says</p>
+      <p class="chart-sub">Mean over 100 random divisions of the patients, one line per encoder</p>
+      <ul class="legend"><li><i style="background:var(--shortcut)"></i>Own test</li><li><i class="tick"></i>True without the link</li><li><i style="background:var(--audit)"></i>Corrected</li></ul>
+      <div class="facets named" id="hospital-chart"></div>
+      <details style="margin-top:0.8rem"><summary>Show the numbers</summary><div id="hospital-table"></div></details>
+    </figure>
+  </div>
+</section>
+
 <section class="wrap" id="audits">
   <h2 style="max-width:22em">The same models, audited in other ways</h2>
   <p class="lead" style="margin:1rem 0 2rem">When the link is complete, the developer’s own labels can no longer tell a good model from a bad one. Ten slides scanned twice still can.</p>
@@ -148,11 +178,11 @@
   <h2>Where it stops</h2>
   <div class="six">
     <div><h3>Other tissue on the ten slides</h3><p>They must show the kind of tissue that the test holds, and only the scanner may differ. With pieces of other organs, or with other slides from another hospital, the correction can go much too far.</p></div>
-    <div><h3>Losses that nobody planted</h3><p>Models lose accuracy at new hospitals for many reasons. Our readings followed such losses weakly or not at all, no better than the model’s own low confidence did.</p></div>
-    <div><h3>Our own predictions</h3><p>We fixed <span data-fact="rules">22</span> rules in two time-stamped plans before we judged five encoders by them. <span data-fact="rules_outcome">Thirteen of them held</span>. See <a href="results.html#predictions">the first 16</a> and <a href="results.html#own">the other six</a>. The correction came later and had seven conditions of its own. <span data-fact="conditions_outcome">Five of them held</span>, two only <a href="results.html#count">because one of the compared models guessed</a>. Of six more for models that judge eight tiles, five held.</p></div>
+    <div><h3>Losses at a new hospital</h3><p>Models lose accuracy at new hospitals for many reasons. Our readings followed such losses weakly or not at all, no better than the model’s own low confidence did.</p></div>
+    <div><h3>Our own predictions</h3><p>We fixed <span data-fact="rules">22</span> rules in our first two time-stamped plans before we judged five encoders by them. <span data-fact="rules_outcome">Thirteen of them held</span>. See <a href="results.html#predictions">the first 16</a> and <a href="results.html#own">the other six</a>. The correction came later and had seven conditions of its own. <span data-fact="conditions_outcome">Five of them held</span>, two only <a href="results.html#count">because one of the compared models guessed</a>. Of six more for models that judge eight tiles, five held.</p></div>
     <div><h3>One change of scanner</h3><p>Ten slides scanned on two scanners say nothing about a third one, or about a laboratory whose staining differs too.</p></div>
     <div><h3>Equipment only</h3><p>A shortcut through age, sex, biopsy type or a pen mark needs a different test.</p></div>
-    <div><h3>Dogs, tiles, small models</h3><p>Skin tumours of dogs, about eighteen tiles from each slide at low magnification, mostly small classifiers on frozen encoders. The sum also held for an image network trained from start to finish and, with labels on the ten slides, for models that judge eight tiles at once. A model with one answer per slide needs about a hundred slides instead of ten, by our calculation. On human slides we could only count cells. Human slides with a diagnosis and several scanners are the next test.</p></div>
+    <div><h3>Dogs, tiles, small models</h3><p>Skin tumours of dogs, about eighteen tiles from each slide at low magnification, mostly small classifiers on frozen encoders. The sum also held for an image network trained from start to finish and, with labels on the ten slides, for models that judge eight tiles at once. A model with one answer per slide needs about a hundred slides instead of ten, by our calculation. On human slides we could only count cells. The human diagnoses above belong to pictures of the skin. Human slides with a diagnosis and several scanners are the next test.</p></div>
   </div>
   <p class="small" style="margin-top:2.2rem">Where this began: in March 2026 we published an audit that sorted a model’s features into “biology” and “artefact”. That recipe almost never raises the alarm, as the table above shows. <a href="archive/index.html">Read it, with its correction</a>.</p>
 </section>
@@ -181,11 +211,12 @@
 
 <section class="wrap" id="rules">
   <h2>Where the rules stand</h2>
-  <p class="lead" style="margin:1rem 0 1.8rem">No regulator we found asks for a particular audit of shortcuts. Several already ask for the measurements an assay needs. Checked on 23 December 2026.</p>
+  <p class="lead" style="margin:1rem 0 1.8rem">No regulator we found asks for a particular audit of shortcuts. Several already ask for the measurements an assay needs, and the US regulator names the problem itself. Checked on 23 and 25 December 2026.</p>
   <div class="scroll"><table>
     <thead><tr><th scope="col">Rule</th><th scope="col">What it asks for</th><th scope="col">Status</th></tr></thead>
     <tbody>
       <tr><th scope="row"><a href="https://www.law.cornell.edu/cfr/text/21/864.3750">US 21 CFR 864.3750</a></th><td>A precision study for pathology software with several scanners, covering differences between scanners and sites</td><td>In force</td></tr>
+      <tr><th scope="row"><a href="https://www.fda.gov/media/184856/download">US FDA, AI-enabled device software</a></th><td>Finding confounders in the data. Its example: “confounding may occur when all the diseased cases are imaged with the same instrument”</td><td>Draft guidance, January 2025</td></tr>
       <tr><th scope="row"><a href="https://eur-lex.europa.eu/eli/reg/2017/746/oj/eng">EU IVDR, Annex I, 9.1(a)</a></th><td>Detection limits, precision and control of known interference, where applicable</td><td>In force</td></tr>
       <tr><th scope="row"><a href="https://www.fda.gov/media/153486/download">Good Machine Learning Practice, principle 8</a></th><td>Testing that considers measurement inputs and potential confounding factors</td><td>Guidance</td></tr>
       <tr><th scope="row"><a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng">EU AI Act, high-risk duties</a></th><td>Risk management, data governance and transparency for AI devices that need a notified body</td><td>Due to apply from 2 August 2028</td></tr>
@@ -195,7 +226,7 @@
 
 <footer><div class="wrap split">
   <p><b data-brand>Aletheia</b> is an independent research project from London. It is not connected with Rolls-Royce’s Aletheia Framework or other projects of the same name.</p>
-  <p><span class="if-public"><a href="https://github.com/fcistud/Aletheia">Code and results</a>. </span><span class="if-private">Code and result tables will be public with the paper. </span>Tissue pictures: Wilm et al. (2023), CC BY 4.0, resized. Typeface: Instrument Sans, OFL.</p>
+  <p><span class="if-public"><a href="https://github.com/fcistud/Aletheia">Code and results</a>. </span><span class="if-private">Code and result tables will be public with the paper. </span>Tissue pictures: Wilm et al. (2023), CC BY 4.0, resized. Skin lesions: Memorial Sloan Kettering Cancer Center, ISIC Archive, CC BY 4.0, resized. Typeface: Instrument Sans, OFL.</p>
 </div></footer>
 <script src="data/example.js"></script>
 <script src="data/results.js"></script>

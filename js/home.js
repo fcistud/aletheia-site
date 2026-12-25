@@ -62,6 +62,34 @@
       trial.corrected[encoders[0]].skin.dose.map((d, i) => ({ cells: [String(d), ...Object.keys(CURVES).flatMap((t) => LINES.map(([k]) => pct(mean(by(t, k)[i]), 1)))] })));
   }
 
+  /* ---- Two hospitals, nothing planted --------------------------------------------------------------------------------- */
+  const names = { ...res.encoders, ...res.more }, open = (e) => /^(Apache|MIT)/.test(names[e].licence);
+  const READ = [["own", "own test"], ["accuracy", "true without the link"], ["corrected", "corrected"], ["reweighted", "own test, each device counted alike"]];
+  function drawHospitals() {
+    const host = get("hospital-chart"); host.replaceChildren();
+    const places = Object.entries(res.hospitals), low = 0.6;
+    places.forEach(([place, d], i) => {
+      const box = host.appendChild(make("div")), rows = Object.keys(d.encoders).filter(open), wide = box.clientWidth;
+      const left = i && innerWidth > 992 ? 8 : 104, step = 44, top = 38, h = top + step * rows.length + 28, x = scale(low, 1, left + 6, wide - 22);
+      const svg = canvas(box, wide, h, `${place}, link ${fix(d.link)}: ${rows.map((e) => `${names[e].name}: own test ${pct(d.encoders[e].own)}, true ${pct(d.encoders[e].accuracy)}, corrected ${pct(d.encoders[e].corrected)}`).join("; ")}`);
+      el("text", { x: left, y: 14, class: "strong" }, svg, `${place}, link ${fix(d.link)}`);
+      [0.6, 0.7, 0.8, 0.9, 1].forEach((v) => {
+        el("line", { x1: x(v), x2: x(v), y1: top - 10, y2: h - 28, class: "axis" }, svg);
+        el("text", { x: x(v), y: h - 8, "text-anchor": "middle" }, svg, pct(v));
+      });
+      rows.forEach((e, k) => {
+        const v = d.encoders[e], y = top + step * (k + 0.5) - 6, three = [v.own, v.accuracy, v.corrected];
+        if (left > 12) el("text", { x: left - 10, y: y + 4.5, "text-anchor": "end" }, svg, names[e].name);
+        el("line", { x1: x(Math.min(...three)), x2: x(Math.max(...three)), y1: y, y2: y, stroke: css("--rule-strong"), "stroke-width": 2 }, svg);
+        el("line", { x1: x(v.accuracy), x2: x(v.accuracy), y1: y - 13, y2: y + 13, stroke: css("--ink"), "stroke-width": 3 }, svg);
+        [["own", "--shortcut"], ["corrected", "--audit"]].forEach(([c, colour]) => el("circle", { cx: x(v[c]), cy: y, r: 6.5, fill: css(colour), stroke: css("--page"), "stroke-width": 2 }, svg));
+        hoverable(el("rect", { x: left, y: y - step / 2, width: wide - left, height: step, class: "hit" }, svg), () => [[null, `${names[e].name}, ${place}`], ...READ.map(([c, said]) => [pct(v[c], 1), said])]);
+      });
+    });
+    table(get("hospital-table"), ["Hospital, encoder", ...READ.map(([, said]) => said[0].toUpperCase() + said.slice(1)), "One own test off by", "One corrected value off by"],
+      places.flatMap(([place, d]) => Object.keys(d.encoders).filter(open).map((e) => ({ cells: [`${place}, ${names[e].name}`, ...READ.map(([c]) => pct(d.encoders[e][c], 1)), ...["off_own", "off_corrected"].map((c) => `${fix(100 * d.encoders[e][c], 1)} points`)] }))));
+  }
+
   /* ---- Every audit on the same models ------------------------------------------------------------------------------- */
   const AUDITS = [
     ["The developer’s own tiles and labels", [
@@ -119,5 +147,5 @@
 
   drawAudits();
   update();
-  onResize(() => { drawRuler(); drawCurves(); drawOwn(); });
+  onResize(() => { drawRuler(); drawCurves(); drawHospitals(); drawOwn(); });
 })();

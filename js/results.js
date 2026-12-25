@@ -53,17 +53,18 @@
   };
   const GROUPS = { P1: "Primary", S1: "Secondary", N1: "New slides, not used in development" };
   /* One row per prediction, one column per encoder. */
-  function predictions(host, texts, judged, groups = {}, title = ["Prediction", "Supported"]) {
-    const names = Object.keys(res.encoders), wrap = document.createElement("div"); wrap.className = "scroll";
+  const heading = (cell, text) => { const s = document.createElement("span"); s.textContent = text; cell.appendChild(s); }; // stays in view when a wide table scrolls
+  function predictions(host, texts, judged, groups = {}, title = ["Prediction", "Supported"], known = res.encoders) {
+    const names = Object.keys(Object.values(judged)[0].holds), wrap = document.createElement("div"); wrap.className = "scroll";
     const t = document.createElement("table"), head = t.createTHead().insertRow();
-    [title[0], ...names.map((n) => res.encoders[n].name), title[1]].forEach((h) => { const th = document.createElement("th"); th.scope = "col"; th.textContent = h; th.style.whiteSpace = "nowrap"; head.appendChild(th); });
+    [title[0], ...names.map((n) => known[n].name), title[1]].forEach((h) => { const th = document.createElement("th"); th.scope = "col"; th.textContent = h; th.style.whiteSpace = "nowrap"; head.appendChild(th); });
     const body = t.createTBody();
     const mark = (cell, holds, yes, no, none) => {
       const m = document.createElement("span"), open = holds === null;
       m.className = "mark"; m.dataset.holds = open ? "open" : holds; m.textContent = open ? none : holds ? yes : no; cell.appendChild(m);
     };
     Object.entries(texts).forEach(([id, text]) => {
-      if (groups[id]) { const line = body.insertRow(), c = document.createElement("th"); c.colSpan = names.length + 2; c.scope = "rowgroup"; c.className = "group"; c.textContent = groups[id]; line.appendChild(c); }
+      if (groups[id]) { const line = body.insertRow(), c = document.createElement("th"); c.colSpan = names.length + 2; c.scope = "rowgroup"; c.className = "group"; heading(c, groups[id]); line.appendChild(c); }
       const h = judged[id] || judged[Object.keys(judged).find((k) => k.startsWith(id + " "))], row = body.insertRow();
       const th = document.createElement("th");
       th.scope = "row"; th.textContent = text; th.style.minWidth = "17rem"; th.style.fontWeight = 400; row.appendChild(th);
@@ -244,7 +245,7 @@
     const t = document.createElement("table"), row = t.createTHead().insertRow(), body = t.createTBody(), wrap = document.createElement("div"); wrap.className = "scroll bleed";
     head.forEach((h, i) => { const th = document.createElement("th"); th.scope = "col"; th.textContent = h; if (i) th.className = "n"; row.appendChild(th); });
     groups.forEach(([name, rows]) => {
-      if (name) { const g = document.createElement("th"); g.colSpan = head.length; g.scope = "rowgroup"; g.className = "group"; g.textContent = name; body.insertRow().appendChild(g); }
+      if (name) { const g = document.createElement("th"); g.colSpan = head.length; g.scope = "rowgroup"; g.className = "group"; heading(g, name); body.insertRow().appendChild(g); }
       rows.forEach(({ cells, focus }) => { const line = body.insertRow(); if (focus) line.className = "focus"; cells.forEach((c, i) => { const cell = document.createElement(i ? "td" : "th"); if (i) cell.className = "n"; else { cell.scope = "row"; cell.style.fontWeight = focus ? 600 : 400; } cell.textContent = c; line.appendChild(cell); }); });
     });
     wrap.appendChild(t); host.replaceChildren(wrap);
@@ -262,10 +263,24 @@
       [["", Object.entries(READINGS).filter(([k]) => c.skin[k]).map(([k, label]) => ({ focus: k === "corrected", cells: [label, both((task) => at(k, "prefers", 0.8, task)), both((task) => at(k, "prefers", 1, task)), both((task) => at(k, "chosen", 0.8, task)), both((task) => at(k, "chosen", 1, task))] }))]]);
   }
 
+  /* ---- Two hospitals, nothing planted: the same for every choice of encoder ---------------------------------------- */
+  const HOSPITAL_RULES = {
+    "New York": "New York: the own test is off by at least 5 points, the corrected accuracy by at most 5 and by at most half as much",
+    "Buenos Aires": "Buenos Aires, hardly a link: the corrected accuracy is within 3 points of the truth, and at most 1 point farther from it than the own test",
+  };
+  function hospitals() {
+    const names = { ...res.encoders, ...res.more }, columns = ["accuracy", "own", "corrected", "reweighted"];
+    grouped(get("hospital-table"), ["Hospital, encoder", "True", "Own test", "Corrected", "By the labels alone", "Own test off by", "Corrected off by", "By the labels off by"],
+      Object.entries(res.hospitals).map(([place, d]) => [`${place}: the dermatoscope took ${pct(d.malignant)} of the malignant and ${pct(d.benign)} of the benign pictures, link ${fix(d.link)}`,
+        Object.entries(d.encoders).map(([e, v]) => ({ cells: [names[e].name, ...columns.map((k) => pct(v[k], 1)), ...["own", "corrected", "reweighted"].map((k) => gap(v[`off_${k}`]))] }))]));
+    predictions(get("hospital-rules"), HOSPITAL_RULES, res.hospitals, {}, ["Rule", "Supported"], names);
+  }
+
   [encoder, family].forEach((s) => s.addEventListener("change", draw));
   predictions(get("hypotheses"), TEXT, res.hypotheses, GROUPS);
   predictions(get("own-rules"), RULES, res.own.rules);
   predictions(get("conditions"), CONDITIONS, trial.conditions, {}, ["Condition", "Confirmed"]);
   predictions(get("human-conditions"), HUMAN, trial.human, {}, ["Condition", "Confirmed"]);
+  hospitals();
   onResize(draw);
 })();
