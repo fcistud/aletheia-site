@@ -68,7 +68,7 @@
   }
   function together(parts) {
     const total = Math.sqrt(sum(parts.map(([s]) => s * s)));
-    if (total === 0) return [0, sum(parts.map(([, f]) => f))];
+    if (total < 1e-12) return [0, /* rounding is no spread */ sum(parts.map(([, f]) => f))];
     return [total, total ** 4 / sum(parts.map(([s, f]) => (f ? s ** 4 / f : 0)))];
   }
 
@@ -96,10 +96,10 @@
   }
 
   /* As many independent tiles say as much as these slides with ``tiles`` each: calls on a slide go together, here with a correlation of 0.1. */
-  const TOGETHER = 0.1, independent = (tiles) => sum(tiles.map((n) => n / (1 + TOGETHER * Math.max(n - 1, 0))));
+  const TOGETHER = 0.1, independent = (tiles) => sum(tiles) ** 2 / sum(tiles.map((n) => n * (1 + TOGETHER * Math.max(n - 1, 0))));
 
   /* Limits of a share that was counted on so many ``tiles`` of each slide (Korn and Graubard, 1998). They have a width even if all slides
-     agree. The exact limits are always wide enough. The others (Jeffreys) are shorter and right on average over all shares. */
+     agree. The exact limits are wide enough if the tiles are worth as many. The others (Jeffreys) are shorter and right on average over all shares. */
   function limits(share, error, tiles, interval, exact = true) {
     const all = sum(tiles), most = independent(tiles);
     let worth = error === 0 ? most : Math.min(most, (share * (1 - share)) / error ** 2);
@@ -203,7 +203,7 @@
   const OTHER_WORDS = { scanner: ["device", "camera"], slide: ["patient"], tile: ["lesion", "eye"] };
   const MISSING = new Set(["", "NA", "N/A", "n/a", "#N/A", "NaN", "nan", "null", "NULL", "None"]);
 
-  function parse(text) {
+  function parse(text, name = "a table") {
     const src = text.replace(/^\uFEFF/, ""), head = src.split(/\r?\n/, 1)[0];
     const sep = [",", ";", "\t"].sort((p, q) => head.split(q).length - head.split(p).length)[0];
     const rows = []; let row = [], cell = "", quoted = false;
@@ -217,7 +217,7 @@
     }
     if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
     const names = (rows.shift() || []).map((v) => v.trim().toLowerCase()), again = names.find((n, i) => n && names.indexOf(n) !== i);
-    if (again) throw new Error(`a table has two columns named ${again}`);
+    if (again) throw new Error(`${name} has two columns named ${again}`);
     return rows.filter((r) => r.some((v) => v.trim() !== "")).map((r) => Object.fromEntries(names.map((k, i) => [k, (r[i] ?? "").trim()])));
   }
 

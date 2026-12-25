@@ -112,7 +112,7 @@
       score, y: own.map((r) => (r.label === yes ? 1 : 0)), at: own.map((r) => scanners.indexOf(r.scanner)), who: own.map((r) => r.slide),
       otherScore: used.map((r) => r.score), otherAt: used.map((r) => scanners.indexOf(r.scanner)), kind: used.map((r) => kinds.indexOf(r.kind)), otherWho: used.map((r) => r.slide), interval,
     });
-    return { ...c, kinds, positive: yes, scanners, labels, cases: own.length, odds, slides: different(own), otherCases: used.length, leftOut: other.length - used.length, otherSlides: different(used), interval, words };
+    return { ...c, hardly: Math.abs(c.link) < HARDLY, kinds, positive: yes, scanners, labels, cases: own.length, odds, slides: different(own), otherCases: used.length, leftOut: other.length - used.length, otherSlides: different(used), interval, words };
   }
 
   const api = { fromTables, correct, HARDLY };

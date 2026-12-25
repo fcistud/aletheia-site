@@ -146,6 +146,7 @@ def facts(r, names):
         many = r["interval"]  # invented slides with 25 tiles each: the interval of the calculator
         out |= {f"many_{k}": f"{many[k]:.0f}%" for k in ("held", "before")} | {"many_settings": str(many["settings"])}
         out |= {f"many_half_{n}": f"{many['half'][n]:.0f}" for n in ("6", "20", "60")}
+        out |= {"uneven_held": f"{many['uneven']:.0f}%"} | {f"rare_held_{n}": f"{many['rare'][n]:.0f}%" for n in ("10", "30")}
         out["bio_agreed"] = outcome([n >= 4 for n in b["agreed"].values()], len(r["encoders"]))
     if "others" in r:  # models that others trained
         o, words = r["others"], ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")

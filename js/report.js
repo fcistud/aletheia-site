@@ -63,7 +63,7 @@
   put("twin", `Model B is the clean twin: same task, same number of training tiles, no link between tumour and scanner. All three read the same tiles. The intervals of the last two are wide because the reported test holds only ${word(T.own_slides)} slides.`);
 
   [["Distance from the truth", `Mean over ${M.models} models with a link of this strength. The reported accuracy is off by ${points(M.off_own)} points.`, points(M.off), "points"],
-   ["Interval holds the truth", "It should be 95%. The error of the measured truth is taken into account.", pct(M.covered)],
+   ["Interval holds the truth", "It should be 95%. This is the rate of our first interval. The one above is longer, because the first can be too short with few slides or with many tiles per slide. The error of the measured truth is taken into account.", pct(M.covered)],
    ["False alarms", `${M.twins} clean models, read at links from 0.5 to 1 (${M.clean.toLocaleString("en")} readings): how often the correction lowers their accuracy by five points or more. At a complete link: ${pct(M.flagged_complete, 1)}.`, pct(M.flagged)],
    ["Harmful shortcuts found", `Of ${M.harmful} models whose planted link costs at least five points of accuracy on average over ten splits`, pct(M.found)],
    ["Lost accuracy won back by the repair", "Mean over all pairs of scanners, for a complete link", pct(M.won)]].forEach(([name, what, value, unit]) => {

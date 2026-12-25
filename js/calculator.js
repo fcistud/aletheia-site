@@ -24,10 +24,10 @@
       if (d.dropped) lines.push([`Left out, not seen on every ${scanner}`, `${d.dropped} ${tile}${d.dropped > 1 ? "s" : ""}`]);
       if (points > 0.05) lines.push(["What would narrow the interval most", d.reachRescans > d.reachTest ? `more ${twice}` : `more ${slide}s in the test`]);
       if (d.shared) lines.push([`In both tables`, `${d.shared} ${slide}s, each left out of both at once for the interval. If these are different ${slide}s, give them different names`]);
-      if (d.error < 1e-9) lines.push(["Take care", `all ${slide}s agree, so the interval rests on the number of ${tile}s alone`]);
+      if (d.error < 1e-9) lines.push(["Take care", `all ${slide}s agree, so the interval rests on the counts alone`]);
       if (Math.min(d.slides, d.rescannedSlides) < 5) lines.push(["Take care", `fewer than five ${slide}s, so the interval is rough`]);
-      if (d.corrected > 1.0005 || d.corrected < -0.0005) lines.push(["Take care", `no accuracy can be ${pct(d.corrected, 1)}. Either chance did this, or the ${scanner} does not move the calls on the ${twice} as in the test. Are the names of the ${scanner}s the right way round?`]);
     }
+    if (d.corrected > 1.0005 || d.corrected < -0.0005) lines.push(["Take care", `no accuracy can be ${pct(d.corrected, 1)}. Either chance did this, or the ${scanner} does not move the calls on the ${twice} as in the test. Are the ${d.low === undefined ? "counts" : "names"} of the ${scanner}s the right way round?`]);
     get("r-lines").replaceChildren(...lines.map(([k, v]) => { const row = document.createElement("div"); row.append(make("dt", k), make("dd", v)); return row; }));
     Ruler(get("ruler"), d);
   }
@@ -93,20 +93,20 @@
   function fromTables() {
     if (text.own === null || text.rescans === null) return refuse(text.own === null && text.rescans === null ? "Choose the two tables, or open an example." : "Now choose the second table.");
     try {
-      const own = Correct.parse(text.own), rescans = Correct.parse(text.rescans), devices = new Set(Correct.inOurWords(own, rescans)[0].map((r) => r.scanner));
+      const own = Correct.parse(text.own, "the table of the own test"), rescans = Correct.parse(text.rescans, "the table of the rescans"), devices = new Set(Correct.inOurWords(own, rescans)[0].map((r) => r.scanner));
       return devices.size === 1 && !devices.has(undefined) && !devices.has("") ? ceiling(Correct.oneScanner(own, rescans)) : show(Correct.fromTables(own, rescans));
-    } catch (e) { return refuse(`This cannot be corrected: ${e.message}.`); }
+    } catch (e) { return refuse(`This cannot be corrected: ${e.message}${e.message.endsWith("?") ? "" : "."}`); }
   }
   function fromOthers() {
     if (text.test === null || text.other === null) return refuse(text.test === null && text.other === null ? "Choose the two tables, or open the example." : "Now choose the other table.");
     const typed = get("cutoff").value.trim().replace(",", "."), cutoff = typed === "" ? null : Number(typed); get("cutoff").setAttribute("aria-invalid", String(Number.isNaN(cutoff)));
     if (Number.isNaN(cutoff)) return refuse("The cut-off has to be a number.");
-    try { return showOthers(OtherCases.fromTables(Correct.parse(text.test), Correct.parse(text.other), { cutoff })); } catch (e) { return refuse(`This cannot be corrected: ${e.message}.`); }
+    try { return showOthers(OtherCases.fromTables(Correct.parse(text.test, "the table of the own test"), Correct.parse(text.other, "the table of the other cases"), { cutoff })); } catch (e) { return refuse(`This cannot be corrected: ${e.message}${e.message.endsWith("?") ? "" : "."}`); }
   }
   /* A table of an example goes once a table of one's own is chosen: the page never mixes the two. */
   const PARTNER = { own: "rescans", rescans: "own", test: "other", other: "test" };
   for (const [k, then] of [["own", fromTables], ["rescans", fromTables], ["test", fromOthers], ["other", fromOthers]]) get(`file-${k}`).addEventListener("change", async (e) => {
-    const f = e.target.files[0]; text[k] = f ? await f.text() : null; if (!get(`file-${PARTNER[k]}`).files.length) text[PARTNER[k]] = null; then();
+    asked += 1; const f = e.target.files[0]; text[k] = f ? await f.text() : null; if (!get(`file-${PARTNER[k]}`).files.length) text[PARTNER[k]] = null; then();
   });
   get("cutoff").addEventListener("input", fromOthers);
   /* Four examples. The true accuracy of each model is known from other cases, which neither table holds. */
@@ -116,9 +116,13 @@
     skin: { files: ["skin_own_test.csv", "skin_twice.csv", "skin_example.json"], where: `${ALIKE} devices for both diagnoses`, credit: " Pictures: Memorial Sloan Kettering Cancer Center, ISIC Archive, CC BY 4.0 and CC0." },
     sources: { way: "others", files: ["sources_own_test.csv", "sources_other_cases.csv", "sources_example.json"], where: `${ALIKE} sources for both diagnoses`, credit: " Pictures: PAD-UFES-20 (phones) and Imperial College London, ISIC Archive, both CC BY 4.0." },
   };
+  let asked = 0; // only what was asked for last may show its answer: files can arrive late
   async function open(name) {
-    const { files, where, credit = "", way = "tables" } = EXAMPLES[name], [a, b, then] = way === "others" ? ["test", "other", fromOthers] : ["own", "rescans", fromTables]; let known;
-    try { [text[a], text[b], known] = await Promise.all(files.map(async (n) => { const r = await fetch(`data/${n}`); if (!r.ok) throw new Error(n); return r.text(); })); } catch (e) { return refuse("The example could not be loaded."); }
+    const { files, where, credit = "", way = "tables" } = EXAMPLES[name], [a, b, then] = way === "others" ? ["test", "other", fromOthers] : ["own", "rescans", fromTables], mine = ++asked; let found = null;
+    try { found = await Promise.all(files.map(async (n) => { const r = await fetch(`data/${n}`); if (!r.ok) throw new Error(n); return r.text(); })); } catch (e) { /* told below */ }
+    if (mine !== asked) return undefined;
+    if (!found) return refuse("The example could not be loaded.");
+    const known = found[2]; [text[a], text[b]] = found;
     [a, b].forEach((k) => { get(`file-${k}`).value = ""; }); if (way === "others") get("cutoff").value = "";
     then();
     get("r-known").textContent = `Its true accuracy, measured ${where}: ${pct(known ? JSON.parse(known).accuracy : example.accuracy, 1)}.${credit}`;
@@ -128,7 +132,7 @@
   document.querySelectorAll("[data-example]").forEach((b) => b.addEventListener("click", () => open(b.dataset.example)));
 
   const FORMS = { counts: fromCounts, tables: fromTables, others: fromOthers }, only = (way) => Object.keys(FORMS).forEach((id) => { get(id).hidden = id !== way; });
-  const update = () => { const { value } = document.querySelector("[name=way]:checked"); only(value); return FORMS[value](); };
+  const update = () => { asked += 1; const { value } = document.querySelector("[name=way]:checked"); only(value); return FORMS[value](); };
   /* The form starts with the model of the sample report. */
   const start = { own: (100 * example.own).toFixed(1), tiles: about.audit_tiles, "label-1": "tumour", "label-0": "dermis" };
   [0, 1].forEach((a) => { start[`name-${a}`] = about.scanners[a]; start[`called-${a}`] = Math.round(example.called[a] * about.audit_tiles); [0, 1].forEach((y) => { start[`n-${y}-${a}`] = about.counts[y][a]; }); });
@@ -146,7 +150,9 @@
     document.querySelector(`[name=way][value=${way}]`).checked = true; only(way); open(wanted);
     return true;
   }
-  window.addEventListener("hashchange", fromAddress);
+  window.addEventListener("hashchange", () => { // back to the plain address: an example gives way to the start
+    if (!fromAddress() && !location.hash && !get("r-known").hidden) { document.querySelector("[name=way][value=counts]").checked = true; update(); }
+  });
   if (!fromAddress()) update();
   onResize(() => { if (shown) Ruler(get("ruler"), shown); });
 })();

@@ -31,7 +31,7 @@ window.Ruler = (function () {
       el("line", { x1: x(t), x2: x(t), y1: y + 12, y2: y + 18, stroke: css("--rule-strong") }, svg);
       el("text", { x: x(t), y: y + 36, "text-anchor": end, dx: { start: -14, end: 14, middle: 0 }[end] }, svg, pct(t));
     });
-    if (points > 0) {
+    if (points > 0 && !d.hardly) {
       const a = at(d.corrected), b = at(d.own), what = (d.words || {}).scanner || "scanner", text = points === 1 ? `1 point is the ${what}` : `${points} points are the ${what}`;
       el("rect", { x: a, y: y - 5, width: b - a, height: 10, fill: css("--shortcut"), opacity: 0.32 }, svg);
       const room = 7 * text.length, mid = Math.max(room / 2 + 2, Math.min(w - room / 2 - 2, (a + b) / 2));
