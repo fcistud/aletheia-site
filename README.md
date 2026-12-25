@@ -10,7 +10,7 @@ third-party requests; the archived ones load fonts from Google.
 | `results.html` | Every audit, rule and error rate, encoder by encoder |
 | `sample-report.html` | What a scanner audit looks like: ten public slides, each scanned twice, and a classifier with a planted shortcut. It prints on A4 |
 | `archive/` | The pages of March 2026, with a correction |
-| `plan.sha256` | Fingerprints of the three analysis plans, pushed before the encoders shown here were analysed under them |
+| `plan.sha256` | Fingerprints of the five analysis plans, pushed before the encoders shown here were analysed under them |
 
 ## Numbers
 
