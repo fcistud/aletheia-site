@@ -109,10 +109,11 @@ def facts(r, names):
     sixth = [r["sixth"][t] for t in tasks]  # the pathology encoder that may be used commercially, link 1
     n, hits = (sum(v[k] for v in sixth) for k in ("harmful", "found"))
     out |= {
-        "sixth_off_own": spread([100 * mean(v["off_own"] for v in sixth)]),
-        "sixth_off_corrected": spread([100 * mean(v["off"] for v in sixth)]),
+        "sixth_off_own": spread([100 * r["sixth"]["skin"]["off_own"]]),
+        "sixth_off_corrected": spread([100 * r["sixth"]["skin"]["off"]]),
+        "sixth_too_low": spread([100 * r["sixth"]["skin"]["too_low"]]),
         "sixth_found": f"all {n:,}" if hits == n else f"{hits:,} of {n:,}",
-        "sixth_flagged": spread([100 * mean(v["flagged"] for v in sixth)], unit="%"),
+        "sixth_flagged_complete": spread([100 * mean(v["flagged_complete"] for v in sixth)], digits=1, unit="%"),
     }
     human_too = r["sixth"]["cells"]  # the same encoder on the human slides, link 1
     said = {"own": "own", "corrected": "corrected", "true": "accuracy", "off_own": "off_own", "off_corrected": "off"}
