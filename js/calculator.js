@@ -8,7 +8,7 @@
   function show(d) {
     const { scanner, slide, tile } = d.words || OURS, rescanned = slide === "slide", twice = rescanned ? "rescanned slides" : `${slide}s recorded on every ${scanner}`;
     shown = d; get("message").hidden = true; get("out").hidden = false; get("r-known").hidden = true;
-    get("r-own").textContent = pct(d.own, 1); get("r-corrected").textContent = pct(d.corrected, 1);
+    get("r-own-name").textContent = "As reported"; get("r-own").textContent = pct(d.own, 1); get("r-corrected").textContent = pct(d.corrected, 1);
     const points = 100 * d.overstated;
     get("r-sum").textContent = sumOf(d);
     const interval = d.low === undefined ? "" : ` The 95% interval of the corrected accuracy runs from ${pct(d.low, 1)} to ${pct(d.high, 1)}.`;
@@ -41,14 +41,16 @@
   function showOthers(d) {
     const { scanner, slide, kind } = d.words, sign = d.shift < 0 ? -1 : 1, [from, to] = sign < 0 ? [...d.scanners].reverse() : d.scanners, points = 100 * d.overstated, plus = (v) => `${v < 0 ? "−" : "+"}${fix(Math.abs(v), 1)}`;
     shown = d; get("message").hidden = true; get("out").hidden = false; get("r-known").hidden = true;
-    get("r-own").textContent = pct(d.own, 1); get("r-corrected").textContent = pct(d.corrected, 1);
+    get("r-own-name").textContent = "Your test, both labels counted alike"; get("r-own").textContent = pct(d.own, 1); get("r-corrected").textContent = pct(d.corrected, 1);
     get("r-sum").textContent = `Scores move by ${plus(sign * d.shift)}${d.odds ? " (log-odds)" : ""} from ${from} to ${to}, towards “${d.positive}”`;
-    get("r-text").textContent = (Math.abs(points) < 0.05 ? `The link between label and ${scanner} does not change this accuracy.`
-      : points > 0 ? `${fix(points, 1)} points of the reported accuracy come from the link between label and ${scanner}, if the ${scanner} moves your scores as it moves those of the other cases.`
+    get("r-text").textContent = (Math.abs(d.link) < OtherCases.HARDLY ? `Label and ${scanner} are hardly linked in this test, so there is nothing to correct. If the two numbers differ by more than chance, the ${scanner} does not move your scores as it moves those of the other cases.`
+      : Math.abs(points) < 0.05 ? `The link between label and ${scanner} does not change this accuracy.`
+      : points > 0 ? `${fix(points, 1)} points of this accuracy come from the link between label and ${scanner}, if the ${scanner} moves your scores as it moves those of the other cases.`
         : `The link between label and ${scanner} hides ${fix(-points, 1)} points of accuracy, if the ${scanner} moves your scores as it moves those of the other cases.`)
-      + ` The 95% interval of the corrected accuracy runs from ${pct(d.low, 1)} to ${pct(d.high, 1)}. ` + (d.kinds.length > 1 ? "It is wide if the other kinds of case do not move alike." : "With one other kind of case it cannot show how far kinds differ, so it is too narrow.");
+      + ` The 95% interval of the corrected accuracy runs from ${pct(d.low, 1)} to ${pct(d.high, 1)}. ` + (d.kinds.length > 2 ? "It is wide if the other kinds of case do not move alike." : d.kinds.length === 2 ? "With two other kinds of case it is still too narrow. Take three or more." : "With one other kind of case it cannot show how far kinds differ, so it is much too narrow. Take three or more.");
     const lines = [[`Link between label and ${scanner}, from 0 to 1`, fix(Math.abs(d.link))], ...d.kinds.map((k, i) => [`Shift for ${k}`, plus(sign * d.shifts[i])])];
     if (Number.isFinite(d.reweighted)) lines.push([`From the labels alone, both labels given the same mix of ${scanner}s`, pct(d.reweighted, 1)]);
+    if (Math.abs(d.plain - d.own) >= 0.005) lines.push(["Your test as the plain share of right calls", pct(d.plain, 1)]);
     lines.push(["The test", `${d.cases.toLocaleString("en")} cases, ${d.slides} ${slide}s`], ["Other cases", `${d.otherCases.toLocaleString("en")} cases, ${d.otherSlides} ${slide}s`]);
     if (d.leftOut) lines.push(["Left out", `${d.leftOut} other cases, because one ${scanner} has fewer than five of the same ${kind}`]);
     get("r-lines").replaceChildren(...lines.map(([k, v]) => { const row = document.createElement("div"); row.append(make("dt", k), make("dd", v)); return row; }));
@@ -99,7 +101,11 @@
     if (Number.isNaN(cutoff)) return refuse("The cut-off has to be a number.");
     try { return showOthers(OtherCases.fromTables(Correct.parse(text.test), Correct.parse(text.other), { cutoff })); } catch (e) { return refuse(`This cannot be corrected: ${e.message}.`); }
   }
-  for (const [k, then] of [["own", fromTables], ["rescans", fromTables], ["test", fromOthers], ["other", fromOthers]]) get(`file-${k}`).addEventListener("change", async (e) => { const f = e.target.files[0]; text[k] = f ? await f.text() : null; then(); });
+  /* A table of an example goes once a table of one's own is chosen: the page never mixes the two. */
+  const PARTNER = { own: "rescans", rescans: "own", test: "other", other: "test" };
+  for (const [k, then] of [["own", fromTables], ["rescans", fromTables], ["test", fromOthers], ["other", fromOthers]]) get(`file-${k}`).addEventListener("change", async (e) => {
+    const f = e.target.files[0]; text[k] = f ? await f.text() : null; if (!get(`file-${PARTNER[k]}`).files.length) text[PARTNER[k]] = null; then();
+  });
   get("cutoff").addEventListener("input", fromOthers);
   /* Three examples. The true accuracy of each model is known from other cases, which neither table holds. */
   const ALIKE = "on other patients, with the same mix of", EXAMPLES = {

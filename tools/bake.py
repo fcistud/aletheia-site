@@ -128,6 +128,9 @@ def facts(r, names):
                     for k, c in (("own", "own"), ("true", "accuracy"), ("corrected", "corrected"), ("labels", "reweighted"))}  # fmt: skip
         out |= {f"ny_{k}": number(100 * r["hospitals"]["New York"][k]) + "%" for k in ("malignant", "benign")}
         del out["ba_labels"]  # hardly a link there, so nothing to weight
+        here = [e for e in r["hospitals"]["New York"]["encoders"] if licences[e] in OPEN]  # a guess without an audit
+        for way, k in (("repeated", "guess"), ("repeated", "corrected")):
+            out[f"ny_{way}_{k}"] = number(100 * mean(r["hospitals"]["New York"][way][e][k] for e in here))
     if "sources" in r:  # no case recorded twice, the pairs of sources and the encoders that may be used commercially
         licences = {e: v["licence"] for e, v in (r["encoders"] | r["more"]).items()}
         rows = [(name, p["links"], v) for name, p in r["sources"]["pairs"].items()
