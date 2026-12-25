@@ -114,6 +114,9 @@ def facts(r, names):
         "sixth_found": f"all {n:,}" if hits == n else f"{hits:,} of {n:,}",
         "sixth_flagged": spread([100 * mean(v["flagged"] for v in sixth)], unit="%"),
     }
+    human_too = r["sixth"]["cells"]  # the same encoder on the human slides, link 1
+    said = {"own": "own", "corrected": "corrected", "true": "accuracy", "off_own": "off_own", "off_corrected": "off"}
+    out |= {f"sixth_human_{k}": spread([100 * human_too[v]]) for k, v in said.items()}
     after, silence, strict = (own[k] for k in ("after", "quiet", "strict"))
     out |= {f"flips_{k}": over(lambda e, t, k=k: after[e][t][k]["flips"]) for k in ("never", "linked", "repaired")}
     for name, reading in (("plain", "move_paired10"), ("reading", "attr_paired10")):
