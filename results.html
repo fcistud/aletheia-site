@@ -24,10 +24,12 @@
 <main id="main">
 <div class="wrap" style="padding-block:clamp(2rem,5vw,4rem) clamp(1.2rem,3vw,2rem)">
   <h1 style="max-width:16em">All results, encoder by encoder</h1>
-  <p class="lead" style="margin-top:1.1rem;max-width:52rem">Every audit, the rules of our plans, and which of them failed. The design choices of the first two plans were made on a separate development encoder that is not shown. The correction came later, from DINOv2-B, and three more plans test it on pictures of skin. Of the 42 rules in all five plans, 28 hold.</p>
+  <p class="lead" style="margin-top:1.1rem;max-width:52rem">Every audit, the rules of our plans, and which of them failed. The design choices of the first two plans were made on a separate development encoder that is not shown. The correction came later, from DINOv2-B, and four more plans test it, three on pictures of skin and one on human biopsies. Of the 48 rules in all six plans, <span data-fact="rules_in_all">34</span> hold.</p>
   <nav class="toc" aria-label="On this page">
     <a href="#corrected">Corrected accuracy</a>
+    <a href="#biopsies">Human biopsies</a>
     <a href="#hospitals">Two hospitals</a>
+    <a href="#others">Models that others trained</a>
     <a href="#sources">No case recorded twice</a>
     <a href="#audits">Every audit</a>
     <a href="#own">Reading the embeddings</a>
@@ -41,6 +43,19 @@
 <section class="wrap" id="corrected">
   <h2>The corrected accuracy</h2>
   <p class="lead" style="margin:0.9rem 0 1.6rem">200 training sets for every strength of the link, on all pairs of five scanners. The truth is measured on other tissue, where label and scanner are not linked.</p>
+  <div class="split" style="margin-top:0.4rem">
+    <div class="stack">
+      <p>A laboratory tests an assay on samples whose content it knows. We did the same with audits. On skin tumours of dogs we planted the shortcut, from no link to a complete one, in <span data-fact="models">4,400</span> small classifiers for each encoder. Half of them tell tumour from dermis, the other half do an artificial task: which of two random groups does a slide belong to? What each one can really do we measured on other tissue, where label and scanner are not linked.</p>
+      <p>Every shortcut model has a clean twin: same task, same number of tiles, no link. An audit should flag the first and pass the second.</p>
+    </div>
+    <dl class="defs compact" style="margin-top:0">
+      <div><dt>Distance from the truth</dt><dd class="what">Mean error of one corrected accuracy at a complete link. The developer’s own test is off by <span data-fact="off_own">38–49</span> points. In the artificial task the models are close to guessing by then, so there a flat “50%” would do as well.</dd><dd class="value num"><span data-fact="off_corrected">1–3</span><small>points</small></dd></div>
+      <div><dt>Harmful shortcuts found</dt><dd class="what"><span data-fact="found_count">9,458 of 9,480</span> models whose link costs five points or more on average over ten splits of the slides. The correction lowers their test by five points or more.</dd><dd class="value num"><span data-fact="found">99.8%</span></dd></div>
+      <div><dt>False alarms</dt><dd class="what">Clean twins whose test it lowers as much, for links of 0.5 or more. When the link is complete it is <span data-fact="flagged_complete">3.8–6.0%</span>. Their calls move with the scanner, too, only less.</dd><dd class="value num"><span data-fact="flagged">1–3%</span></dd></div>
+      <div><dt>Better of two models preferred</dt><dd class="what">Twelve ways to train on the same tiles, complete link, pairs at least five points apart. The own test prefers the better one in <span data-fact="choice_own">18–31%</span> of them.</dd><dd class="value num"><span data-fact="choice_corrected">94–97%</span></dd></div>
+    </dl>
+  </div>
+  <p class="small" style="margin:0.9rem 0 2.2rem;max-width:52rem">From the lowest to the highest of the encoders shown.</p>
   <div class="split even">
     <figure><p class="chart-title">Tumour or dermis</p><p class="chart-sub">Mean accuracy by link</p>
       <ul class="legend"><li><i class="line" style="background:var(--shortcut)"></i>Own test</li><li><i class="line" style="background:var(--ink)"></i>True</li><li><i style="background:var(--audit)"></i>Corrected</li></ul>
@@ -64,9 +79,9 @@
   <p class="small" style="margin-top:0.9rem;max-width:52rem">These rows stay the same, whichever encoder is chosen above. In the last row a group of eight counts as positive when it holds tumour. The groups on the ten slides were put together with labels. The small network was trained on 100 sets of tiles, each image network on 40, the others on 200. <span id="any-note"></span></p>
   <div class="split" id="human" style="margin-top:3.4rem">
     <div class="stack"><h3>Human tissue</h3>
-      <p>The slides above come from dogs, because we had no access to human slides with both a diagnosis and several scans. This set shows 48 human slides on five scanners (SCORPION, CC BY 4.0). The task: is a square rich or poor in cells? We counted the nuclei on all five scans, so the label belongs to the tissue. It is no diagnosis.</p>
+      <p>The slides above come from dogs. When we ran this test we had no human slides with both a diagnosis and several scans; they came later and stand <a href="#biopsies">below</a>. This set shows 48 human slides on five scanners (SCORPION, CC BY 4.0). The task: is a square rich or poor in cells? We counted the nuclei on all five scans, so the label belongs to the tissue. It is no diagnosis. With a complete link one own test was off by <span data-fact="human_off_own">25–48</span> points on average, one corrected value by <span data-fact="human_off_corrected">2–5</span>.</p>
       <p>We fixed four conditions before any encoder was read on this task. A condition counts as confirmed when it holds for at least four of five. <span data-fact="human_outcome">All four held</span>, one of them only <a href="#count">because one of the compared models guessed</a>. We had left out the two conditions that had failed on the dog slides. One of them would have failed here again.</p>
-      <p>The pathology encoder Midnight-12k read these slides as well, without a condition. At a complete link its own test said <span data-fact="sixth_human_own">98</span>%, the corrected one <span data-fact="sixth_human_corrected">62</span>%, and <span data-fact="sixth_human_true">63</span>% was true.</p>
+      <p>The pathology encoder Midnight-12k read these slides as well, without a condition. At a complete link its own test said <span data-fact="sixth_human_own">98</span>%, the corrected one <span data-fact="sixth_human_corrected">62</span>%, and <span data-fact="sixth_human_true">63</span>% was true. One own test was off by <span data-fact="sixth_human_off_own">34</span> points, one corrected value by <span data-fact="sixth_human_off_corrected">5</span>. On the dog slides the correction found <span data-fact="sixth_found">all 1,470</span> harmful shortcuts of this encoder and flagged <span data-fact="sixth_flagged_complete">4.5%</span> of its clean models at a complete link. For tumour or dermis it went up to <span data-fact="sixth_too_low">3</span> points too far on average.</p>
       <p>About one square in five on the ten slides is neither rich nor poor, and the scanner moves those calls most. That pulls the corrected number down a little. If somebody can mark the tissue, count only the kind that your test holds.</p></div>
     <figure><p class="chart-title">Rich or poor in cells, human tissue</p><p class="chart-sub">Mean accuracy by link, 196 training sets for each</p>
       <ul class="legend"><li><i class="line" style="background:var(--shortcut)"></i>Own test</li><li><i class="line" style="background:var(--ink)"></i>True</li><li><i style="background:var(--audit)"></i>Corrected</li></ul>
@@ -74,9 +89,26 @@
   </div>
   <div id="human-conditions" style="margin-top:1.6rem"></div>
   <h3 style="margin:3rem 0 0.9rem">Seven conditions, skin tumours of dogs</h3>
-  <p style="max-width:44rem">We derived the correction late, from the results of DINOv2-B, when all 22 rules further down had been judged for three encoders. Before we computed it for the other four, we wrote down what would have to hold. A condition counts as confirmed when it holds for at least three of these four. All of them read the same slides, so this confirms the arithmetic for other encoders, not for other tissue. The lower bound takes every call that changes in place of the net shift.</p>
+  <p style="max-width:44rem">We derived the correction late, from the results of DINOv2-B, when all 22 rules further down had been judged for three encoders. Before we computed it for the other four, we wrote down what would have to hold. A condition counts as confirmed when it holds for at least three of these four. <span data-fact="conditions_outcome">Five of them held</span>. All of them read the same slides, so this confirms the arithmetic for other encoders, not for other tissue. The lower bound takes every call that changes in place of the net shift.</p>
   <div id="conditions" style="margin-top:1.2rem"></div>
   <p class="small" style="margin-top:0.9rem;max-width:52rem" id="count">* Against the own test this holds in every encoder. Against the count of changed calls it holds only because one of the compared models had learned nothing: at a complete link, standardising every scanner on its own takes the label away. A model that guesses changes few calls. Without it, counting the calls that change picks the better of two models in 98–99% of the pairs at a complete link, the corrected accuracy in 96–98% (means over the five encoders, by task; with DINOv2-B alone 95–96% and 91–95%). The count gives an order, but no accuracy. We noticed this after the verdicts and left them as they were.</p>
+</section>
+
+<section class="wrap" id="biopsies">
+  <h2>Human biopsies with a diagnosis</h2>
+  <p class="lead" style="margin:0.9rem 0 1.6rem">339 slides of prostate biopsies from 185 patients of one hospital in Erbil, Iraq, opened to the public by the University of Turku. Each was scanned on three scanners: Leica Aperio GT 450 DX, Hamamatsu NanoZoomer HT 2.0 and Grundium Ocus40. We planted the link between cancer and scanner, as in the first studies. The plan was fixed before any encoder read a slide, and its <a href="plan.sha256">fingerprint</a> was public.</p>
+  <p style="max-width:44rem;margin-bottom:1.6rem">“Cancer” means that the first of three pathologists saw it on the slide. The second one agrees on 288 of the 337 slides that both read (85%). So every accuracy below is agreement with the first one. All six rules below hold for all five encoders. We judged them again on the slides on which the two agree. <span data-fact="bio_agreed">Five of them held</span>. The second did not, one of the three that carry the claim: at a link of 0.5 one corrected accuracy may be 5 points off, and for two of the five encoders it is more. Fewer slides leave more to chance.</p>
+  <div id="biopsy-table"></div>
+  <p class="small" style="margin-top:0.9rem;max-width:52rem">These tables stay the same, whichever encoder is chosen above. Small classifiers that give one answer per slide from the average of 60 squares, for all three pairs of scanners in both directions, means over 50 random divisions of the patients. “True”: on other patients, both scanners in the same share for both diagnoses. “Corrected”: from the calls on about 67 other slides scanned on both scanners, without their diagnosis. “Off by”: mean distance of a single value from the truth, in points. “Labelled audit”: the accuracy on the audit slides, once a pathologist has read them. “Guess”: the own test minus a quarter of the link, without any audit; for the models that weigh the squares, minus the one share of the link that fits them best, chosen afterwards. “A perfect value”: what the true accuracy itself would show, because it is measured on about 67 slides, too. The 95% interval should hold the truth in 95% of the divisions; the error of the measured truth is taken into account. Six slides of three patients went into the technical test and are left out.</p>
+  <h3 style="margin:2.6rem 0 0.9rem">With fewer slides in the audit</h3>
+  <div id="biopsy-sizes"></div>
+  <p class="small" style="margin-top:0.9rem;max-width:52rem">Mean over the five encoders: how far one corrected accuracy is from the truth, how far its 95% interval reaches to either side, and how many models without a shortcut are flagged at a complete link, by the number of slides that both scanners recorded. This is the interval that the calculator gives. It is longer than the one we had first: with few slides that one held the truth too rarely at strong links. We found this on PLIP and wrote down a longer one before we looked at the other encoders. Then an AI agent that read our work found that one too short for a test with hardly a wrong call, so today’s also counts the right calls. It holds the truth in at least <span data-fact="bio_new_held">95%</span> of the tests, for each encoder, each number of slides and every link from 0.5 on.</p>
+  <h3 style="margin:2.6rem 0 0.9rem">Nine ways to train</h3>
+  <div id="biopsy-ways"></div>
+  <p class="small" style="margin-top:0.9rem;max-width:52rem">“Best guess”: the own test minus the one share of the link that fits all these models best. We chose it afterwards, with the truth in hand, so nobody could have used it. Labels on the audit slides and the count of changed calls are the rivals to look at: the first gives an accuracy, but costs a reading; the second gives an order, but no accuracy. Pairs of models count if they are at least five points apart.</p>
+  <h3 style="margin:2.6rem 0 0.9rem">Six rules</h3>
+  <div id="biopsy-rules"></div>
+  <p class="small" style="margin-top:0.9rem;max-width:52rem">“Supported”: the rule holds for at least four of the five encoders. The first should hold by arithmetic, all but its last part, and the third and fourth test little more than that something is taken off. All five encoders read the same slides of the same patients, so this is one study and not five. A second AI agent programmed the plan again without seeing our program, and a rule counts only where both agree. Slides: PAR data set, University of Turku, CC BY 4.0.</p>
 </section>
 
 <section class="wrap" id="hospitals">
@@ -89,6 +121,20 @@
   <h3 style="margin:2.6rem 0 0.9rem">Two rules</h3>
   <div id="hospital-rules"></div>
   <p class="small" style="margin-top:0.9rem;max-width:52rem">All five encoders read the same patients, so this is one observation in each hospital and not five. The rule for Buenos Aires asks little: with so weak a link, the own test alone would pass it. For nearly all harmless body scans the archive does not say how the diagnosis was made. The other six rules of this plan hold, too. With a link that we planted, they ask whether the correction is right, finds harmful shortcuts, picks the better of two models and has an honest interval. Some rules ask little: random numbers in place of the pictures would pass four of the eight. The six were tested on pictures that may not be used commercially (MILK10k, CC BY-NC). Our plan keeps their numbers away from customers, so they are only in the paper and its repository. Pictures: Memorial Sloan Kettering Cancer Center and Hospital Italiano de Buenos Aires, ISIC Archive, CC BY 4.0 and CC0.</p>
+</section>
+
+<section class="wrap" id="others">
+  <h2>Models that others trained</h2>
+  <p class="lead" style="margin:0.9rem 0 1.6rem">Ten classifiers of skin lesions, chosen by a rule, and one detector of prostate cancer, chosen by hand, all public on Hugging Face. We trained nothing. For the detector we set the share of a slide’s 60 squares from which the slide counts as cancer. The criteria were fixed before any of these models read a picture of ours, and their <a href="plan.sha256">fingerprint</a> was public.</p>
+  <h3 style="margin:0 0 0.9rem">The prostate detector on pairs of scanners</h3>
+  <div id="others-detector"></div>
+  <p class="small" style="margin-top:0.9rem;max-width:52rem">These tables stay the same, whichever encoder is chosen above. The slides, the divisions of the patients and the columns are those of <a href="#biopsies">the biopsies</a>, with a complete link. The detector was trained on operated prostates, not on biopsies.</p>
+  <h3 style="margin:2.6rem 0 0.9rem">Ten skin models in New York</h3>
+  <div id="others-york"></div>
+  <p class="small" style="margin-top:0.9rem;max-width:52rem">The pictures are those of <a href="#hospitals">New York above</a>, means over 100 random divisions of the patients, 200 pictures in each test, 100 lesions in each audit. Nobody planted this link. “Off by” is the distance of a single value from the truth, the mean error in the heading that of the mean over all divisions. The labels of the test alone do better than the correction: over the misjudged models their mean error is <span data-fact="others_off_labels">0.4</span> points, and a single value is off by <span data-fact="others_one_labels">3.2</span>, a corrected one by <span data-fact="others_one_corrected">3.6</span>. Most of these models learned from pictures taken through a dermatoscope, and half of the test shows body scans, so a low accuracy says nothing against them. This is no ranking. For the three models where the correction goes the wrong way we looked for the reason afterwards: the harmless lesions that only one of the devices has seen are of a different kind, and an audit measures only what the device does.</p>
+  <h3 style="margin:2.6rem 0 0.9rem">Five criteria</h3>
+  <div id="others-rules"></div>
+  <p class="small" style="margin-top:0.9rem;max-width:52rem">A criterion counts as held only if our program and a second one, written by an AI agent from the plan alone, both say so. These five are not among the 48 rules of the six plans. The second one is the real test; the others should hold by arithmetic, because test, audit and truth come from one collection. It fails if actinic keratosis counts as harmless for the three models that have a class of their own for squamous cell carcinoma. The first, the third and a part of the fourth were tested on pictures that may not be used commercially (MILK10k), so their numbers are only in the paper. The ten models, in alphabetical order and not in that of M1 to M10: <span id="others-names"></span>. The detector: <span id="others-detector-name"></span>.</p>
 </section>
 
 <section class="wrap" id="sources">
@@ -133,7 +179,7 @@
 <section class="wrap" id="predictions">
   <h2>The first study: a public panel</h2>
   <p class="lead" style="margin:0.9rem 0 1.6rem">Before we asked for a laboratory’s own slides, we tried a public panel: the same 40 tissue cores under 13 stains and 7 scanners. Sixteen predictions were written down in advance and checked by a script. A prediction counts as supported when it holds for at least four of the five encoders.</p>
-  <p class="small" style="margin:-0.6rem 0 1.6rem">Time stamp: <a href="plan.sha256">SHA-256 of this and the four later plans</a>; this one was pushed to this public repository on 23 December 2026.</p>
+  <p class="small" style="margin:-0.6rem 0 1.6rem">Time stamp: <a href="plan.sha256">SHA-256 of this, of the five later plans and of the criteria for models that others trained</a>; this one was pushed to this public repository on 23 December 2026.</p>
   <div id="hypotheses"></div>
 </section>
 
@@ -190,7 +236,7 @@
     <div class="stack">
       <p class="if-public">The plans, the code, the tests and every table behind this page are in the <a href="https://github.com/fcistud/Aletheia">research repository</a>. Its README has the commands that rebuild them.</p>
       <p class="if-private">The plans, the code, the tests and every table behind this page will be public with the paper. Until then, the <a href="plan.sha256">hashes of the plans</a> let anyone check later that we did not change them.</p>
-      <p>Image data are public: PLISM and SCORPION (CC BY 4.0), the skin tumours and MIDOG (CC BY 4.0 on their pages, CC BY-NC-ND 2.0 in their annotation files), CAMELYON (CC0), the oesophagus set of Tolkach et al. (CC BY-SA 4.0) and TCGA tiles (CC BY-NC-SA 4.0), the last three through PathoROB. The skin lesions come from the ISIC Archive (CC BY 4.0, some CC0). Encoder weights keep their own licences. Phikon, Phikon-v2, Kaiko, PLIP, ConvNeXt V2-B, MONET and MAKE results, and all from TCGA tiles, are shown here for non-commercial research only.</p>
+      <p>Image data are public: PLISM, SCORPION and the prostate biopsies of PAR (CC BY 4.0), the skin tumours and MIDOG (CC BY 4.0 on their pages, CC BY-NC-ND 2.0 in their annotation files), CAMELYON (CC0), the oesophagus set of Tolkach et al. (CC BY-SA 4.0) and TCGA tiles (CC BY-NC-SA 4.0), the last three through PathoROB. The skin lesions come from the ISIC Archive (CC BY 4.0, some CC0). Encoder weights keep their own licences. Phikon, Phikon-v2, Kaiko, PLIP, ConvNeXt V2-B, MONET and MAKE results, and all from TCGA tiles, are shown here for non-commercial research only.</p>
     </div>
   </div>
 </section>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the numbers of the text into the pages, from data/results.js.
 
-    python3 tools/bake.py            rewrites index.html and results.html
+    python3 tools/bake.py            rewrites index.html, results.html and correct.html
     python3 tools/bake.py --check    changes nothing and fails if a page is out of date
 
 A number in the text is <span data-fact="name">value</span>. An unknown name, or a fact that no page uses, is an error,
@@ -95,16 +95,11 @@ def facts(r, names):
         "flagged_complete": each(lambda e: audits[e]["scanners"]["overstated"]["flagged_complete"], digits=1, unit="%"),
         "choice_own": each(lambda e: picks(e, "home"), unit="%"),
         "choice_corrected": each(lambda e: picks(e, "corrected"), unit="%"),
-        "learned_flips": each(lambda e: trial["choice_learned"][e]["flips"], unit="%"),
-        "learned_corrected": each(lambda e: trial["choice_learned"][e]["corrected"], unit="%"),
-        "human_own": human("own"),
-        "human_true": human("accuracy"),
-        "human_corrected": human("corrected"),
         "human_off_own": human("off_own"),
         "human_off_corrected": human("off_corrected"),
         "human_outcome": outcome(judged, len(r["encoders"])),
         "rules": str(len(rules)),
-        "rules_outcome": outcome(rules, len(r["encoders"])),
+        "rules_held": str(sum(h is True for h in rules)),
         "conditions_outcome": outcome([h["supported"] for h in trial["conditions"].values()], len(r["encoders"])),
     }
     out |= {f"won_{k}_{t}": won(t, way) for k, way in (("added", "added10"), ("erased", "paired10")) for t in tasks}
@@ -131,6 +126,48 @@ def facts(r, names):
         here = [e for e in r["hospitals"]["New York"]["encoders"] if licences[e] in OPEN]  # a guess without an audit
         for way, k in (("repeated", "guess"), ("repeated", "corrected")):
             out[f"ny_{way}_{k}"] = number(100 * mean(r["hospitals"]["New York"][way][e][k] for e in here))
+    if "biopsies" in r:  # human prostate biopsies: a strong link (0.8), and a weaker one (0.5)
+        b = r["biopsies"]
+        at = lambda key, link, **k: each(lambda e: b["curves"][e][key][b["curves"][e]["dose"].index(link)], **k)  # noqa: E731
+        near = ("own", "corrected", "half", "guess", "labelled")
+        out |= {f"bio_{k}": at(f"off_{k}", 0.8, digits=1) for k in near}
+        out |= {f"bio_weak_{k}": at(f"off_{k}", 0.5, digits=1) for k in near}
+        user = lambda n: each(lambda e: b["models"][e]["user"][n]["half"]["0.5"])  # noqa: E731, half the width of the interval
+        out |= {f"bio_weak_width_{n}": user(n) for n in ("10", "40")}
+        weighs = lambda key: each(lambda e: b["models"][e]["attention"]["0.8"][f"off_{key}"], digits=1)  # noqa: E731
+        out |= {f"bio_weighs_{k}": weighs(k) for k in ("own", "corrected", "half")}
+        out |= {f"bio_{k}": each(lambda e, k=k: b["models"][e][k], unit="%") for k in ("found", "flagged", "flagged_complete")}
+        out |= {f"bio_prefers_{k}": each(lambda e, k=k: b["models"][e]["prefers"][k], digits=1, unit="%") for k in ("corrected", "changed")}
+        every = all(all(v["holds"].values()) for v in b["rules"].values())
+        out["bio_outcome"] = outcome([v["supported"] for v in b["rules"].values()], len(r["encoders"])) + (" for all five encoders" if every else " for at least four of five encoders")
+        out["rules_in_all"] = str(28 + sum(v["supported"] for v in b["rules"].values()))  # 28 of the 42 in the first five plans hold
+        out["rules_correction"] = str(8 + 2 + 5 + sum(v["supported"] for v in b["rules"].values()))  # of 8, 6 and 6 on skin
+        out["bio_new_held"] = f"{100 * min(h for m in b['models'].values() for v in m['user'].values() for h in v['holds'].values()) // 1:.0f}%"
+        out["bio_agreed"] = outcome([n >= 4 for n in b["agreed"].values()], len(r["encoders"]))
+    if "others" in r:  # models that others trained
+        o, words = r["others"], ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+        both = [o["detector"][pair]["cancer_from"] for pair in o["detector"] if "Grundium" in pair]
+        way = lambda k, high: 100 * mean(v[k] for d in both for s, v in d.items() if (s == "Grundium") == high)  # noqa: E731
+        gap = lambda v, k: v[k] - v["accuracy"]  # noqa: E731
+        york = o["york"]["models"]
+        wrong = [v for v in york if abs(gap(v, "own")) >= 0.03]  # misjudged
+        out |= {
+            "others_more": number(100 * mean(v["more"] for pair, v in o["detector"].items() if "Grundium" in pair)),
+            "others_high": number(way("own", True)) + "%",
+            "others_low": number(way("own", False)) + "%",
+            "others_true": number((way("accuracy", True) + way("accuracy", False)) / 2) + "%",
+            "others_corrected_high": number(way("corrected", True)) + "%",
+            "others_corrected_low": number(way("corrected", False)) + "%",
+            "others_misjudged": words[o["york"]["misjudged"]],
+            "others_harsh": words[sum(gap(v, "own") < 0 for v in wrong)],
+            "others_off_labels": number(100 * mean(abs(gap(v, "reweighted")) for v in wrong), 1),
+            "others_one_labels": number(100 * mean(v["off_reweighted"] for v in wrong), 1),
+            "others_one_corrected": number(100 * mean(v["off_corrected"] for v in wrong), 1),
+            "others_worse": words[sum(abs(gap(v, "corrected")) > abs(gap(v, "own")) for v in york)],
+            "others_off_own": f"{100 * o['york']['off']['own']:.1f}",
+            "others_off_corrected": f"{100 * o['york']['off']['corrected']:.1f}",
+            "others_outcome": outcome([c["supported"] for c in o["criteria"].values()], len(r["encoders"])),
+        }
     if "sources" in r:  # no case recorded twice, the pairs of sources and the encoders that may be used commercially
         licences = {e: v["licence"] for e, v in (r["encoders"] | r["more"]).items()}
         rows = [(name, p["links"], v) for name, p in r["sources"]["pairs"].items()
@@ -139,8 +176,7 @@ def facts(r, names):
         london = [row for row in rows if row[0].startswith("London")]
         out |= {f"src_{k}": number(100 * whole(c, rows)) + "%"
                 for k, c in (("own", "own"), ("true", "accuracy"), ("corrected", "corrected"))}  # fmt: skip
-        out |= {f"src_london_{k}": number(100 * (whole(c, london) - whole("accuracy", london)))
-                for k, c in (("own", "own"), ("corrected", "corrected"))}  # fmt: skip
+        out["src_london_corrected"] = number(100 * (whole("corrected", london) - whole("accuracy", london)))
     after, silence, strict = (own[k] for k in ("after", "quiet", "strict"))
     out |= {f"flips_{k}": over(lambda e, t, k=k: after[e][t][k]["flips"]) for k in ("never", "linked", "repaired")}
     for name, reading in (("plain", "move_paired10"), ("reading", "attr_paired10")):
@@ -156,7 +192,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--check", action="store_true")
     p.add_argument("--root", type=Path, default=ROOT)
-    p.add_argument("pages", nargs="*", default=["index.html", "results.html"])
+    p.add_argument("pages", nargs="*", default=["index.html", "results.html", "correct.html"])
     a = p.parse_args()
     source = (a.root / "data" / "results.js").read_text()
     data = json.loads(source.removeprefix("window.RESULTS = ").rstrip().removesuffix(";"))

@@ -178,6 +178,9 @@ table.audit thead th:first-child { padding-left: 0; }
 
 .spot-rows { display: grid; grid-template: 1fr 1fr / auto minmax(0, 1fr); gap: 0 0.9rem; align-items: center; }
 .spot-rows p { grid-column: 1; margin: 0; font-size: 0.875rem; color: var(--ink-2); }
+.scan-rows { display: grid; grid-template: repeat(3, 1fr) / auto minmax(0, 1fr); gap: 0 0.9rem; align-items: center; }
+.scan-rows p { grid-column: 1; margin: 0; font-size: 0.875rem; color: var(--ink-2); }
+.scan-rows img { grid-column: 2; grid-row: 1 / span 3; width: 100%; height: auto; border-radius: 4px; }
 .spot-rows img { grid-column: 2; grid-row: 1 / span 2; width: 100%; height: auto; border-radius: 4px; }
 
 /* Definitions in the text, results at the side */
@@ -219,6 +222,10 @@ figcaption { font-size: 0.9375rem; color: var(--ink-2); max-width: 46rem; margin
 .legend i { width: 0.75rem; height: 0.75rem; border-radius: 50%; }
 .legend i.line { width: 1.25rem; height: 2px; border-radius: 0; }
 .legend i.tick { width: 3px; height: 0.95rem; border-radius: 0; background: var(--ink); }
+.chart text.linked { fill: var(--audit-text); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.legend i.dashed, .legend i.dotted { height: 0; border-radius: 0; border-top: 2px dashed var(--ink); }
+.legend i.dotted { border-top-style: dotted; }
+.legend i.cross { border-radius: 0; background: linear-gradient(45deg, transparent 42%, var(--ink) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--ink) 42% 58%, transparent 58%); }
 .tip { position: fixed; z-index: 30; pointer-events: none; background: var(--ink); color: var(--page); border-radius: 6px; padding: 0.55rem 0.75rem; font-size: 0.8125rem; line-height: 1.45; max-width: 18rem; opacity: 0; transition: opacity 0.12s; }
 .tip[data-on] { opacity: 1; }
 .tip strong { font-size: 0.9375rem; }
@@ -243,7 +250,7 @@ thead th { border-bottom-color: var(--rule-strong); font-size: 0.875rem; color: 
 th.group { padding-top: 1.5rem; font-size: 0.875rem; color: var(--ink-2); border-bottom-color: var(--rule-strong); }
 th.group > span { position: sticky; left: 0; display: inline-block; max-width: min(100%, calc(100vw - 2.6rem)); }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
-td.n { white-space: nowrap; }
+td.n, .nb { white-space: nowrap; }
 tr.focus td, tr.focus th { background: var(--wash); }
 tr.focus th:first-child, tr.focus td:first-child { box-shadow: -0.75rem 0 0 var(--wash); }
 .bleed tr.focus td:last-child { box-shadow: 0.75rem 0 0 var(--wash); }
@@ -259,6 +266,7 @@ ul.plain { list-style: none; margin: 0; padding: 0; }
 ul.plain li { padding-block: 0.75rem; border-bottom: 1px solid var(--rule-strong); max-width: none; }
 ul.plain li b { display: block; }
 .note { border-left: 0; background: var(--wash); border-radius: 8px; padding: 1.1rem 1.3rem; }
+.note ul.plain li:last-child { border-bottom: 0; }
 
 footer { border-top: 1px solid var(--rule); padding-block: 2.5rem 3.5rem; font-size: 0.875rem; color: var(--ink-2); }
 footer .split { gap: 2rem 4rem; }

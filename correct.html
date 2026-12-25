@@ -65,6 +65,7 @@
       </fieldset>
       <dl class="examples">
         <div><dt><button type="button" class="link" data-example="tissue">Example: tissue on two scanners</button></dt><dd>We planted the link. Files: <a href="data/own_test.csv" download>test</a>, <a href="data/rescans.csv" download>rescans</a></dd></div>
+        <div><dt><button type="button" class="link" data-example="biopsies">Example: biopsies on two scanners</button></dt><dd>One answer per slide, a link that we planted. Files: <a href="data/biopsies_own_test.csv" download>test</a>, <a href="data/biopsies_twice.csv" download>both scanners</a></dd></div>
         <div><dt><button type="button" class="link" data-example="skin">Example: skin on two cameras</button></dt><dd>A hospital’s own link. Files: <a href="data/skin_own_test.csv" download>test</a>, <a href="data/skin_twice.csv" download>both cameras</a></dd></div>
       </dl>
       <p class="small">Cameras work like scanners: name the columns <code>device</code>, <code>patient</code> and <code>lesion</code> instead of scanner, slide and tile. More than two scanners are fine. A test from a single scanner has no link to correct; the page then says how many calls change on the other one. If your model gives one answer per slide, leave out <code>tile</code>. If a patient has several slides, add a column <code>patient</code> to both tables, or put the patient under <code>slide</code> if you have tiles.</p>
@@ -107,7 +108,7 @@
   <h2>How to get the numbers</h2>
   <ol class="how">
     <li><b>Count your test.</b> For every tile or slide of the test you reported: its label, the scanner it came from, and what the model called it.</li>
-    <li><b>Scan ten slides on both scanners.</b> Take slides of the kind that the test holds, with both labels in about equal shares, and none that taught the model. Nobody has to mark anything on them. Ten are enough if each gives some eighteen tiles. If your model gives one answer per slide or per picture, plan for about a hundred.</li>
+    <li><b>Scan ten slides on both scanners.</b> Take slides of the kind that the test holds, with both labels in about equal shares, and none that taught the model. Nobody has to mark anything on them. Ten are enough if each gives some eighteen tiles. If your model gives one answer per slide or per picture, plan for 40 to 100. In our trial on prostate biopsies, with a test of about 63 slides and a link of 0.5, one 95% interval reached <span data-fact="bio_weak_width_10">14</span> points to either side with ten slides on both scanners and <span data-fact="bio_weak_width_40">10</span> with forty.</li>
     <li><b>Run the model on both scans.</b> They have to be the same slides, not the same tiles. Only to count the calls that change must the tiles match, and two scans of a slide are shifted and slightly turned. Our code has a tool that finds the matching tiles.</li>
     <li><b>Keep the cut-off.</b> Use the one with which you reported the accuracy, on both scanners.</li>
   </ol>
@@ -124,7 +125,7 @@
     <div><h3>Other cases instead of rescans</h3><p>This way compares different patients. If a hospital changes the look of one diagnosis in a way of its own, the others cannot show it. On skin pictures one corrected value was off by 1 to 6 points on average if one source was phones, and by 11 with one of five encoders. There the models had learned little but the device, so a flat “50%” would be nearly as close. Between a London hospital and a second source with the same kind of device the corrected accuracy stayed ten points too high, and the reported one was 24 too high.</p></div>
     <div><h3>More than two labels</h3><p>The net shift no longer settles the accuracy. Correct one label against all others, one at a time.</p></div>
   </div>
-  <p class="small" style="margin-top:1.8rem">The same on the command line: <code>python -m aletheia.correct own_test.csv rescans.csv</code> and <code>python -m aletheia.other_cases own_test.csv other_cases.csv</code>. Page and programs agree to twelve decimal places on the 115 random tables that come with the page's code.<span class="if-private"> The code, with the tool that finds the matching tiles, will be public with the paper.</span></p>
+  <p class="small" style="margin-top:1.8rem">The same on the command line: <code>python -m aletheia.correct own_test.csv rescans.csv</code> and <code>python -m aletheia.other_cases own_test.csv other_cases.csv</code>. Page and programs agree to twelve decimal places on the 139 random tables that come with the page's code.<span class="if-private"> The code, with the tool that finds the matching tiles, will be public with the paper.</span></p>
 </section>
 </main>
 

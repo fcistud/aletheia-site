@@ -51,6 +51,13 @@
     H3: "It lowers the test by 5 points or more for at least 80% of harmful shortcuts, and for at most 10% of clean twins",
     H4: "It prefers the better of two models at least five points apart in at least 80% of pairs at a complete link, and more often than the own test and the count of changed calls*",
   };
+  const OTHERS = {
+    P1: "One corrected value is at most 6 points off, and nearer than two guesses (planted, complete link; models that their own test misjudges by 5 points or more)",
+    P2: "In New York, where nobody planted the link, the correction takes away at least half of the mean error (models misjudged by 3 points or more)",
+    P3: "At a planted, complete link it prefers the better of two models in at least 80% of the pairs, and more often than their own test",
+    P4: "The 95% interval holds the truth in at least 90% of the tests, for every strength of the link and in New York",
+    P5: "For the prostate detector it takes away at least half of the mean error (pairs of scanners on which its test is wrong by 5 points or more on average)",
+  };
   const GROUPS = { P1: "Primary", S1: "Secondary", N1: "New slides, not used in development" };
   /* One row per prediction, one column per encoder. */
   const heading = (cell, text) => { const s = document.createElement("span"); s.textContent = text; cell.appendChild(s); }; // stays in view when a wide table scrolls
@@ -263,6 +270,33 @@
       [["", Object.entries(READINGS).filter(([k]) => c.skin[k]).map(([k, label]) => ({ focus: k === "corrected", cells: [label, both((task) => at(k, "prefers", 0.8, task)), both((task) => at(k, "prefers", 1, task)), both((task) => at(k, "chosen", 0.8, task)), both((task) => at(k, "chosen", 1, task))] }))]]);
   }
 
+  /* ---- Human prostate biopsies: the same for every choice of encoder ----------------------------------------------- */
+  const BIOPSY_RULES = {
+    S1: "The mean corrected accuracy is within 2 points of the truth at links of 0.8, 0.9 and 1, within 3 for each pair of scanners, and within 7 if the audit holds only slides without cancer",
+    S2: "One corrected accuracy is off by at most 5 points on average at links of 0.5, 0.8 and 1, by less than half of the own test’s error at 0.8 and less than a third at 1",
+    S3: "It lowers the own test by 5 points or more for at least 90% of the harmful shortcuts and at most 10% of the clean twins, for links of 0.5 or more",
+    S4: "It prefers the better of two models at least five points apart in at least 85% of pairs at a complete link, more often than the own test and than always taking the model that saw slides on both scanners",
+    S5: "The 95% interval, once the error of the measured truth is allowed for, holds the truth in at least 90% of cases at every link, and in 92 to 98% of all",
+    S6: "Over nine ways to train, at links of 0.8 and 1, it is at most three quarters as far off as a flat “50%” and as the own test minus the one share of the link that fits best afterwards",
+  };
+  function biopsies() {
+    const b = res.biopsies, names = res.encoders, at = (e, k, d) => { const c = b.curves[e]; return c[k][c.dose.findIndex((x) => Math.abs(x - d) < 1e-6)]; }, every = Object.keys(b.models);
+    grouped(get("biopsy-table"), ["Link, encoder", "True", "Own test", "Corrected", "Own test off by", "Corrected off by", "Labelled audit off by", "Guess off by", "Flat “50%” off by", "A perfect value off by", "Interval holds the truth"],
+      [...[[0.5, "Link 0.5: three quarters of the slides with cancer from one scanner"], [0.8, "Link 0.8: nine in ten from one scanner"], [1, "Link 1: all from one scanner"]].map(([d, title]) => [title,
+        every.map((e) => ({ cells: [names[e].name, ...["accuracy", "own", "corrected"].map((k) => pct(at(e, k, d), 1)), ...["own", "corrected", "labelled", "guess", "half", "perfect"].map((k) => gap(at(e, `off_${k}`, d))), pct(at(e, "covered", d))] }))]),
+      ["Link 0.8, models that weigh the 60 squares themselves (attention), 20 divisions", every.map((e) => { const v = b.models[e].attention["0.8"]; return { cells: [names[e].name, ...["accuracy", "own", "corrected"].map((k) => pct(v[k], 1)), ...["own", "corrected", "labelled", "guess", "half", "perfect"].map((k) => gap(v[`off_${k}`])), pct(v.covered)] }; })]]);
+    const WAYS = { corrected: "Corrected", labelled: "Labelled audit", guess: "Best guess, chosen afterwards", half: "Flat “50%”" };
+    const CHOICE = { corrected: "Corrected", changed: "Count of the calls that change", fixed: "Always the model that saw slides on both scanners", own: "Own test" };
+    const rows = (texts, cell) => Object.entries(texts).map(([k, said]) => ({ cells: [said, ...every.map((e) => cell(b.models[e], k))], focus: k === "corrected" }));
+    grouped(get("biopsy-ways"), ["", ...every.map((e) => names[e].name)], [["Off by, points, links 0.8 and 1", rows(WAYS, (m, k) => gap(m.any_way[k]))], ["Prefers the better of two models, link 1", rows(CHOICE, (m, k) => pct(m.prefers[k]))]]);
+    const over = (k, d) => every.reduce((sum, e) => sum + at(e, k, d), 0) / every.length;
+    const user = (n, value) => every.reduce((sum, e) => sum + value(b.models[e].user[n]), 0) / every.length;
+    table(get("biopsy-sizes"), ["Slides on both scanners", "Off by, link 0.5", "Off by, link 0.8", "Off by, link 1", "Interval, link 0.5", "Interval, link 0.8", "Interval, link 1", "Clean models flagged, link 1"],
+      [["10", "_first_10", "10"], ["20", "_first_20", "20"], ["40", "_first_40", "40"], ["about 67", "_corrected", "all"]].map(([n, off, size]) => ({
+        cells: [n, ...[0.5, 0.8, 1].map((d) => gap(over(`off${off}`, d))), ...["0.5", "0.8", "1"].map((d) => `±${gap(user(size, (v) => v.half[d]))}`), pct(user(size, (v) => v.twins))], focus: size === "all" })));
+    predictions(get("biopsy-rules"), BIOPSY_RULES, b.rules, {}, ["Rule", "Supported"]);
+  }
+
   /* ---- Two hospitals, nothing planted: the same for every choice of encoder ---------------------------------------- */
   const HOSPITAL_RULES = {
     "New York": "New York: the own test is off by at least 5 points, the corrected accuracy by at most 5 and by at most half as much",
@@ -274,6 +308,20 @@
       Object.entries(res.hospitals).map(([place, d]) => [`${place}: the dermatoscope took ${pct(d.malignant)} of the malignant and ${pct(d.benign)} of the benign pictures, link ${fix(d.link)}`,
         Object.entries(d.encoders).map(([e, v]) => ({ cells: [names[e].name, ...columns.map((k) => pct(v[k], 1)), ...["own", "corrected", "reweighted", "guess"].map((k) => gap(v[`off_${k}`])), pct(v.covered)] }))]));
     predictions(get("hospital-rules"), HOSPITAL_RULES, res.hospitals, {}, ["Rule", "Supported"], names);
+  }
+
+  /* ---- Models that others trained: the same for every choice of encoder ------------------------------------------------- */
+  function others() {
+    const o = res.others, page = (name) => { const a = document.createElement("a"); a.href = `https://huggingface.co/${name}`; a.textContent = name; return a; };
+    grouped(get("others-detector"), ["Slides with cancer from", "True", "Its test", "Corrected", "Test off by", "Corrected off by", "Interval holds the truth"],
+      Object.entries(o.detector).map(([pair, d]) => [`${pair}: calls ${fix(100 * Math.abs(d.more), 0)} more of 100 slides cancer on the ${pair.split(" and ")[d.more > 0 ? 1 : 0]} scanner`,
+        Object.entries(d.cancer_from).map(([scanner, v]) => ({ cells: [scanner, ...["accuracy", "own", "corrected"].map((k) => pct(v[k], 1)), gap(v.off_own), gap(v.off_corrected), pct(v.covered)] }))]));
+    grouped(get("others-york"), ["Model", "True", "Its test", "Corrected", "By the labels alone", "Test off by", "Corrected off by", "By the labels off by"],
+      [[`${o.york.misjudged} of ${o.york.models.length} are misjudged by 3 points or more. Their mean error: ${gap(o.york.off.own)} points before the correction, ${gap(o.york.off.corrected)} after`,
+        o.york.models.map((v) => ({ cells: [v.name, ...["accuracy", "own", "corrected", "reweighted"].map((k) => pct(v[k], 1)), ...["own", "corrected", "reweighted"].map((k) => gap(v[`off_${k}`]))] }))]]);
+    predictions(get("others-rules"), OTHERS, o.criteria, {}, ["Criterion", "Counts"], { ours: { name: "Our program" }, second: { name: "Second program" } });
+    o.pages.forEach((name, i) => get("others-names").append(...(i ? [", ", page(name)] : [page(name)])));
+    get("others-detector-name").append(page(o.page));
   }
 
   /* ---- No case recorded twice: other diagnoses of the same two sources, for the pairs that anybody may use ------------ */
@@ -289,7 +337,9 @@
   predictions(get("own-rules"), RULES, res.own.rules);
   predictions(get("conditions"), CONDITIONS, trial.conditions, {}, ["Condition", "Confirmed"]);
   predictions(get("human-conditions"), HUMAN, trial.human, {}, ["Condition", "Confirmed"]);
+  biopsies();
   hospitals();
+  others();
   sources();
   onResize(draw);
 })();

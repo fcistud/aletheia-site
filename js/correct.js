@@ -104,6 +104,15 @@
     return [share > 0 ? betaAt(1 - side, hits + less, worth - hits + more) : 0, share < 1 ? betaAt(side, hits + more, worth - hits + less) : 1];
   }
 
+  /* Limits of the share of right calls from the numbers alone, so they have a width even if no call is wrong. Every mix of label and
+     scanner counts for itself (Price and Bonett, 2004), because the link belongs to the test and is not left to chance. */
+  function rights(n, k, slides, interval = 0.95) {
+    const mixes = n.flatMap((row, i) => row.map((v, j) => [v, i ? k[1][j] : v - k[0][j]])).filter(([v]) => v > 0), more = 2 / mixes.length, all = sum(mixes.map(([v]) => v));
+    const parts = mixes.map(([v, right]) => { const share = (right + more) / (v + 2 * more), weight = v / all; return [weight * share, (weight ** 2 * share * (1 - share)) / (v + 2 * more)]; });
+    const middle = sum(parts.map((p) => p[0])), reach = reachOf(interval, slides - 1) * Math.sqrt(sum(parts.map((p) => p[1])));
+    return [middle - reach, middle + reach];
+  }
+
   /* How far the corrected accuracy may lie below and above its value because only these slides were rescanned. A rescanned tile
      takes at most ``most`` off the accuracy, if the scanner turns its call with the link, and adds as much, if it turns the call
      against the link. The limits of both shares are joined by the root of the sum of squares (Zou and Donner, 2008). If the scans
@@ -151,7 +160,7 @@
 
   /* y and call: 0 or 1; a: scanner from 0; twice: per rescanned tile one call for each scanner, null where it was not seen.
      joint: slides with the same name in the test and in the rescans are the same slides, so each is left out of both at once.
-     The interval never says less than ``pulls``: a few slides that all move alike are no proof. */
+     The interval never says less than ``rights`` and ``pulls``: slides that all agree are no proof if they are few. */
   function correct({ y, a, call, slide, twice, twiceSlide, interval = 0.95, joint = false }) {
     const scanners = twice[0].length, own = new Map();
     y.forEach((v, i) => {
@@ -168,14 +177,16 @@
     const every = [...new Set([...own.keys(), ...without.keys()])];
     const [error, freedom] = joint ? jackknife(every.map((s) => estimate(own.get(s), without.get(s) || called))) : together(parts), reach = error * reachOf(interval, freedom);
     const [reachTest, spread] = parts.map(([e, f]) => e * reachOf(interval, f)), [less, more] = pulls(twice, twiceSlide, cov, interval);
-    const below = Math.max(reach, Math.hypot(reachTest, less)), above = Math.max(reach, Math.hypot(reachTest, more));
+    const [least, most] = rights(whole, right, slides.length, interval);
+    const down = Math.max(reachTest, reported - least), up = Math.max(reachTest, most - reported);
+    const below = Math.max(reach, Math.hypot(down, less)), above = Math.max(reach, Math.hypot(up, more));
     const all = y.length, prior = whole.map((r) => sum(r) / all), share = whole[0].map((v, j) => (v + whole[1][j]) / all);
     const rate = whole.map((row, i) => row.map((n, j) => (i ? right[1][j] / n : 1 - right[0][j] / n)));
     return {
       own: reported, corrected: reported - over, low: Math.max(0, reported - over - below), high: Math.min(1, reported - over + above),
       overstated: over, link: linkOf(whole), called, changed: moved.share, changedLow: moved.low, changedHigh: moved.high,
       reweighted: sum(prior.map((p, i) => p * sum(rate[i].map((v, j) => v * share[j])))), error, freedom, errorTest: parts[0][0], errorRescans: parts[1][0],
-      reachTest, reachRescans: Math.max(spread, (less + more) / 2),
+      reachTest: (down + up) / 2, reachRescans: Math.max(spread, (less + more) / 2),
       counts: whole,
     };
   }
