@@ -17,3 +17,6 @@
 # The sixth plan (protocol/PROSTATE.md, version 1.0), pushed on 25 December 2026 before we ran any encoder on the
 # pictures it uses. Commit a20e51a12be2160d23ad696d991f1019699c8cdf.
 a9d619c6dc0a95e6c35434179cf3386d6bf8448b7ac150918394c39b5b9ce672  PROSTATE.md
+# Five criteria for models that others trained (protocol/PUBLIC_MODELS.md, version 1.0), pushed on 25 December 2026
+# before any of these models read a picture of ours. Commit eeb1598456f63c8ffe88cb683f405a383f19c205.
+be885ad89b3ee6e0d1f9720c40606e9d2cc72b8af2135f949e8b48842badace7  PUBLIC_MODELS.md
