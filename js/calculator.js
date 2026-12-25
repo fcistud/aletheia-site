@@ -18,7 +18,7 @@
     const lines = [[`Link between label and ${scanner}, from 0 to 1`, fix(Math.abs(d.link))], ...d.called.map((v, i) => [`Called “${d.positive}” on ${d.scanners[i]}`, pct(v, 1)])];
     if (d.low !== undefined) {
       if (d.matched) lines.push([`Calls that change with the ${scanner}`, `${pct(d.changed, 1)} (95% interval ${pct(d.changedLow, 1)} to ${pct(d.changedHigh, 1)})`]);
-      if (Number.isFinite(d.reweighted)) lines.push([`From the labels alone, every ${scanner} counted alike`, pct(d.reweighted, 1)]);
+      if (Number.isFinite(d.reweighted)) lines.push([`From the labels alone, both labels given the same mix of ${scanner}s`, pct(d.reweighted, 1)]);
       lines.push(["The test", `${d.tiles.toLocaleString("en")} ${tile}s, ${d.slides} ${slide}s`], [rescanned ? "Rescanned" : `Recorded on every ${scanner}`, `${d.rescannedTiles.toLocaleString("en")} ${tile}s, ${d.rescannedSlides} ${slide}s`]);
       if (d.dropped) lines.push([`Left out, not seen on every ${scanner}`, `${d.dropped} ${tile}${d.dropped > 1 ? "s" : ""}`]);
       if (points > 0.05 && d.error > 0) lines.push(["What would narrow the interval most", d.errorRescans > d.errorTest ? `more ${twice}` : `more ${slide}s in the test`]);
@@ -80,7 +80,7 @@
   /* Two examples. The true accuracy of each model is known from other cases, which neither table holds. */
   const EXAMPLES = {
     tissue: { files: ["own_test.csv", "rescans.csv"], where: "on other tissue" },
-    skin: { files: ["skin_own_test.csv", "skin_twice.csv", "skin_example.json"], where: "on other patients", credit: " Pictures: Memorial Sloan Kettering Cancer Center, ISIC Archive, CC BY 4.0 and CC0." },
+    skin: { files: ["skin_own_test.csv", "skin_twice.csv", "skin_example.json"], where: "on other patients, with the same mix of devices for both diagnoses", credit: " Pictures: Memorial Sloan Kettering Cancer Center, ISIC Archive, CC BY 4.0 and CC0." },
   };
   async function open(name) {
     const { files, where, credit = "" } = EXAMPLES[name]; let known;
@@ -101,6 +101,7 @@
   get("known").textContent = pct(example.accuracy, 1);
   document.querySelectorAll("[name=way]").forEach((r) => r.addEventListener("change", update));
   get("counts").addEventListener("input", fromCounts);
+  get("counts").addEventListener("input", () => { get("filled").hidden = true; }, { once: true });
   ["counts", "tables"].forEach((id) => get(id).addEventListener("submit", (e) => e.preventDefault()));
   /* correct.html#skin opens that example. */
   const wanted = location.hash.slice(1);

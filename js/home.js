@@ -64,7 +64,7 @@
 
   /* ---- Two hospitals, nothing planted --------------------------------------------------------------------------------- */
   const names = { ...res.encoders, ...res.more }, open = (e) => /^(Apache|MIT)/.test(names[e].licence);
-  const READ = [["own", "own test"], ["accuracy", "true without the link"], ["corrected", "corrected"], ["reweighted", "own test, each device counted alike"]];
+  const READ = [["own", "own test"], ["accuracy", "true without the link"], ["corrected", "corrected"], ["reweighted", "own test, both diagnoses given the same mix of devices"]];
   function drawHospitals() {
     const host = get("hospital-chart"); host.replaceChildren();
     const places = Object.entries(res.hospitals), low = 0.6;
