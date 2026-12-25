@@ -145,6 +145,27 @@
   </div>
 </section>
 
+<section class="wrap" id="others">
+  <h2 style="max-width:20em">If nobody can record a case twice</h2>
+  <div class="split" style="margin-top:1.4rem">
+    <div class="stack">
+      <p class="lead">Often it is too late for a second scan. But two hospitals that sent the cases of a test also hold cases of other kinds, and these can stand in.</p>
+      <p>We took skin pictures from phones, from a hospital in London and from a third source without a name. Small classifiers learned to tell two diagnoses apart, each of which came from one source only. Their own test said <span data-fact="src_own">97%</span> on average. On other patients, with both diagnoses from both sources, they reach <span data-fact="src_true">61%</span>.</p>
+      <p>The correction read their scores on twenty pictures of every <em>other</em> diagnosis from either source, and moved each score of the test by the difference. It said <span data-fact="src_corrected">65%</span>. You can <a href="correct.html#sources">open one of these models in the calculator</a>.</p>
+      <p>It is the second choice. With phones in the pair the models had learned little but the device, so a flat “50%” would be nearly as close. And if a hospital changes the look of one diagnosis in a way of its own, the others cannot show it. Between London and the source without a name the own test was <span data-fact="src_london_own">24</span> points too high, and the corrected accuracy still <span data-fact="src_london_corrected">10</span>.</p>
+      <p>Six rules were fixed in advance, for six pairs of sources. Three of the pairs hold pictures that may not be used commercially, so they are not shown here. Five of the rules hold for all five encoders. The sixth, at most five points of mean error, holds for three. An earlier plan had failed: with lesions recorded twice <em>somewhere else</em>, only two of its six rules hold. <a href="results.html#sources">More on both</a>.</p>
+    </div>
+    <figure>
+      <p class="chart-title">Each diagnosis from one source only: what the own test says, what is true, and what the correction says</p>
+      <p class="chart-sub">Means over pairs of diagnoses and 50 random divisions of the patients, one line per encoder</p>
+      <ul class="legend"><li><i style="background:var(--shortcut)"></i>Own test</li><li><i class="tick"></i>True without the link</li><li><i style="background:var(--audit)"></i>Corrected</li></ul>
+      <div class="facets below" id="sources-chart"></div>
+      <details style="margin-top:0.8rem"><summary>Show the numbers</summary><div id="sources-table"></div></details>
+      <p class="small" style="margin-top:1rem">Pictures: PAD-UFES-20 (phones, CC BY 4.0); Imperial College London and an unnamed source, ISIC Archive (CC BY 4.0 and CC0).</p>
+    </figure>
+  </div>
+</section>
+
 <section class="wrap" id="audits">
   <h2 style="max-width:22em">The same models, audited in other ways</h2>
   <p class="lead" style="margin:1rem 0 2rem">When the link is complete, the developer’s own labels can no longer tell a good model from a bad one. Ten slides scanned twice still can.</p>
@@ -179,7 +200,7 @@
   <div class="six">
     <div><h3>Other tissue on the ten slides</h3><p>They must show the kind of tissue that the test holds, and only the scanner may differ. With pieces of other organs, or with other slides from another hospital, the correction can go much too far.</p></div>
     <div><h3>Losses at a new hospital</h3><p>Models lose accuracy at new hospitals for many reasons. Our readings followed such losses weakly or not at all, no better than the model’s own low confidence did.</p></div>
-    <div><h3>Our own predictions</h3><p>We fixed <span data-fact="rules">22</span> rules in our first two time-stamped plans before we judged five encoders by them. <span data-fact="rules_outcome">Thirteen of them held</span>. See <a href="results.html#predictions">the first 16</a> and <a href="results.html#own">the other six</a>. The correction came later and had seven conditions of its own. <span data-fact="conditions_outcome">Five of them held</span>, two only <a href="results.html#count">because one of the compared models guessed</a>. Of six more for models that judge eight tiles, five held.</p></div>
+    <div><h3>Our own predictions</h3><p>We fixed <span data-fact="rules">22</span> rules in our first two time-stamped plans before we judged five encoders by them. <span data-fact="rules_outcome">Thirteen of them held</span>. See <a href="results.html#predictions">the first 16</a> and <a href="results.html#own">the other six</a>. The correction came later and had seven conditions of its own. <span data-fact="conditions_outcome">Five of them held</span>, two only <a href="results.html#count">because one of the compared models guessed</a>. Of six more for models that judge eight tiles, five held. Three later plans test it on skin: all eight rules of the first held, two of six in the second, five of six in the third.</p></div>
     <div><h3>One change of scanner</h3><p>Ten slides scanned on two scanners say nothing about a third one, or about a laboratory whose staining differs too.</p></div>
     <div><h3>Equipment only</h3><p>A shortcut through age, sex, biopsy type or a pen mark needs a different test.</p></div>
     <div><h3>Dogs, tiles, small models</h3><p>Skin tumours of dogs, about eighteen tiles from each slide at low magnification, mostly small classifiers on frozen encoders. The sum also held for an image network trained from start to finish and, with labels on the ten slides, for models that judge eight tiles at once. A model with one answer per slide needs about a hundred slides instead of ten, by our calculation. On human slides we could only count cells. The human diagnoses above belong to pictures of the skin. Human slides with a diagnosis and several scanners are the next test.</p></div>

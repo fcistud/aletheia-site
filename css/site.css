@@ -211,6 +211,7 @@ figcaption { font-size: 0.9375rem; color: var(--ink-2); max-width: 46rem; margin
 .facets.four { grid-template-columns: minmax(0, 1.75fr) repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
 .facets.pair { grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); gap: 1rem; }
 .facets.named { grid-template-columns: calc(50% + 2rem) minmax(0, 1fr); gap: 2rem; }
+.facets.below { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
 .facets .beside { align-self: center; padding-left: 0.8rem; font-size: 0.9375rem; line-height: 1.55; }
 .facets .beside p + p { margin-top: 0.7rem; }
 .legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1.3rem; font-size: 0.875rem; color: var(--ink-2); margin: 0 0 0.9rem; padding: 0; list-style: none; }
@@ -271,6 +272,7 @@ footer p { max-width: 44rem; }
   .formula .sign { grid-column: 1; text-align: right; }
   .console p { min-height: 0; }
   .facets, .facets.two, .facets.four, .facets.pair, .facets.named { grid-template-columns: minmax(0, 1fr); gap: 2.2rem; }
+  .facets.below { gap: 0.6rem; }
   .facets .beside { padding-left: 0; font-size: inherit; }
 }
 @media (max-width: 40rem) {

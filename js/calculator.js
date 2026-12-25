@@ -37,6 +37,23 @@
       + (d.share === 0 ? ` No call changed on these ${slide}s. That does not show that none would on others.` : "")
       + (d.dropped ? ` ${d.dropped} ${tile}${d.dropped > 1 ? "s" : ""} of the second table ${d.dropped > 1 ? "were" : "was"} left out, because a ${scanner} is missing.` : "") + (d.rescannedSlides < 5 ? ` Fewer than five ${slide}s: the interval is rough.` : ""));
   }
+  /* No case recorded twice: the scores of other cases from both sources say how far the source moves a score. */
+  function showOthers(d) {
+    const { scanner, slide, kind } = d.words, sign = d.shift < 0 ? -1 : 1, [from, to] = sign < 0 ? [...d.scanners].reverse() : d.scanners, points = 100 * d.overstated, plus = (v) => `${v < 0 ? "−" : "+"}${fix(Math.abs(v), 1)}`;
+    shown = d; get("message").hidden = true; get("out").hidden = false; get("r-known").hidden = true;
+    get("r-own").textContent = pct(d.own, 1); get("r-corrected").textContent = pct(d.corrected, 1);
+    get("r-sum").textContent = `Scores move by ${plus(sign * d.shift)}${d.odds ? " (log-odds)" : ""} from ${from} to ${to}, towards “${d.positive}”`;
+    get("r-text").textContent = (Math.abs(points) < 0.05 ? `The link between label and ${scanner} does not change this accuracy.`
+      : points > 0 ? `${fix(points, 1)} points of the reported accuracy come from the link between label and ${scanner}, if the ${scanner} moves your scores as it moves those of the other cases.`
+        : `The link between label and ${scanner} hides ${fix(-points, 1)} points of accuracy, if the ${scanner} moves your scores as it moves those of the other cases.`)
+      + ` The 95% interval of the corrected accuracy runs from ${pct(d.low, 1)} to ${pct(d.high, 1)}. ` + (d.kinds.length > 1 ? "It is wide if the other kinds of case do not move alike." : "With one other kind of case it cannot show how far kinds differ, so it is too narrow.");
+    const lines = [[`Link between label and ${scanner}, from 0 to 1`, fix(Math.abs(d.link))], ...d.kinds.map((k, i) => [`Shift for ${k}`, plus(sign * d.shifts[i])])];
+    if (Number.isFinite(d.reweighted)) lines.push([`From the labels alone, both labels given the same mix of ${scanner}s`, pct(d.reweighted, 1)]);
+    lines.push(["The test", `${d.cases.toLocaleString("en")} cases, ${d.slides} ${slide}s`], ["Other cases", `${d.otherCases.toLocaleString("en")} cases, ${d.otherSlides} ${slide}s`]);
+    if (d.leftOut) lines.push(["Left out", `${d.leftOut} other cases, because one ${scanner} has fewer than five of the same ${kind}`]);
+    get("r-lines").replaceChildren(...lines.map(([k, v]) => { const row = document.createElement("div"); row.append(make("dt", k), make("dd", v)); return row; }));
+    Ruler(get("ruler"), d);
+  }
   function refuse(text) { shown = null; get("out").hidden = true; get("message").hidden = false; get("message").textContent = text; }
 
   /* The sum in the form that a reader can check: half the link times the net shift if both labels are equally common in the
@@ -68,7 +85,7 @@
   }
 
   /* ---- Two tables ---- */
-  const text = { own: null, rescans: null };
+  const text = { own: null, rescans: null, test: null, other: null };
   function fromTables() {
     if (text.own === null || text.rescans === null) return refuse(text.own === null && text.rescans === null ? "Choose the two tables, or open an example." : "Now choose the second table.");
     try {
@@ -76,24 +93,33 @@
       return devices.size === 1 && !devices.has(undefined) && !devices.has("") ? ceiling(Correct.oneScanner(own, rescans)) : show(Correct.fromTables(own, rescans));
     } catch (e) { return refuse(`This cannot be corrected: ${e.message}.`); }
   }
-  for (const k of ["own", "rescans"]) get(`file-${k}`).addEventListener("change", async (e) => { const f = e.target.files[0]; text[k] = f ? await f.text() : null; fromTables(); });
-  /* Two examples. The true accuracy of each model is known from other cases, which neither table holds. */
-  const EXAMPLES = {
+  function fromOthers() {
+    if (text.test === null || text.other === null) return refuse(text.test === null && text.other === null ? "Choose the two tables, or open the example." : "Now choose the other table.");
+    const typed = get("cutoff").value.trim().replace(",", "."), cutoff = typed === "" ? null : Number(typed); get("cutoff").setAttribute("aria-invalid", String(Number.isNaN(cutoff)));
+    if (Number.isNaN(cutoff)) return refuse("The cut-off has to be a number.");
+    try { return showOthers(OtherCases.fromTables(Correct.parse(text.test), Correct.parse(text.other), { cutoff })); } catch (e) { return refuse(`This cannot be corrected: ${e.message}.`); }
+  }
+  for (const [k, then] of [["own", fromTables], ["rescans", fromTables], ["test", fromOthers], ["other", fromOthers]]) get(`file-${k}`).addEventListener("change", async (e) => { const f = e.target.files[0]; text[k] = f ? await f.text() : null; then(); });
+  get("cutoff").addEventListener("input", fromOthers);
+  /* Three examples. The true accuracy of each model is known from other cases, which neither table holds. */
+  const ALIKE = "on other patients, with the same mix of", EXAMPLES = {
     tissue: { files: ["own_test.csv", "rescans.csv"], where: "on other tissue" },
-    skin: { files: ["skin_own_test.csv", "skin_twice.csv", "skin_example.json"], where: "on other patients, with the same mix of devices for both diagnoses", credit: " Pictures: Memorial Sloan Kettering Cancer Center, ISIC Archive, CC BY 4.0 and CC0." },
+    skin: { files: ["skin_own_test.csv", "skin_twice.csv", "skin_example.json"], where: `${ALIKE} devices for both diagnoses`, credit: " Pictures: Memorial Sloan Kettering Cancer Center, ISIC Archive, CC BY 4.0 and CC0." },
+    sources: { way: "others", files: ["sources_own_test.csv", "sources_other_cases.csv", "sources_example.json"], where: `${ALIKE} sources for both diagnoses`, credit: " Pictures: PAD-UFES-20 (phones) and Imperial College London, ISIC Archive, both CC BY 4.0." },
   };
   async function open(name) {
-    const { files, where, credit = "" } = EXAMPLES[name]; let known;
-    try { [text.own, text.rescans, known] = await Promise.all(files.map(async (n) => { const r = await fetch(`data/${n}`); if (!r.ok) throw new Error(n); return r.text(); })); } catch (e) { return refuse("The example could not be loaded."); }
-    ["own", "rescans"].forEach((k) => { get(`file-${k}`).value = ""; });
-    fromTables();
+    const { files, where, credit = "", way = "tables" } = EXAMPLES[name], [a, b, then] = way === "others" ? ["test", "other", fromOthers] : ["own", "rescans", fromTables]; let known;
+    try { [text[a], text[b], known] = await Promise.all(files.map(async (n) => { const r = await fetch(`data/${n}`); if (!r.ok) throw new Error(n); return r.text(); })); } catch (e) { return refuse("The example could not be loaded."); }
+    [a, b].forEach((k) => { get(`file-${k}`).value = ""; }); if (way === "others") get("cutoff").value = "";
+    then();
     get("r-known").textContent = `Its true accuracy, measured ${where}: ${pct(known ? JSON.parse(known).accuracy : example.accuracy, 1)}.${credit}`;
     get("r-known").hidden = false;
     return undefined;
   }
   document.querySelectorAll("[data-example]").forEach((b) => b.addEventListener("click", () => open(b.dataset.example)));
 
-  const update = () => { const tables = document.querySelector("[name=way]:checked").value === "tables"; get("counts").hidden = tables; get("tables").hidden = !tables; return tables ? fromTables() : fromCounts(); };
+  const FORMS = { counts: fromCounts, tables: fromTables, others: fromOthers }, only = (way) => Object.keys(FORMS).forEach((id) => { get(id).hidden = id !== way; });
+  const update = () => { const { value } = document.querySelector("[name=way]:checked"); only(value); return FORMS[value](); };
   /* The form starts with the model of the sample report. */
   const start = { own: (100 * example.own).toFixed(1), tiles: about.audit_tiles, "label-1": "tumour", "label-0": "dermis" };
   [0, 1].forEach((a) => { start[`name-${a}`] = about.scanners[a]; start[`called-${a}`] = Math.round(example.called[a] * about.audit_tiles); [0, 1].forEach((y) => { start[`n-${y}-${a}`] = about.counts[y][a]; }); });
@@ -102,9 +128,9 @@
   document.querySelectorAll("[name=way]").forEach((r) => r.addEventListener("change", update));
   get("counts").addEventListener("input", fromCounts);
   get("counts").addEventListener("input", () => { get("filled").hidden = true; }, { once: true });
-  ["counts", "tables"].forEach((id) => get(id).addEventListener("submit", (e) => e.preventDefault()));
+  Object.keys(FORMS).forEach((id) => get(id).addEventListener("submit", (e) => e.preventDefault()));
   /* correct.html#skin opens that example. */
   const wanted = location.hash.slice(1);
-  if (Object.hasOwn(EXAMPLES, wanted)) { document.querySelector("[name=way][value=tables]").checked = true; get("counts").hidden = true; get("tables").hidden = false; open(wanted); } else update();
+  if (Object.hasOwn(EXAMPLES, wanted)) { const way = EXAMPLES[wanted].way || "tables"; document.querySelector(`[name=way][value=${way}]`).checked = true; only(way); open(wanted); } else update();
   onResize(() => { if (shown) Ruler(get("ruler"), shown); });
 })();

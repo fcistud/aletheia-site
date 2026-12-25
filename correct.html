@@ -32,7 +32,8 @@
   <div>
     <fieldset class="ways"><legend class="hidden">What you have</legend>
       <label><input type="radio" name="way" value="counts" checked><span>A few counts</span></label>
-      <label><input type="radio" name="way" value="tables"><span>Two tables, for an interval</span></label>
+      <label><input type="radio" name="way" value="tables"><span>Two tables</span></label>
+      <label><input type="radio" name="way" value="others"><span>No case recorded twice</span></label>
     </fieldset>
 
     <form id="counts" autocomplete="off" novalidate>
@@ -68,6 +69,22 @@
       </dl>
       <p class="small">Cameras work like scanners: name the columns <code>device</code>, <code>patient</code> and <code>lesion</code> instead of scanner, slide and tile. More than two scanners are fine. A test from a single scanner has no link to correct; the page then says how many calls change on the other one. If a patient has several slides, put the patient under <code>slide</code>.</p>
     </form>
+
+    <form id="others" hidden>
+      <fieldset><legend>The test you reported</legend>
+        <p class="hint">One row per case, with the columns <code>label</code>, <code>scanner</code>, <code>score</code> and <code>slide</code>. The score is what the model gives before the cut-off: a probability or any other number.</p>
+        <p class="file"><input type="file" id="file-test" accept=".csv,.tsv,.txt" aria-label="Table of the test you reported, with scores"></p>
+        <p class="row"><label for="cutoff">Cut-off, if it is not 0.5 for probabilities and 0 for others</label><input id="cutoff" inputmode="decimal"></p>
+      </fieldset>
+      <fieldset><legend>Other cases from both scanners</legend>
+        <p class="hint">Cases that show neither of your two labels, such as other diagnoses, at least five of a kind from each scanner. Columns: <code>kind</code>, <code>scanner</code>, <code>score</code> and <code>slide</code>. If a patient is in both tables, use the same name.</p>
+        <p class="file"><input type="file" id="file-other" accept=".csv,.tsv,.txt" aria-label="Table of the other cases"></p>
+      </fieldset>
+      <dl class="examples">
+        <div><dt><button type="button" class="link" data-example="sources">Example: skin from two sources</button></dt><dd>One diagnosis from phones only, the other from a hospital only. Files: <a href="data/sources_own_test.csv" download>test</a>, <a href="data/sources_other_cases.csv" download>other cases</a></dd></div>
+      </dl>
+      <p class="small">Two hospitals work like two scanners. You may name the columns <code>hospital</code>, <code>source</code> or <code>device</code>, <code>patient</code>, and <code>diagnosis</code> or <code>tissue</code>. This way assumes more than a case recorded twice does, see below.</p>
+    </form>
   </div>
 
   <div class="result" aria-live="polite">
@@ -94,16 +111,20 @@
     <li><b>Run the model on both scans.</b> They have to be the same slides, not the same tiles. Only to count the calls that change must the tiles match, and two scans of a slide are shifted and slightly turned. Our code has a tool that finds the matching tiles.</li>
     <li><b>Keep the cut-off.</b> Use the one with which you reported the accuracy, on both scanners.</li>
   </ol>
+  <h3 class="after">If no case was recorded twice</h3>
+  <p class="after">Take cases of other kinds, such as other diagnoses, that both scanners or hospitals hold: about twenty of each of three or more kinds from either side, and none that taught the model. Run the model and keep its scores. The page works out how far the scores of these cases move from one side to the other, moves the score of every case in your test as far, and takes the accuracy over both scores. You need no slide from the past and no new scan, but this way assumes more.</p>
+  <p class="after">Its 95% interval takes the shift from one of the other kinds at a time, so it is wide if they differ. On skin pictures it held the truth in 96% of the tests. Our first version drew only the patients again and held it in 65%. If you have only one other kind, the interval cannot see such differences and is too narrow.</p>
 </section>
 
 <section class="wrap">
   <h2>When not to trust it</h2>
-  <div class="six">
+  <div class="six two">
     <div><h3>Other tissue on the ten slides</h3><p>The scanner may move the calls on other tissue more or less than on yours. With pieces of other organs, or with other slides from another hospital, the correction can go much too far.</p></div>
     <div><h3>More than the scanner changes</h3><p>If each scanner stands in another hospital, patients and staining differ as well. The correction takes out what the rescans show, and that is the scanner alone. Inside one hospital, too, two devices may see different kinds of cases. On skin pictures from New York the corrected accuracy came out too low, probably for this reason.</p></div>
+    <div><h3>Other cases instead of rescans</h3><p>This way compares different patients. If a hospital changes the look of one diagnosis in a way of its own, the others cannot show it. On skin pictures it was off by one to three points on average if one source was phones. Between a London hospital and a second source with the same kind of device the corrected accuracy stayed ten points too high, and the reported one was 26 too high.</p></div>
     <div><h3>More than two labels</h3><p>The net shift no longer settles the accuracy. Correct one label against all others, one at a time.</p></div>
   </div>
-  <p class="small" style="margin-top:1.8rem">The same calculation on the command line: <code>python -m aletheia.correct own_test.csv rescans.csv</code>. Page and program agree on 1,000 random tables to twelve decimal places.<span class="if-private"> The code, with the tool that finds the matching tiles, will be public with the paper.</span></p>
+  <p class="small" style="margin-top:1.8rem">The same on the command line: <code>python -m aletheia.correct own_test.csv rescans.csv</code> and <code>python -m aletheia.other_cases own_test.csv other_cases.csv</code>. Page and programs agree on 1,000 and 600 random tables to twelve decimal places.<span class="if-private"> The code, with the tool that finds the matching tiles, will be public with the paper.</span></p>
 </section>
 </main>
 
@@ -115,6 +136,7 @@
 <script src="js/chart.js"></script>
 <script src="js/shared.js"></script>
 <script src="js/correct.js"></script>
+<script src="js/other_cases.js"></script>
 <script src="js/calculator.js"></script>
 </body>
 </html>

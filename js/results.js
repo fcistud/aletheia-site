@@ -276,11 +276,20 @@
     predictions(get("hospital-rules"), HOSPITAL_RULES, res.hospitals, {}, ["Rule", "Supported"], names);
   }
 
+  /* ---- No case recorded twice: other diagnoses of the same two sources, for the pairs that anybody may use ------------ */
+  function sources() {
+    const names = { ...res.encoders, ...res.more };
+    grouped(get("sources-table"), ["Sources, encoder", "True", "Own test", "Corrected", "Own test off by", "Corrected off by", "Interval holds the truth"],
+      Object.entries(res.sources.pairs).map(([pair, d]) => [`${pair}: ${d.links} tests in which each diagnosis comes from one source only`,
+        Object.entries(d.encoders).map(([e, v]) => ({ cells: [names[e].name, ...["accuracy", "own", "corrected"].map((k) => pct(v[k], 1)), gap(v.off_own), gap(v.off_corrected), pct(v.covered)] }))]));
+  }
+
   [encoder, family].forEach((s) => s.addEventListener("change", draw));
   predictions(get("hypotheses"), TEXT, res.hypotheses, GROUPS);
   predictions(get("own-rules"), RULES, res.own.rules);
   predictions(get("conditions"), CONDITIONS, trial.conditions, {}, ["Condition", "Confirmed"]);
   predictions(get("human-conditions"), HUMAN, trial.human, {}, ["Condition", "Confirmed"]);
   hospitals();
+  sources();
   onResize(draw);
 })();

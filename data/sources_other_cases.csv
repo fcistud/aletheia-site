@@ -1,0 +1,121 @@
+diagnosis,source,score,patient
+nevus,phones,-3.8715,89
+nevus,phones,-4.6876,90
+nevus,phones,-3.3298,91
+nevus,phones,-2.7017,92
+nevus,phones,-4.3643,93
+nevus,phones,-3.3017,94
+nevus,phones,-2.5061,95
+nevus,phones,-3.6209,96
+nevus,phones,-3.8386,97
+nevus,phones,-3.9963,98
+nevus,phones,-5.0309,99
+nevus,phones,-3.7,100
+nevus,phones,-5.5295,101
+nevus,phones,-4.2017,102
+nevus,phones,-5.3082,103
+nevus,phones,-5.2721,104
+nevus,phones,-4.1691,105
+nevus,phones,-2.4385,106
+nevus,phones,-4.0114,107
+nevus,phones,-3.8178,108
+nevus,London,-1.3045,109
+nevus,London,-0.7025,110
+nevus,London,-1.6828,111
+nevus,London,2.015,112
+nevus,London,-1.7681,113
+nevus,London,0.0846,114
+nevus,London,-1.0527,115
+nevus,London,-2.0378,116
+nevus,London,-1.524,117
+nevus,London,-1.7535,118
+nevus,London,0.2351,119
+nevus,London,0.1985,120
+nevus,London,1.9935,121
+nevus,London,-0.9545,122
+nevus,London,0.114,123
+nevus,London,-0.7619,124
+nevus,London,1.7187,125
+nevus,London,-1.5349,115
+nevus,London,2.4991,126
+nevus,London,-0.0077,121
+actinic keratosis,phones,-2.7653,127
+actinic keratosis,phones,-4.0679,128
+actinic keratosis,phones,-4.6995,129
+actinic keratosis,phones,-2.5395,130
+actinic keratosis,phones,-4.3445,131
+actinic keratosis,phones,-4.4449,132
+actinic keratosis,phones,-4.484,133
+actinic keratosis,phones,-2.7215,134
+actinic keratosis,phones,-4.1076,135
+actinic keratosis,phones,-2.0083,136
+actinic keratosis,phones,-2.8225,137
+actinic keratosis,phones,-4.4767,138
+actinic keratosis,phones,-1.7913,139
+actinic keratosis,phones,-2.5925,140
+actinic keratosis,phones,-3.9556,141
+actinic keratosis,phones,-4.0658,142
+actinic keratosis,phones,-3.1076,143
+actinic keratosis,phones,-3.9144,144
+actinic keratosis,phones,-3.0883,145
+actinic keratosis,phones,-4.2078,146
+actinic keratosis,London,-0.6598,147
+actinic keratosis,London,-0.9193,148
+actinic keratosis,London,1.7743,149
+actinic keratosis,London,3.1556,70
+actinic keratosis,London,0.282,72
+actinic keratosis,London,-2.1589,150
+actinic keratosis,London,3.2671,70
+actinic keratosis,London,1.8574,70
+actinic keratosis,London,-0.2884,72
+actinic keratosis,London,0.7107,72
+actinic keratosis,London,-0.5848,72
+actinic keratosis,London,0.6423,72
+actinic keratosis,London,2.8456,72
+actinic keratosis,London,-0.3643,147
+actinic keratosis,London,0.2457,151
+actinic keratosis,London,-0.3531,152
+actinic keratosis,London,0.4163,72
+actinic keratosis,London,-3.3694,147
+actinic keratosis,London,0.8854,72
+actinic keratosis,London,3.1587,70
+basal cell carcinoma,phones,-3.9593,106
+basal cell carcinoma,phones,-3.0449,153
+basal cell carcinoma,phones,-3.768,154
+basal cell carcinoma,phones,-4.5059,155
+basal cell carcinoma,phones,-4.083,156
+basal cell carcinoma,phones,-3.4003,157
+basal cell carcinoma,phones,-2.5475,158
+basal cell carcinoma,phones,-3.025,159
+basal cell carcinoma,phones,-4.4798,160
+basal cell carcinoma,phones,-3.6717,161
+basal cell carcinoma,phones,-3.7267,162
+basal cell carcinoma,phones,-0.995,163
+basal cell carcinoma,phones,-2.8283,164
+basal cell carcinoma,phones,-4.0325,165
+basal cell carcinoma,phones,-1.2501,166
+basal cell carcinoma,phones,-0.7665,167
+basal cell carcinoma,phones,-2.4096,137
+basal cell carcinoma,phones,-3.5806,168
+basal cell carcinoma,phones,-2.693,169
+basal cell carcinoma,phones,-1.5335,170
+basal cell carcinoma,London,4.9408,171
+basal cell carcinoma,London,2.6419,172
+basal cell carcinoma,London,2.5715,173
+basal cell carcinoma,London,0.3893,147
+basal cell carcinoma,London,-0.3639,174
+basal cell carcinoma,London,4.3347,175
+basal cell carcinoma,London,2.4505,176
+basal cell carcinoma,London,4.4422,177
+basal cell carcinoma,London,1.4875,178
+basal cell carcinoma,London,4.3937,179
+basal cell carcinoma,London,2.9328,180
+basal cell carcinoma,London,-0.3881,172
+basal cell carcinoma,London,0.875,174
+basal cell carcinoma,London,4.7848,181
+basal cell carcinoma,London,3.0367,182
+basal cell carcinoma,London,2.5466,183
+basal cell carcinoma,London,5.0412,184
+basal cell carcinoma,London,3.9995,184
+basal cell carcinoma,London,-0.4877,172
+basal cell carcinoma,London,3.5705,79

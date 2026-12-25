@@ -65,17 +65,17 @@
   /* ---- Two hospitals, nothing planted --------------------------------------------------------------------------------- */
   const names = { ...res.encoders, ...res.more }, open = (e) => /^(Apache|MIT)/.test(names[e].licence);
   const READ = [["own", "own test"], ["accuracy", "true without the link"], ["corrected", "corrected"], ["reweighted", "own test, both diagnoses given the same mix of devices"]];
-  function drawHospitals() {
-    const host = get("hospital-chart"); host.replaceChildren();
-    const places = Object.entries(res.hospitals), low = 0.6;
+  /* One panel per place, one line per encoder: own test, truth and correction. Panels that stand below each other share the scale of the last. */
+  function dots(host, places, { low, title, below = false }) {
+    host.replaceChildren();
     places.forEach(([place, d], i) => {
-      const box = host.appendChild(make("div")), rows = Object.keys(d.encoders).filter(open), wide = box.clientWidth;
-      const left = i && innerWidth > 992 ? 8 : 104, step = 44, top = 38, h = top + step * rows.length + 28, x = scale(low, 1, left + 6, wide - 22);
-      const svg = canvas(box, wide, h, `${place}, link ${fix(d.link)}: ${rows.map((e) => `${names[e].name}: own test ${pct(d.encoders[e].own)}, true ${pct(d.encoders[e].accuracy)}, corrected ${pct(d.encoders[e].corrected)}`).join("; ")}`);
-      el("text", { x: left, y: 14, class: "strong" }, svg, `${place}, link ${fix(d.link)}`);
-      [0.6, 0.7, 0.8, 0.9, 1].forEach((v) => {
-        el("line", { x1: x(v), x2: x(v), y1: top - 10, y2: h - 28, class: "axis" }, svg);
-        el("text", { x: x(v), y: h - 8, "text-anchor": "middle" }, svg, pct(v));
+      const box = host.appendChild(make("div")), rows = Object.keys(d.encoders).filter(open), wide = box.clientWidth, scaled = !below || i === places.length - 1;
+      const left = i && !below && innerWidth > 992 ? 8 : 104, step = below ? 38 : 44, top = 38, h = top + step * rows.length + (scaled ? 28 : 6), x = scale(low, 1, left + 6, wide - 22);
+      const svg = canvas(box, wide, h, `${title(place, d)}: ${rows.map((e) => `${names[e].name}: own test ${pct(d.encoders[e].own)}, true ${pct(d.encoders[e].accuracy)}, corrected ${pct(d.encoders[e].corrected)}`).join("; ")}`);
+      el("text", { x: left, y: 14, class: "strong" }, svg, title(place, d));
+      [0.5, 0.6, 0.7, 0.8, 0.9, 1].filter((v) => v >= low).forEach((v) => {
+        el("line", { x1: x(v), x2: x(v), y1: top - 10, y2: top + step * rows.length, class: "axis" }, svg);
+        if (scaled) el("text", { x: x(v), y: h - 8, "text-anchor": "middle" }, svg, pct(v));
       });
       rows.forEach((e, k) => {
         const v = d.encoders[e], y = top + step * (k + 0.5) - 6, three = [v.own, v.accuracy, v.corrected];
@@ -84,11 +84,23 @@
         const apart = Math.abs(x(v.own) - x(v.corrected)) < 13 ? 7 : 0; // dots that would cover each other: one above, one below
         [["own", "--shortcut", -apart], ["corrected", "--audit", apart]].forEach(([c, colour, dy]) => el("circle", { cx: x(v[c]), cy: y + dy, r: 6.5, fill: css(colour), stroke: css("--page"), "stroke-width": 2 }, svg));
         el("line", { x1: x(v.accuracy), x2: x(v.accuracy), y1: y - 13 - apart, y2: y + 13 + apart, stroke: css("--ink"), "stroke-width": 3 }, svg);
-        hoverable(el("rect", { x: left, y: y - step / 2, width: wide - left, height: step, class: "hit" }, svg), () => [[null, `${names[e].name}, ${place}`], ...READ.map(([c, said]) => [pct(v[c], 1), said])]);
+        hoverable(el("rect", { x: left, y: y - step / 2, width: wide - left, height: step, class: "hit" }, svg), () => [[null, `${names[e].name}, ${place}`], ...READ.filter(([c]) => c in v).map(([c, said]) => [pct(v[c], 1), said])]);
       });
     });
+  }
+  function drawHospitals() {
+    const places = Object.entries(res.hospitals);
+    dots(get("hospital-chart"), places, { low: 0.6, title: (place, d) => `${place}, link ${fix(d.link)}` });
     table(get("hospital-table"), ["Hospital, encoder", ...READ.map(([, said]) => said[0].toUpperCase() + said.slice(1)), "One own test off by", "One corrected value off by"],
       places.flatMap(([place, d]) => Object.keys(d.encoders).filter(open).map((e) => ({ cells: [`${place}, ${names[e].name}`, ...READ.map(([c]) => pct(d.encoders[e][c], 1)), ...["off_own", "off_corrected"].map((c) => `${fix(100 * d.encoders[e][c], 1)} points`)] }))));
+  }
+
+  /* ---- No case recorded twice: other diagnoses of the same two sources ----------------------------------------------- */
+  function drawSources() {
+    const pairs = Object.entries(res.sources.pairs), three = READ.slice(0, 3);
+    dots(get("sources-chart"), pairs, { low: 0.45, title: (pair, d) => `${pair}, ${d.links} tests`, below: true });
+    table(get("sources-table"), ["Sources, encoder", ...three.map(([, said]) => said[0].toUpperCase() + said.slice(1)), "One own test off by", "One corrected value off by"],
+      pairs.flatMap(([pair, d]) => Object.keys(d.encoders).filter(open).map((e) => ({ cells: [`${pair}, ${names[e].name}`, ...three.map(([c]) => pct(d.encoders[e][c], 1)), ...["off_own", "off_corrected"].map((c) => `${fix(100 * d.encoders[e][c], 1)} points`)] }))));
   }
 
   /* ---- Every audit on the same models ------------------------------------------------------------------------------- */
@@ -148,5 +160,5 @@
 
   drawAudits();
   update();
-  onResize(() => { drawRuler(); drawCurves(); drawHospitals(); drawOwn(); });
+  onResize(() => { drawRuler(); drawCurves(); drawHospitals(); drawSources(); drawOwn(); });
 })();

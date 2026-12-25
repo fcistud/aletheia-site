@@ -128,6 +128,16 @@ def facts(r, names):
                     for k, c in (("own", "own"), ("true", "accuracy"), ("corrected", "corrected"), ("labels", "reweighted"))}  # fmt: skip
         out |= {f"ny_{k}": number(100 * r["hospitals"]["New York"][k]) + "%" for k in ("malignant", "benign")}
         del out["ba_labels"]  # hardly a link there, so nothing to weight
+    if "sources" in r:  # no case recorded twice, the pairs of sources and the encoders that may be used commercially
+        licences = {e: v["licence"] for e, v in (r["encoders"] | r["more"]).items()}
+        rows = [(name, p["links"], v) for name, p in r["sources"]["pairs"].items()
+                for e, v in p["encoders"].items() if licences[e] in OPEN]  # fmt: skip
+        whole = lambda key, some: sum(n * v[key] for _, n, v in some) / sum(n for _, n, _ in some)  # noqa: E731
+        london = [row for row in rows if row[0].startswith("London")]
+        out |= {f"src_{k}": number(100 * whole(c, rows)) + "%"
+                for k, c in (("own", "own"), ("true", "accuracy"), ("corrected", "corrected"))}  # fmt: skip
+        out |= {f"src_london_{k}": number(100 * (whole(c, london) - whole("accuracy", london)))
+                for k, c in (("own", "own"), ("corrected", "corrected"))}  # fmt: skip
     after, silence, strict = (own[k] for k in ("after", "quiet", "strict"))
     out |= {f"flips_{k}": over(lambda e, t, k=k: after[e][t][k]["flips"]) for k in ("never", "linked", "repaired")}
     for name, reading in (("plain", "move_paired10"), ("reading", "attr_paired10")):

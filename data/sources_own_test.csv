@@ -1,0 +1,129 @@
+label,source,score,patient
+keratosis,phones,-4.8175,1
+keratosis,phones,-4.2931,2
+keratosis,phones,-3.3144,3
+keratosis,phones,-4.0792,4
+keratosis,phones,-4.2421,5
+keratosis,phones,-4.8159,6
+keratosis,phones,-3.2339,7
+keratosis,phones,-1.6683,8
+keratosis,phones,-4.0096,9
+keratosis,phones,-4.0474,10
+keratosis,phones,-4.3429,11
+keratosis,phones,-2.5068,12
+keratosis,phones,-3.1128,13
+keratosis,phones,-3.541,14
+keratosis,phones,-3.188,15
+keratosis,phones,-3.4081,16
+keratosis,phones,-4.6172,17
+keratosis,phones,-4.4122,18
+keratosis,phones,-2.2808,19
+keratosis,phones,-3.1827,20
+keratosis,phones,-3.5926,21
+keratosis,phones,-2.2682,22
+keratosis,phones,-3.0785,23
+keratosis,phones,-3.0028,19
+keratosis,phones,-4.5856,24
+keratosis,phones,-5.0152,25
+keratosis,phones,-4.8247,26
+keratosis,phones,-4.8865,27
+keratosis,phones,-2.9241,28
+keratosis,phones,-4.9208,29
+keratosis,phones,-1.7856,30
+keratosis,phones,-4.2929,31
+keratosis,phones,-3.0066,32
+keratosis,phones,-4.7433,33
+keratosis,phones,-3.5644,34
+keratosis,phones,-1.68,35
+keratosis,phones,-3.1607,36
+keratosis,phones,-3.9793,37
+keratosis,phones,-4.6582,38
+keratosis,phones,-5.1333,39
+keratosis,phones,-4.2623,40
+keratosis,phones,-5.0204,41
+keratosis,phones,-4.3684,42
+keratosis,phones,-4.6563,43
+keratosis,phones,-2.4872,44
+keratosis,phones,-3.4532,4
+keratosis,phones,-3.8993,45
+keratosis,phones,-3.0533,3
+keratosis,phones,-3.7678,46
+keratosis,phones,-2.7111,47
+keratosis,phones,-5.0548,48
+keratosis,phones,-4.7085,49
+keratosis,phones,-5.2431,50
+keratosis,phones,-4.4133,3
+keratosis,phones,-3.6151,51
+keratosis,phones,-3.0436,52
+keratosis,phones,-2.2544,53
+keratosis,phones,-4.9449,54
+keratosis,phones,-4.8735,55
+keratosis,phones,-3.3088,29
+keratosis,phones,-4.5866,56
+keratosis,phones,-4.3371,43
+keratosis,phones,-4.2531,57
+keratosis,phones,-5.2713,58
+squamous cell carcinoma,London,0.4971,59
+squamous cell carcinoma,London,3.0724,60
+squamous cell carcinoma,London,4.4944,61
+squamous cell carcinoma,London,0.4814,62
+squamous cell carcinoma,London,5.412,63
+squamous cell carcinoma,London,0.9765,64
+squamous cell carcinoma,London,-1.0329,65
+squamous cell carcinoma,London,3.2393,66
+squamous cell carcinoma,London,5.8612,67
+squamous cell carcinoma,London,4.5362,67
+squamous cell carcinoma,London,1.7229,59
+squamous cell carcinoma,London,3.4209,60
+squamous cell carcinoma,London,1.634,68
+squamous cell carcinoma,London,4.1985,67
+squamous cell carcinoma,London,4.9396,67
+squamous cell carcinoma,London,4.1392,69
+squamous cell carcinoma,London,2.774,68
+squamous cell carcinoma,London,4.1443,70
+squamous cell carcinoma,London,3.8774,71
+squamous cell carcinoma,London,-0.2251,62
+squamous cell carcinoma,London,4.0091,69
+squamous cell carcinoma,London,4.8533,60
+squamous cell carcinoma,London,0.4747,65
+squamous cell carcinoma,London,3.0624,72
+squamous cell carcinoma,London,3.9889,73
+squamous cell carcinoma,London,4.4691,70
+squamous cell carcinoma,London,2.7231,74
+squamous cell carcinoma,London,1.3998,75
+squamous cell carcinoma,London,2.3397,72
+squamous cell carcinoma,London,5.4542,76
+squamous cell carcinoma,London,5.2398,60
+squamous cell carcinoma,London,-0.6309,65
+squamous cell carcinoma,London,3.5917,77
+squamous cell carcinoma,London,5.6149,78
+squamous cell carcinoma,London,0.7757,79
+squamous cell carcinoma,London,5.3647,76
+squamous cell carcinoma,London,4.4065,80
+squamous cell carcinoma,London,3.0399,60
+squamous cell carcinoma,London,3.7504,80
+squamous cell carcinoma,London,5.0974,60
+squamous cell carcinoma,London,2.7987,81
+squamous cell carcinoma,London,4.4132,61
+squamous cell carcinoma,London,2.2243,74
+squamous cell carcinoma,London,3.3525,82
+squamous cell carcinoma,London,2.3073,83
+squamous cell carcinoma,London,4.9249,60
+squamous cell carcinoma,London,4.7386,78
+squamous cell carcinoma,London,4.9498,76
+squamous cell carcinoma,London,4.5648,76
+squamous cell carcinoma,London,3.1994,84
+squamous cell carcinoma,London,5.0797,67
+squamous cell carcinoma,London,3.5608,70
+squamous cell carcinoma,London,5.9663,67
+squamous cell carcinoma,London,5.1877,60
+squamous cell carcinoma,London,4.4949,85
+squamous cell carcinoma,London,4.1454,86
+squamous cell carcinoma,London,3.2105,64
+squamous cell carcinoma,London,5.5391,60
+squamous cell carcinoma,London,3.6323,77
+squamous cell carcinoma,London,4.428,70
+squamous cell carcinoma,London,-0.0359,65
+squamous cell carcinoma,London,3.4959,87
+squamous cell carcinoma,London,-1.7492,65
+squamous cell carcinoma,London,0.0502,88

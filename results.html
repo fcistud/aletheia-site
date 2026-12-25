@@ -24,10 +24,11 @@
 <main id="main">
 <div class="wrap" style="padding-block:clamp(2rem,5vw,4rem) clamp(1.2rem,3vw,2rem)">
   <h1 style="max-width:16em">All results, encoder by encoder</h1>
-  <p class="lead" style="margin-top:1.1rem;max-width:52rem">Every audit, the rules of our plans, and which of them failed. The design choices of the first two plans were made on a separate development encoder that is not shown. The correction came later, from DINOv2-B, and a third plan tests it.</p>
+  <p class="lead" style="margin-top:1.1rem;max-width:52rem">Every audit, the rules of our plans, and which of them failed. The design choices of the first two plans were made on a separate development encoder that is not shown. The correction came later, from DINOv2-B, and three more plans test it on pictures of skin. Of the 42 rules in all five plans, 28 hold.</p>
   <nav class="toc" aria-label="On this page">
     <a href="#corrected">Corrected accuracy</a>
     <a href="#hospitals">Two hospitals</a>
+    <a href="#sources">No case recorded twice</a>
     <a href="#audits">Every audit</a>
     <a href="#own">Reading the embeddings</a>
     <a href="#predictions">The public panel</a>
@@ -89,6 +90,16 @@
   <p class="small" style="margin-top:0.9rem;max-width:52rem">All five encoders read the same patients, so this is one observation in each hospital and not five. The rule for Buenos Aires asks little: with so weak a link, the own test alone would pass it. For nearly all harmless body scans the archive does not say how the diagnosis was made. The other six rules of this plan hold, too. With a link that we planted, they ask whether the correction is right, finds harmful shortcuts, picks the better of two models and has an honest interval. Some rules ask little: random numbers in place of the pictures would pass four of the eight. The six were tested on pictures that may not be used commercially (MILK10k, CC BY-NC). Our plan keeps their numbers away from customers, so they are only in the paper and its repository. Pictures: Memorial Sloan Kettering Cancer Center and Hospital Italiano de Buenos Aires, ISIC Archive, CC BY 4.0 and CC0.</p>
 </section>
 
+<section class="wrap" id="sources">
+  <h2>No case recorded twice</h2>
+  <p class="lead" style="margin:0.9rem 0 1.6rem">Other diagnoses from the same two sources take the place of cases recorded twice, and scores are moved instead of calls counted. Small classifiers tell two diagnoses apart, each of which came from one source only: the worst case, and no weighting of the labels can help.</p>
+  <div id="sources-table"></div>
+  <p class="small" style="margin-top:0.9rem;max-width:52rem">These tables stay the same, whichever encoder is chosen above. Means over the pairs of diagnoses of which both sources hold enough, in 50 random divisions of the patients. “True”: on a third part of the patients, both sources in the same share for both diagnoses. “Corrected”: every score of the test is moved by the mean difference between the two sources over the other diagnoses, twenty pictures of each from either source. “Off by”: mean distance of a single value from the truth, in points. The 95% interval should hold the truth in 95% of the divisions. How we changed it after the first try is in the <a href="correct.html">calculator’s</a> notes. Pictures: PAD-UFES-20 (phones, CC BY 4.0), Imperial College London and an unnamed source in the ISIC Archive (CC BY 4.0 and CC0).</p>
+  <p style="margin-top:1rem;max-width:44rem">The plan had six pairs of sources. The other three hold a collection that may not be used commercially, so their numbers are only in the paper. Over all six, five of the six rules hold for all five encoders, among them the three that were to carry the claim: the correction takes away at least half of the error in each pair, and does better on average than three guesses that need no audit. The sixth asked for a mean error of at most five points and holds for three encoders. The pairs with phones prove little: there the models have learned hardly anything but the device, so a flat “50%” would be nearly as close. The error that stays has a direction. The corrected accuracy is mostly too kind, by about ten points between London and the unnamed source, where the test minus 25 points would be closer.</p>
+  <h3 style="margin:2.6rem 0 0.9rem">Recorded twice, but somewhere else</h3>
+  <p style="max-width:44rem">The plan before this one failed. It put two public collections together, one from dermatoscopes and one from phones, and took lesions that a third place had recorded twice as the audit. Only two of its six rules hold, and the three that were to carry the claim do not: the correction was no better than a guess that knows only the link. So the cases for a correction have to come from where the test comes from. One of these collections may not be used commercially, so the numbers are only in the paper.</p>
+</section>
+
 <section class="wrap" id="audits">
   <h2>Every audit on the same models</h2>
   <p class="lead" style="margin:0.9rem 0 1.6rem">How often an audit flags a clean twin, and how many harmful shortcuts it finds, for links of 0.5 or more. The versions of published methods are ours.</p>
@@ -121,7 +132,7 @@
 <section class="wrap" id="predictions">
   <h2>The first study: a public panel</h2>
   <p class="lead" style="margin:0.9rem 0 1.6rem">Before we asked for a laboratory’s own slides, we tried a public panel: the same 40 tissue cores under 13 stains and 7 scanners. Sixteen predictions were written down in advance and checked by a script. A prediction counts as supported when it holds for at least four of the five encoders.</p>
-  <p class="small" style="margin:-0.6rem 0 1.6rem">Time stamp: <a href="plan.sha256">SHA-256 of the plan</a>, pushed to this public repository on 23 December 2026.</p>
+  <p class="small" style="margin:-0.6rem 0 1.6rem">Time stamp: <a href="plan.sha256">SHA-256 of this and the four later plans</a>; this one was pushed to this public repository on 23 December 2026.</p>
   <div id="hypotheses"></div>
 </section>
 
