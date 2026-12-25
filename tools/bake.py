@@ -143,6 +143,9 @@ def facts(r, names):
         out["rules_in_all"] = str(28 + sum(v["supported"] for v in b["rules"].values()))  # 28 of the 42 in the first five plans hold
         out["rules_correction"] = str(8 + 2 + 5 + sum(v["supported"] for v in b["rules"].values()))  # of 8, 6 and 6 on skin
         out["bio_new_held"] = f"{100 * min(h for m in b['models'].values() for v in m['user'].values() for h in v['holds'].values()) // 1:.0f}%"
+        many = r["interval"]  # invented slides with 25 tiles each: the interval of the calculator
+        out |= {f"many_{k}": f"{many[k]:.0f}%" for k in ("held", "before")} | {"many_settings": str(many["settings"])}
+        out |= {f"many_half_{n}": f"{many['half'][n]:.0f}" for n in ("6", "20", "60")}
         out["bio_agreed"] = outcome([n >= 4 for n in b["agreed"].values()], len(r["encoders"]))
     if "others" in r:  # models that others trained
         o, words = r["others"], ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")

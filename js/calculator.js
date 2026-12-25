@@ -26,6 +26,7 @@
       if (d.shared) lines.push([`In both tables`, `${d.shared} ${slide}s, each left out of both at once for the interval. If these are different ${slide}s, give them different names`]);
       if (d.error < 1e-9) lines.push(["Take care", `all ${slide}s agree, so the interval rests on the number of ${tile}s alone`]);
       if (Math.min(d.slides, d.rescannedSlides) < 5) lines.push(["Take care", `fewer than five ${slide}s, so the interval is rough`]);
+      if (d.corrected > 1.0005 || d.corrected < -0.0005) lines.push(["Take care", `no accuracy can be ${pct(d.corrected, 1)}. Either chance did this, or the ${scanner} does not move the calls on the ${twice} as in the test. Are the names of the ${scanner}s the right way round?`]);
     }
     get("r-lines").replaceChildren(...lines.map(([k, v]) => { const row = document.createElement("div"); row.append(make("dt", k), make("dd", v)); return row; }));
     Ruler(get("ruler"), d);
@@ -137,8 +138,15 @@
   get("counts").addEventListener("input", fromCounts);
   get("counts").addEventListener("input", () => { get("filled").hidden = true; }, { once: true });
   Object.keys(FORMS).forEach((id) => get(id).addEventListener("submit", (e) => e.preventDefault()));
-  /* correct.html#skin opens that example. */
-  const wanted = location.hash.slice(1);
-  if (Object.hasOwn(EXAMPLES, wanted)) { const way = EXAMPLES[wanted].way || "tables"; document.querySelector(`[name=way][value=${way}]`).checked = true; only(way); open(wanted); } else update();
+  /* correct.html#skin opens that example, also from a link on this page. */
+  function fromAddress() {
+    const wanted = location.hash.slice(1);
+    if (!Object.hasOwn(EXAMPLES, wanted)) return false;
+    const way = EXAMPLES[wanted].way || "tables";
+    document.querySelector(`[name=way][value=${way}]`).checked = true; only(way); open(wanted);
+    return true;
+  }
+  window.addEventListener("hashchange", fromAddress);
+  if (!fromAddress()) update();
   onResize(() => { if (shown) Ruler(get("ruler"), shown); });
 })();

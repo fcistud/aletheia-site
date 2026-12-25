@@ -122,7 +122,7 @@ section + section { border-top: 1px solid var(--rule); }
 .band output { display: block; color: var(--ink); font-weight: 600; font-size: 1.05rem; white-space: nowrap; }
 .pairs { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
 .pair { display: grid; gap: 4px; }
-.shot { aspect-ratio: 1; background-image: url("../img/ten.webp"); border-radius: 3px; position: relative; }
+.shot { aspect-ratio: 1; align-self: center; background-image: url("../img/ten.webp"); border-radius: 3px; position: relative; }
 .shot[data-call]::after { content: ""; position: absolute; inset: 0; border: 4px solid var(--audit); border-radius: 3px; box-shadow: inset 0 0 0 1.5px #fff; }
 .band-note { font-size: 0.9375rem; color: var(--ink-2); margin: 0.9rem 0 0 9.8rem; max-width: none; }
 .key { display: inline-block; width: 0.95em; height: 0.95em; border: 3px solid var(--audit); border-radius: 2px; vertical-align: -0.12em; margin-right: 0.45em; }

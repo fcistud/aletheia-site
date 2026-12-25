@@ -95,11 +95,15 @@
     };
   }
 
-  /* Limits of a share that was counted on tiles from a few slides (Korn and Graubard, 1998). They have a width even if no tile was counted.
-     The exact limits are always wide enough. The others (Jeffreys) are shorter and right on average over all shares. */
-  function limits(share, error, tiles, slides, interval, exact = true) {
-    let worth = error === 0 ? tiles : Math.min(tiles, (share * (1 - share)) / error ** 2);
-    if (tiles > slides) worth *= (reachOf(interval, tiles - 1) / reachOf(interval, slides - 1)) ** 2;
+  /* As many independent tiles say as much as these slides with ``tiles`` each: calls on a slide go together, here with a correlation of 0.1. */
+  const TOGETHER = 0.1, independent = (tiles) => sum(tiles.map((n) => n / (1 + TOGETHER * Math.max(n - 1, 0))));
+
+  /* Limits of a share that was counted on so many ``tiles`` of each slide (Korn and Graubard, 1998). They have a width even if all slides
+     agree. The exact limits are always wide enough. The others (Jeffreys) are shorter and right on average over all shares. */
+  function limits(share, error, tiles, interval, exact = true) {
+    const all = sum(tiles), most = independent(tiles);
+    let worth = error === 0 ? most : Math.min(most, (share * (1 - share)) / error ** 2);
+    if (all > tiles.length) worth *= (reachOf(interval, all - 1) / reachOf(interval, tiles.length - 1)) ** 2;
     const hits = share * worth, side = (1 + interval) / 2, more = exact ? 1 : 0.5, less = 1 - more;
     return [share > 0 ? betaAt(1 - side, hits + less, worth - hits + more) : 0, share < 1 ? betaAt(side, hits + more, worth - hits + less) : 1];
   }
@@ -132,12 +136,13 @@
       const p = pullOf(s.h.map((v, j) => v / s.m[j]));
       s.weight = sum(s.m.map((v, j) => v / whole[j])) / scanners.length; s.withLink = s.weight * Math.max(p, 0); s.against = s.weight * Math.max(-p, 0);
     });
-    const tiles = matched ? twice.length : Math.min(...whole), all = sum(slides.map((s) => s.weight));
+    const tiles = matched ? slides.map((s) => s.weight) : scanners.map((j) => slides.map((s) => s.m[j])).reduce((p, q) => (independent(q) < independent(p) ? q : p));
+    const all = sum(slides.map((s) => s.weight));
     let below = 0, above = 0;
     for (const key of ["withLink", "against"]) {
       const h = sum(slides.map((s) => s[key])), raw = Math.min(1, Math.max(0, h / all)), share = Math.abs(raw - Math.round(raw)) < 1e-9 ? Math.round(raw) : raw;
       const [spread] = jackknife(slides.map((s) => (h - s[key]) / (all - s.weight)));
-      const [low, high] = limits(share, spread > 1e-9 ? spread : 0, tiles, slides.length, interval, false);
+      const [low, high] = limits(share, spread > 1e-9 ? spread : 0, tiles, interval, false);
       const [down, up] = key === "withLink" ? [high - share, share - low] : [share - low, high - share];
       below += down ** 2; above += up ** 2;
     }
@@ -154,7 +159,7 @@
     });
     const slides = [...panel.values()], m = sum(slides.map((s) => s.m)), h = sum(slides.map((s) => s.h)), share = h / m;
     if (slides.length < 2) return { share, low: NaN, high: NaN };
-    const [error] = jackknife(slides.map((s) => (h - s.h) / (m - s.m))), [low, high] = limits(share, error, m, slides.length, interval);
+    const [error] = jackknife(slides.map((s) => (h - s.h) / (m - s.m))), [low, high] = limits(share, error, slides.map((s) => s.m), interval);
     return { share, low, high };
   }
 
@@ -177,7 +182,8 @@
     const every = [...new Set([...own.keys(), ...without.keys()])];
     const [error, freedom] = joint ? jackknife(every.map((s) => estimate(own.get(s), without.get(s) || called))) : together(parts), reach = error * reachOf(interval, freedom);
     const [reachTest, spread] = parts.map(([e, f]) => e * reachOf(interval, f)), [less, more] = pulls(twice, twiceSlide, cov, interval);
-    const [least, most] = rights(whole, right, slides.length, interval);
+    const worth = independent(slides.map((s) => sum(s.n.flat()))) / y.length, times = (t) => t.map((row) => row.map((v) => worth * v));  // tiles of a slide are often wrong together
+    const [least, most] = rights(times(whole), times(right), slides.length, interval);
     const down = Math.max(reachTest, reported - least), up = Math.max(reachTest, most - reported);
     const below = Math.max(reach, Math.hypot(down, less)), above = Math.max(reach, Math.hypot(up, more));
     const all = y.length, prior = whole.map((r) => sum(r) / all), share = whole[0].map((v, j) => (v + whole[1][j]) / all);
@@ -210,7 +216,8 @@
       else if (c !== "\r") cell += c;
     }
     if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
-    const names = (rows.shift() || []).map((v) => v.trim().toLowerCase());
+    const names = (rows.shift() || []).map((v) => v.trim().toLowerCase()), again = names.find((n, i) => n && names.indexOf(n) !== i);
+    if (again) throw new Error(`a table has two columns named ${again}`);
     return rows.filter((r) => r.some((v) => v.trim() !== "")).map((r) => Object.fromEntries(names.map((k, i) => [k, (r[i] ?? "").trim()])));
   }
 

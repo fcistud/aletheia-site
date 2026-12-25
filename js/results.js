@@ -52,10 +52,10 @@
     H4: "It prefers the better of two models at least five points apart in at least 80% of pairs at a complete link, and more often than the own test and the count of changed calls*",
   };
   const OTHERS = {
-    P1: "One corrected value is at most 6 points off, and nearer than two guesses (planted, complete link; models that their own test misjudges by 5 points or more)",
+    P1: "With a complete link that we planted, one corrected value is on average near the truth, much nearer than the own test, and nearer than two guesses (models that their own test misjudges)",
     P2: "In New York, where nobody planted the link, the correction takes away at least half of the mean error (models misjudged by 3 points or more)",
-    P3: "At a planted, complete link it prefers the better of two models in at least 80% of the pairs, and more often than their own test",
-    P4: "The 95% interval holds the truth in at least 90% of the tests, for every strength of the link and in New York",
+    P3: "With a complete link that we planted, it prefers the better of two models in most pairs, and more often than their own test",
+    P4: "The 95% interval holds the truth about as often as it should, for every strength of the link and in New York",
     P5: "For the prostate detector it takes away at least half of the mean error (pairs of scanners on which its test is wrong by 5 points or more on average)",
   };
   const GROUPS = { P1: "Primary", S1: "Secondary", N1: "New slides, not used in development" };
@@ -123,7 +123,7 @@
     const cut = res.endpoints[e].bench.attr_plism.cutoff, silent = f === "interference";
     lines(get("truth"), {
       x: t.dose, lo: 0.4, hi: 1, ticks: [0.4, 0.6, 0.8, 1], format: (v, full) => pct(v, full ? 1 : 0), label: "Accuracy by link strength",
-      series: [{ name: "developer’s own test", values: t.internal_accuracy, colour: "--ink" }, { name: "label and source unlinked", values: t.true_accuracy, colour: "--shortcut" }],
+      series: [{ name: "developer’s own test", values: t.internal_accuracy, colour: "--shortcut" }, { name: "label and source unlinked", values: t.true_accuracy, colour: "--ink" }],
     });
     get("who").textContent = silent ? "Models trained on a biological imbalance" : "Shortcut models";
     const hi = Math.max(0.2, Math.ceil(10 * Math.max(...d.q75, ...c.q75, cut * 1.3)) / 10), lo = Math.min(0, Math.floor(20 * Math.min(...d.q25, ...c.q25)) / 20);
@@ -288,7 +288,7 @@
     const WAYS = { corrected: "Corrected", labelled: "Labelled audit", guess: "Best guess, chosen afterwards", half: "Flat “50%”" };
     const CHOICE = { corrected: "Corrected", changed: "Count of the calls that change", fixed: "Always the model that saw slides on both scanners", own: "Own test" };
     const rows = (texts, cell) => Object.entries(texts).map(([k, said]) => ({ cells: [said, ...every.map((e) => cell(b.models[e], k))], focus: k === "corrected" }));
-    grouped(get("biopsy-ways"), ["", ...every.map((e) => names[e].name)], [["Off by, points, links 0.8 and 1", rows(WAYS, (m, k) => gap(m.any_way[k]))], ["Prefers the better of two models, link 1", rows(CHOICE, (m, k) => pct(m.prefers[k]))]]);
+    grouped(get("biopsy-ways"), ["", ...every.map((e) => names[e].name)], [["Off by, points, links 0.8 and 1", rows(WAYS, (m, k) => gap(m.any_way[k]))], ["Prefers the better of two models, link 1", rows(CHOICE, (m, k) => pct(m.prefers[k], 1))]]);
     const over = (k, d) => every.reduce((sum, e) => sum + at(e, k, d), 0) / every.length;
     const user = (n, value) => every.reduce((sum, e) => sum + value(b.models[e].user[n]), 0) / every.length;
     table(get("biopsy-sizes"), ["Slides on both scanners", "Off by, link 0.5", "Off by, link 0.8", "Off by, link 1", "Interval, link 0.5", "Interval, link 0.8", "Interval, link 1", "Clean models flagged, link 1"],

@@ -57,4 +57,4 @@ p.after { max-width: 68ch; color: var(--ink-2); }
 .how li::before { content: counter(step); position: absolute; left: 0; font-weight: 600; color: var(--ink-3); }
 .how b { color: var(--ink); }
 @media (max-width: 62rem) { .calc, .how { grid-template-columns: minmax(0, 1fr); } .result { position: static; } }
-@media (max-width: 40rem) { .grid thead td { width: 4.6rem; } .grid th input:not([type]) { font-size: 0.75rem; padding-inline: 0.1rem; } }
+@media (max-width: 40rem), (min-width: 62rem) and (max-width: 72rem) { .grid thead td { width: 4.6rem; } .grid th input:not([type]) { font-size: 0.75rem; padding-inline: 0.1rem; } }
