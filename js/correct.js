@@ -95,12 +95,44 @@
     };
   }
 
-  /* Limits of a share that was counted on tiles from a few slides (Korn and Graubard, 1998). They have a width even if no tile was counted. */
-  function limits(share, error, tiles, slides, interval) {
+  /* Limits of a share that was counted on tiles from a few slides (Korn and Graubard, 1998). They have a width even if no tile was counted.
+     The exact limits are always wide enough. The others (Jeffreys) are shorter and right on average over all shares. */
+  function limits(share, error, tiles, slides, interval, exact = true) {
     let worth = error === 0 ? tiles : Math.min(tiles, (share * (1 - share)) / error ** 2);
     if (tiles > slides) worth *= (reachOf(interval, tiles - 1) / reachOf(interval, slides - 1)) ** 2;
-    const hits = share * worth, side = (1 + interval) / 2;
-    return [share > 0 ? betaAt(1 - side, hits, worth - hits + 1) : 0, share < 1 ? betaAt(side, hits + 1, worth - hits) : 1];
+    const hits = share * worth, side = (1 + interval) / 2, more = exact ? 1 : 0.5, less = 1 - more;
+    return [share > 0 ? betaAt(1 - side, hits + less, worth - hits + more) : 0, share < 1 ? betaAt(side, hits + more, worth - hits + less) : 1];
+  }
+
+  /* How far the corrected accuracy may lie below and above its value because only these slides were rescanned. A rescanned tile
+     takes at most ``most`` off the accuracy, if the scanner turns its call with the link, and adds as much, if it turns the call
+     against the link. The limits of both shares are joined by the root of the sum of squares (Zou and Donner, 2008). If the scans
+     are not matched, each slide says how its share of calls turns. */
+  function pulls(twice, slide, cov, interval = 0.95) {
+    const most = sum(cov.map(Math.abs)), panel = new Map(), scanners = cov.map((_, j) => j);
+    if (most < 1e-12) return [0, 0];
+    const pullOf = (calls) => (2 * sum(cov.map((v, a) => v * calls[a]))) / most, matched = twice.every((calls) => calls.every((v) => v !== null));
+    twice.forEach((calls, i) => {
+      if (!panel.has(slide[i])) panel.set(slide[i], { weight: 0, withLink: 0, against: 0, m: scanners.map(() => 0), h: scanners.map(() => 0) });
+      const s = panel.get(slide[i]);
+      if (matched) { const p = pullOf(calls); s.weight += 1; s.withLink += Math.max(p, 0); s.against += Math.max(-p, 0); }
+      else calls.forEach((v, j) => { if (v !== null) { s.m[j] += 1; s.h[j] += v; } });
+    });
+    const slides = [...panel.values()], whole = scanners.map((j) => sum(slides.map((s) => s.m[j])));
+    if (!matched) slides.forEach((s) => {
+      const p = pullOf(s.h.map((v, j) => v / s.m[j]));
+      s.weight = sum(s.m.map((v, j) => v / whole[j])) / scanners.length; s.withLink = s.weight * Math.max(p, 0); s.against = s.weight * Math.max(-p, 0);
+    });
+    const tiles = matched ? twice.length : Math.min(...whole), all = sum(slides.map((s) => s.weight));
+    let below = 0, above = 0;
+    for (const key of ["withLink", "against"]) {
+      const h = sum(slides.map((s) => s[key])), raw = Math.min(1, Math.max(0, h / all)), share = Math.abs(raw - Math.round(raw)) < 1e-9 ? Math.round(raw) : raw;
+      const [spread] = jackknife(slides.map((s) => (h - s[key]) / (all - s.weight)));
+      const [low, high] = limits(share, spread > 1e-9 ? spread : 0, tiles, slides.length, interval, false);
+      const [down, up] = key === "withLink" ? [high - share, share - low] : [share - low, high - share];
+      below += down ** 2; above += up ** 2;
+    }
+    return [most * Math.sqrt(below), most * Math.sqrt(above)];
   }
 
   /* Share of the tiles whose call is not the same on all scanners, and its interval. Missing if the scans are not matched. */
@@ -118,7 +150,8 @@
   }
 
   /* y and call: 0 or 1; a: scanner from 0; twice: per rescanned tile one call for each scanner, null where it was not seen.
-     joint: slides with the same name in the test and in the rescans are the same slides, so each is left out of both at once. */
+     joint: slides with the same name in the test and in the rescans are the same slides, so each is left out of both at once.
+     The interval never says less than ``pulls``: a few slides that all move alike are no proof. */
   function correct({ y, a, call, slide, twice, twiceSlide, interval = 0.95, joint = false }) {
     const scanners = twice[0].length, own = new Map();
     y.forEach((v, i) => {
@@ -134,12 +167,15 @@
     const parts = [jackknife(slides.map((s) => estimate(s, called))), jackknife([...without.values()].map((v) => -overstated(cov, v)))];
     const every = [...new Set([...own.keys(), ...without.keys()])];
     const [error, freedom] = joint ? jackknife(every.map((s) => estimate(own.get(s), without.get(s) || called))) : together(parts), reach = error * reachOf(interval, freedom);
+    const [reachTest, spread] = parts.map(([e, f]) => e * reachOf(interval, f)), [less, more] = pulls(twice, twiceSlide, cov, interval);
+    const below = Math.max(reach, Math.hypot(reachTest, less)), above = Math.max(reach, Math.hypot(reachTest, more));
     const all = y.length, prior = whole.map((r) => sum(r) / all), share = whole[0].map((v, j) => (v + whole[1][j]) / all);
     const rate = whole.map((row, i) => row.map((n, j) => (i ? right[1][j] / n : 1 - right[0][j] / n)));
     return {
-      own: reported, corrected: reported - over, low: Math.max(0, reported - over - reach), high: Math.min(1, reported - over + reach),
+      own: reported, corrected: reported - over, low: Math.max(0, reported - over - below), high: Math.min(1, reported - over + above),
       overstated: over, link: linkOf(whole), called, changed: moved.share, changedLow: moved.low, changedHigh: moved.high,
       reweighted: sum(prior.map((p, i) => p * sum(rate[i].map((v, j) => v * share[j])))), error, freedom, errorTest: parts[0][0], errorRescans: parts[1][0],
+      reachTest, reachRescans: Math.max(spread, (less + more) / 2),
       counts: whole,
     };
   }

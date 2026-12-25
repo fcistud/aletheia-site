@@ -22,9 +22,9 @@
       const counted = (n, groups) => `${n.toLocaleString("en")} ${tile}s${tile === slide ? "" : `, ${groups} ${slide}s`}`; // a model may give one answer per slide
       lines.push(["The test", counted(d.tiles, d.slides)], [rescanned ? "Rescanned" : `Recorded on every ${scanner}`, counted(d.rescannedTiles, d.rescannedSlides)]);
       if (d.dropped) lines.push([`Left out, not seen on every ${scanner}`, `${d.dropped} ${tile}${d.dropped > 1 ? "s" : ""}`]);
-      if (points > 0.05 && d.error > 0) lines.push(["What would narrow the interval most", d.errorRescans > d.errorTest ? `more ${twice}` : `more ${slide}s in the test`]);
+      if (points > 0.05 && d.high > d.low) lines.push(["What would narrow the interval most", d.reachRescans > d.reachTest ? `more ${twice}` : `more ${slide}s in the test`]);
       if (d.shared) lines.push([`In both tables`, `${d.shared} ${slide}s, each left out of both at once for the interval. If these are different ${slide}s, give them different names`]);
-      if (d.error < 1e-9) lines.push(["Take care", `all ${slide}s agree, so the interval has no width and says nothing about other ${slide}s`]);
+      if (d.error < 1e-9) lines.push(["Take care", d.high > d.low ? `all ${slide}s agree, so the interval rests on the number of ${tile}s alone` : `all ${slide}s agree, so the interval has no width and says nothing about other ${slide}s`]);
       if (Math.min(d.slides, d.rescannedSlides) < 5) lines.push(["Take care", `fewer than five ${slide}s, so the interval is rough`]);
     }
     get("r-lines").replaceChildren(...lines.map(([k, v]) => { const row = document.createElement("div"); row.append(make("dt", k), make("dd", v)); return row; }));
