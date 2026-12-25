@@ -95,6 +95,8 @@ def facts(r, names):
         "flagged_complete": each(lambda e: audits[e]["scanners"]["overstated"]["flagged_complete"], digits=1, unit="%"),
         "choice_own": each(lambda e: picks(e, "home"), unit="%"),
         "choice_corrected": each(lambda e: picks(e, "corrected"), unit="%"),
+        "learned_flips": each(lambda e: trial["choice_learned"][e]["flips"], unit="%"),
+        "learned_corrected": each(lambda e: trial["choice_learned"][e]["corrected"], unit="%"),
         "human_own": human("own"),
         "human_true": human("accuracy"),
         "human_corrected": human("corrected"),
