@@ -167,14 +167,28 @@
     return rows.filter((r) => r.some((v) => v.trim() !== "")).map((r) => Object.fromEntries(names.map((k, i) => [k, (r[i] ?? "").trim()])));
   }
 
-  /* The tables with the column names of this program, and the words that they use themselves. */
+  /* Does the model give one answer per slide (or whatever ``group`` names), and no more than that? */
+  function once(own, rescans, group) {
+    const has = (t, c) => t.length > 0 && c in t[0], named = (name) => [name, ...OTHER_WORDS[name]];
+    const scanner = named("scanner").find((c) => has(rescans, c)), tiles = named("tile").some((c) => has(own, c) || has(rescans, c));
+    if (tiles || !scanner || !has(rescans, group)) return false;
+    const single = (t, key) => new Set(t.map(key)).size === t.length;
+    return single(rescans, (r) => JSON.stringify([r[group], r[scanner]])) && (!has(own, group) || single(own, (r) => r[group]));
+  }
+
+  /* The tables with the column names of this program, and the words that they use themselves. If the model gives one answer
+     per slide, the slide stands where a tile stands otherwise, and the patient where the slide stands. */
   function inOurWords(own, rescans) {
     const words = {}; let both = [own, rescans];
+    const whole = both.every((t) => t.length && "patient" in t[0]) && once(own, rescans, "slide");
+    if (whole) both = both.map((t) => t.map(({ patient, slide, ...rest }) => ({ ...rest, slide: patient, ...(slide === undefined ? {} : { tile: slide }) })));
     for (const [name, others] of Object.entries(OTHER_WORDS)) {
       const theirs = both.map((t) => (t.length && !(name in t[0]) ? others.find((o) => o in t[0]) : undefined));
       words[name] = theirs.find((o) => o) || name;
       both = both.map((t, i) => (theirs[i] ? t.map(({ [theirs[i]]: v, ...rest }) => ({ ...rest, [name]: v })) : t));
     }
+    if (whole) Object.assign(words, { slide: "patient", tile: "slide" });
+    else if (both[0].length && "slide" in both[0][0] && once(...both, "slide")) { both[1] = both[1].map((r) => ({ ...r, tile: r.slide })); words.tile = words.slide; }
     return [...both, words];
   }
 

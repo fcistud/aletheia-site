@@ -19,7 +19,8 @@
     if (d.low !== undefined) {
       if (d.matched) lines.push([`Calls that change with the ${scanner}`, `${pct(d.changed, 1)} (95% interval ${pct(d.changedLow, 1)} to ${pct(d.changedHigh, 1)})`]);
       if (Number.isFinite(d.reweighted)) lines.push([`From the labels alone, both labels given the same mix of ${scanner}s`, pct(d.reweighted, 1)]);
-      lines.push(["The test", `${d.tiles.toLocaleString("en")} ${tile}s, ${d.slides} ${slide}s`], [rescanned ? "Rescanned" : `Recorded on every ${scanner}`, `${d.rescannedTiles.toLocaleString("en")} ${tile}s, ${d.rescannedSlides} ${slide}s`]);
+      const counted = (n, groups) => `${n.toLocaleString("en")} ${tile}s${tile === slide ? "" : `, ${groups} ${slide}s`}`; // a model may give one answer per slide
+      lines.push(["The test", counted(d.tiles, d.slides)], [rescanned ? "Rescanned" : `Recorded on every ${scanner}`, counted(d.rescannedTiles, d.rescannedSlides)]);
       if (d.dropped) lines.push([`Left out, not seen on every ${scanner}`, `${d.dropped} ${tile}${d.dropped > 1 ? "s" : ""}`]);
       if (points > 0.05 && d.error > 0) lines.push(["What would narrow the interval most", d.errorRescans > d.errorTest ? `more ${twice}` : `more ${slide}s in the test`]);
       if (d.shared) lines.push([`In both tables`, `${d.shared} ${slide}s, each left out of both at once for the interval. If these are different ${slide}s, give them different names`]);

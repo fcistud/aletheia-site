@@ -1,6 +1,6 @@
 /* node tools/check_correct.js [FILE [FILE]] : the calculator against results of the Python versions, python -m aletheia.correct and
-   python -m aletheia.other_cases. tools/correct_cases.json holds random tables with one to four scanners, matched or not, and
-   tools/other_cases.json random tests with other cases of the same two scanners, both in three file formats, some in the words of
+   python -m aletheia.other_cases. tools/correct_cases.json holds random tables with one to four scanners, matched or not, some with
+   one answer per slide, and tools/other_cases.json random tests with other cases of the same two scanners, both in three file formats, some in the words of
    other fields and some with a mistake, and what Python says. */
 const path = require("path"), Correct = require("../js/correct.js"), OtherCases = require("../js/other_cases.js");
 const cases = (i, name) => require(path.resolve(process.argv[2 + i] || path.join(__dirname, name))), tried = (f) => { try { return f(); } catch (e) { return { refused: e.message }; } };
@@ -12,7 +12,7 @@ let failed = false;
 for (const [name, [tables, ours]] of Object.entries(PROGRAMS)) {
   let largest = 0, wrong = 0;
   tables.forEach((c, i) => {
-    const mine = tried(() => ours(c));
+    const mine = tried(() => ours(c)); mine.wording = Object.values(mine.words || {});
     for (const [key, theirs] of Object.entries(c.out)) {
       [theirs].flat().forEach((v, j) => {
         const w = [mine[key]].flat()[j], number = typeof v === "number", off = number ? Math.abs(v - w) : 0;
