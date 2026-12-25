@@ -38,18 +38,18 @@
   };
   const CONDITIONS = {
     C1: "Corrected accuracy: for every way of training within 3 points of the truth on average (link 0.8 and 1)",
-    C2: "It prefers the better of two models in at least 80% of pairs at a complete link, and more often than the own test and the count of changed calls",
+    C2: "It prefers the better of two models in at least 80% of pairs at a complete link, and more often than the own test and the count of changed calls*",
     C3: "It lowers the test by 5 points or more for at least 80% of harmful shortcuts, and for at most 10% of clean twins",
     C4: "At a complete link it is off by at most 6 points for a single model",
     E1: "Lower bound: within 3 points of the truth on average for models trained as usual (link 0.8 and 1)",
-    E2: "Lower bound: prefers the better of two models, as above",
+    E2: "Lower bound: prefers the better of two models, as above*",
     E3: "Lower bound: for no way of training more than 3 points above the truth",
   };
   const HUMAN = {
     H1: "Within 3 points of the truth on average, for every link",
     H2: "For at least 90% of the models the 95% interval of the difference from the truth holds zero",
     H3: "It lowers the test by 5 points or more for at least 80% of harmful shortcuts, and for at most 10% of clean twins",
-    H4: "It prefers the better of two models at least five points apart in at least 80% of pairs at a complete link, and more often than the own test and the count of changed calls",
+    H4: "It prefers the better of two models at least five points apart in at least 80% of pairs at a complete link, and more often than the own test and the count of changed calls*",
   };
   const GROUPS = { P1: "Primary", S1: "Secondary", N1: "New slides, not used in development" };
   /* One row per prediction, one column per encoder. */
