@@ -81,8 +81,9 @@
         const v = d.encoders[e], y = top + step * (k + 0.5) - 6, three = [v.own, v.accuracy, v.corrected];
         if (left > 12) el("text", { x: left - 10, y: y + 4.5, "text-anchor": "end" }, svg, names[e].name);
         el("line", { x1: x(Math.min(...three)), x2: x(Math.max(...three)), y1: y, y2: y, stroke: css("--rule-strong"), "stroke-width": 2 }, svg);
-        el("line", { x1: x(v.accuracy), x2: x(v.accuracy), y1: y - 13, y2: y + 13, stroke: css("--ink"), "stroke-width": 3 }, svg);
-        [["own", "--shortcut"], ["corrected", "--audit"]].forEach(([c, colour]) => el("circle", { cx: x(v[c]), cy: y, r: 6.5, fill: css(colour), stroke: css("--page"), "stroke-width": 2 }, svg));
+        const apart = Math.abs(x(v.own) - x(v.corrected)) < 13 ? 7 : 0; // dots that would cover each other: one above, one below
+        [["own", "--shortcut", -apart], ["corrected", "--audit", apart]].forEach(([c, colour, dy]) => el("circle", { cx: x(v[c]), cy: y + dy, r: 6.5, fill: css(colour), stroke: css("--page"), "stroke-width": 2 }, svg));
+        el("line", { x1: x(v.accuracy), x2: x(v.accuracy), y1: y - 13 - apart, y2: y + 13 + apart, stroke: css("--ink"), "stroke-width": 3 }, svg);
         hoverable(el("rect", { x: left, y: y - step / 2, width: wide - left, height: step, class: "hit" }, svg), () => [[null, `${names[e].name}, ${place}`], ...READ.map(([c, said]) => [pct(v[c], 1), said])]);
       });
     });

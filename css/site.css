@@ -222,12 +222,14 @@ figcaption { font-size: 0.9375rem; color: var(--ink-2); max-width: 46rem; margin
 .tip[data-on] { opacity: 1; }
 .tip strong { font-size: 0.9375rem; }
 .controls { display: flex; flex-wrap: wrap; gap: 0.9rem 1.4rem; align-items: end; margin-bottom: 1.8rem; }
-.controls label { display: grid; gap: 0.3rem; font-size: 0.875rem; color: var(--ink-2); }
-select { font: inherit; font-size: 1rem; color: var(--ink); background: var(--raised); border: 1px solid var(--rule-strong); border-radius: 6px; padding: 0.5rem 2.2rem 0.5rem 0.75rem; min-height: 2.75rem; }
+.controls label { display: grid; grid-template-columns: minmax(0, auto); gap: 0.3rem; min-width: 0; max-width: 100%; font-size: 0.875rem; color: var(--ink-2); }
+select { max-width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: var(--raised); border: 1px solid var(--rule-strong); border-radius: 6px; padding: 0.5rem 2.2rem 0.5rem 0.75rem; min-height: 2.75rem; }
 details > summary { cursor: pointer; font-size: 0.9375rem; color: var(--audit-text); width: fit-content; padding-block: 0.4rem; }
 .scroll { overflow-x: auto; }
 .filter { position: sticky; top: 0; z-index: 5; background: var(--page); border-bottom: 1px solid var(--rule); padding-block: 0.6rem; font-size: 0.9375rem; color: var(--ink-2); }
 .filter + section { border-top: 0; }
+.filter ~ section { scroll-margin-top: 1.5rem; } /* the bar above covers the first 64 px of whatever a link jumps to */
+.filter ~ section [id] { scroll-margin-top: 5rem; }
 .toc { display: flex; flex-wrap: wrap; gap: 0.35rem 1.4rem; margin-top: 1.4rem; font-size: 0.9375rem; }
 
 /* Links to the research repository. It is private, so visitors would only see "not found".

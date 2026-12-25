@@ -146,6 +146,8 @@
 
   /* ---- Tables ------------------------------------------------------------------------------------------------------- */
   const NEEDED = { "own test": ["label", "scanner", "call", "slide"], rescans: ["slide", "scanner", "call"] };
+  /* The sum is the same for any two devices that can record the same case, so the columns may have other names. */
+  const OTHER_WORDS = { scanner: ["device", "camera"], slide: ["patient"], tile: ["lesion", "eye"] };
   const MISSING = new Set(["", "NA", "N/A", "n/a", "#N/A", "NaN", "nan", "null", "NULL", "None"]);
 
   function parse(text) {
@@ -165,12 +167,23 @@
     return rows.filter((r) => r.some((v) => v.trim() !== "")).map((r) => Object.fromEntries(names.map((k, i) => [k, (r[i] ?? "").trim()])));
   }
 
+  /* The tables with the column names of this program, and the words that they use themselves. */
+  function inOurWords(own, rescans) {
+    const words = {}; let both = [own, rescans];
+    for (const [name, others] of Object.entries(OTHER_WORDS)) {
+      const theirs = both.map((t) => (t.length && !(name in t[0]) ? others.find((o) => o in t[0]) : undefined));
+      words[name] = theirs.find((o) => o) || name;
+      both = both.map((t, i) => (theirs[i] ? t.map(({ [theirs[i]]: v, ...rest }) => ({ ...rest, [name]: v })) : t));
+    }
+    return [...both, words];
+  }
+
   /* The two labels and the scanners of the test. Says in words what does not fit. */
   function checked(own, rescans) {
     for (const [name, t] of [["own test", own], ["rescans", rescans]]) {
       if (!t.length) throw new Error(`the table of the ${name} is empty`);
       const lacking = NEEDED[name].filter((c) => !(c in t[0]));
-      if (lacking.length) throw new Error(`the table of the ${name} has no column ${lacking.join(", ")}`);
+      if (lacking.length) throw new Error(`the table of the ${name} has no column ${lacking.map((c) => (OTHER_WORDS[c] ? `${c} (or ${OTHER_WORDS[c][0]})` : c)).join(", ")}`);
       const used = [...NEEDED[name], "tile"].filter((c) => c in t[0]);
       const gap = used.find((c) => t.some((r) => MISSING.has(r[c])));
       if (gap) throw new Error(`the table of the ${name} has empty cells in the column ${gap} (NA, None and null count as empty)`);
@@ -209,11 +222,11 @@
     return { twice: full.map((t) => t.calls), twiceSlide, rescannedTiles: full.length, rescannedSlides: new Set(twiceSlide).size, dropped, matched };
   }
 
-  function fromTables(own, rescans, interval = 0.95) {
-    const [labels, scanners] = checked(own, rescans);
-    if (scanners.length < 2) throw new Error("the test holds only one scanner, so there is no link to correct");
+  function fromTables(ownTest, seenTwice, interval = 0.95) {
+    const [own, rescans, words] = inOurWords(ownTest, seenTwice), [labels, scanners] = checked(own, rescans);
+    if (scanners.length < 2) throw new Error(`the test holds only one ${words.scanner}, so there is no link to correct`);
     const seen = new Set(rescans.map((r) => r.scanner)), lacking = scanners.filter((s) => !seen.has(s));
-    if (lacking.length) throw new Error(`no rescanned tile from scanner ${lacking[0]}`);
+    if (lacking.length) throw new Error(`the second table holds nothing from the ${words.scanner} ${lacking[0]}`);
     const code = new Map(scanners.map((s, i) => [s, i])), { twice, twiceSlide, ...about } = seenOn(rescans, scanners, labels[1]);
     const tested = new Set(own.map((r) => r.slide)), shared = [...new Set(twiceSlide)].filter((s) => tested.has(s)).length;
     const c = correct({
@@ -221,20 +234,20 @@
       slide: own.map((r) => r.slide), twice, twiceSlide, interval, joint: shared > 0,
     });
     if (c.low - c.high > 1e-9) { // the whole interval lies outside
-      throw new Error(`the model would be right for ${(100 * c.corrected).toFixed(0)}% of the tiles, so the scanner does not move the calls on the rescanned slides as it does in the test (are the names of the scanners the right way round?)`);
+      throw new Error(`the model would be right for ${(100 * c.corrected).toFixed(0)}% of the ${words.tile}s, so the ${words.scanner} does not move the calls in the second table as it does in the test (are the names of the ${words.scanner}s the right way round?)`);
     }
-    return { ...c, scanners, labels, positive: labels[1], tiles: own.length, slides: tested.size, ...about, shared, interval };
+    return { ...c, scanners, labels, positive: labels[1], tiles: own.length, slides: tested.size, ...about, shared, interval, words };
   }
 
   /* The calls that change, for a test whose tiles all come from one scanner. */
-  function oneScanner(own, rescans, interval = 0.95) {
-    const [labels, [home]] = checked(own, rescans), others = [...new Set(rescans.map((r) => r.scanner))].filter((s) => s !== home).sort();
-    if (!others.length || !rescans.some((r) => r.scanner === home)) throw new Error(`the slides have to be scanned on ${home}, as in the test, and on another scanner`);
+  function oneScanner(ownTest, seenTwice, interval = 0.95) {
+    const [own, rescans, words] = inOurWords(ownTest, seenTwice), [labels, [home]] = checked(own, rescans), others = [...new Set(rescans.map((r) => r.scanner))].filter((s) => s !== home).sort();
+    if (!others.length || !rescans.some((r) => r.scanner === home)) throw new Error(`the second table has to hold ${home}, as in the test, and another ${words.scanner}`);
     if (!("tile" in rescans[0])) throw new Error("the calls that change can only be counted if a column tile names the same tiles on all scans");
     const { twice, twiceSlide, ...about } = seenOn(rescans, [home, ...others], labels[1]);
     if (about.rescannedSlides < 2) throw new Error("the interval needs at least two rescanned slides");
     return { ...changes(twice, twiceSlide, interval), own: own.filter((r) => r.label === r.call).length / own.length, home, others, tiles: own.length,
-      slides: new Set(own.map((r) => r.slide)).size, ...about, interval };
+      slides: new Set(own.map((r) => r.slide)).size, ...about, interval, words };
   }
 
   /* Without an interval, from counts that fit on a slip of paper: tiles by label and scanner, and shares called positive. */
@@ -243,6 +256,6 @@
     return { own, overstated: over, corrected: own - over, link: linkOf(counts), called, counts };
   }
 
-  const api = { correct, fromTables, fromCounts, oneScanner, changes, parse, reachOf, links, linkOf };
+  const api = { correct, fromTables, fromCounts, oneScanner, inOurWords, changes, parse, reachOf, links, linkOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Correct = api;
 })(typeof window !== "undefined" ? window : globalThis);

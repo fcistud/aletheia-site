@@ -1,0 +1,201 @@
+patient,lesion,device,call
+129,1,body scan,malignant
+130,2,body scan,benign
+130,3,body scan,benign
+130,4,body scan,benign
+130,5,body scan,benign
+130,6,body scan,benign
+131,7,body scan,benign
+131,8,body scan,benign
+131,9,body scan,benign
+131,10,body scan,malignant
+131,11,body scan,benign
+132,12,body scan,benign
+132,13,body scan,benign
+132,14,body scan,benign
+132,15,body scan,benign
+132,16,body scan,benign
+133,17,body scan,malignant
+133,18,body scan,benign
+133,19,body scan,benign
+133,20,body scan,benign
+133,21,body scan,benign
+134,22,body scan,malignant
+134,23,body scan,benign
+134,24,body scan,benign
+134,25,body scan,malignant
+134,26,body scan,benign
+135,27,body scan,benign
+135,28,body scan,benign
+135,29,body scan,benign
+135,30,body scan,malignant
+136,31,body scan,benign
+137,32,body scan,benign
+137,33,body scan,benign
+137,34,body scan,benign
+137,35,body scan,benign
+137,36,body scan,benign
+138,37,body scan,benign
+138,38,body scan,benign
+138,39,body scan,benign
+138,40,body scan,benign
+138,41,body scan,benign
+139,42,body scan,benign
+139,43,body scan,benign
+139,44,body scan,benign
+139,45,body scan,malignant
+139,46,body scan,benign
+140,47,body scan,benign
+141,48,body scan,benign
+142,49,body scan,benign
+142,50,body scan,benign
+142,51,body scan,benign
+142,52,body scan,benign
+142,53,body scan,benign
+143,54,body scan,benign
+144,55,body scan,benign
+144,56,body scan,benign
+144,57,body scan,benign
+144,58,body scan,benign
+144,59,body scan,benign
+145,60,body scan,benign
+146,61,body scan,benign
+146,62,body scan,benign
+146,63,body scan,benign
+146,64,body scan,benign
+146,65,body scan,benign
+147,66,body scan,benign
+147,67,body scan,benign
+147,68,body scan,benign
+147,69,body scan,benign
+147,70,body scan,benign
+148,71,body scan,benign
+148,72,body scan,benign
+148,73,body scan,benign
+148,74,body scan,benign
+148,75,body scan,benign
+149,76,body scan,benign
+149,77,body scan,benign
+149,78,body scan,malignant
+149,79,body scan,benign
+149,80,body scan,benign
+150,81,body scan,malignant
+151,82,body scan,benign
+151,83,body scan,benign
+151,84,body scan,benign
+151,85,body scan,benign
+151,86,body scan,benign
+152,87,body scan,benign
+152,88,body scan,benign
+152,89,body scan,benign
+152,90,body scan,benign
+152,91,body scan,benign
+153,92,body scan,benign
+153,93,body scan,benign
+153,94,body scan,benign
+153,95,body scan,benign
+153,96,body scan,benign
+154,97,body scan,benign
+154,98,body scan,benign
+154,99,body scan,benign
+154,100,body scan,benign
+129,1,dermatoscope,malignant
+130,2,dermatoscope,benign
+130,3,dermatoscope,malignant
+130,4,dermatoscope,malignant
+130,5,dermatoscope,malignant
+130,6,dermatoscope,malignant
+131,7,dermatoscope,malignant
+131,8,dermatoscope,benign
+131,9,dermatoscope,benign
+131,10,dermatoscope,malignant
+131,11,dermatoscope,benign
+132,12,dermatoscope,malignant
+132,13,dermatoscope,malignant
+132,14,dermatoscope,benign
+132,15,dermatoscope,benign
+132,16,dermatoscope,malignant
+133,17,dermatoscope,malignant
+133,18,dermatoscope,malignant
+133,19,dermatoscope,benign
+133,20,dermatoscope,malignant
+133,21,dermatoscope,malignant
+134,22,dermatoscope,malignant
+134,23,dermatoscope,malignant
+134,24,dermatoscope,benign
+134,25,dermatoscope,malignant
+134,26,dermatoscope,malignant
+135,27,dermatoscope,malignant
+135,28,dermatoscope,malignant
+135,29,dermatoscope,malignant
+135,30,dermatoscope,malignant
+136,31,dermatoscope,malignant
+137,32,dermatoscope,benign
+137,33,dermatoscope,benign
+137,34,dermatoscope,benign
+137,35,dermatoscope,benign
+137,36,dermatoscope,malignant
+138,37,dermatoscope,malignant
+138,38,dermatoscope,malignant
+138,39,dermatoscope,malignant
+138,40,dermatoscope,benign
+138,41,dermatoscope,benign
+139,42,dermatoscope,malignant
+139,43,dermatoscope,malignant
+139,44,dermatoscope,malignant
+139,45,dermatoscope,malignant
+139,46,dermatoscope,malignant
+140,47,dermatoscope,malignant
+141,48,dermatoscope,malignant
+142,49,dermatoscope,malignant
+142,50,dermatoscope,malignant
+142,51,dermatoscope,malignant
+142,52,dermatoscope,malignant
+142,53,dermatoscope,malignant
+143,54,dermatoscope,malignant
+144,55,dermatoscope,malignant
+144,56,dermatoscope,malignant
+144,57,dermatoscope,malignant
+144,58,dermatoscope,malignant
+144,59,dermatoscope,malignant
+145,60,dermatoscope,malignant
+146,61,dermatoscope,benign
+146,62,dermatoscope,malignant
+146,63,dermatoscope,malignant
+146,64,dermatoscope,malignant
+146,65,dermatoscope,malignant
+147,66,dermatoscope,malignant
+147,67,dermatoscope,malignant
+147,68,dermatoscope,malignant
+147,69,dermatoscope,malignant
+147,70,dermatoscope,benign
+148,71,dermatoscope,malignant
+148,72,dermatoscope,malignant
+148,73,dermatoscope,malignant
+148,74,dermatoscope,malignant
+148,75,dermatoscope,benign
+149,76,dermatoscope,benign
+149,77,dermatoscope,malignant
+149,78,dermatoscope,malignant
+149,79,dermatoscope,malignant
+149,80,dermatoscope,malignant
+150,81,dermatoscope,malignant
+151,82,dermatoscope,malignant
+151,83,dermatoscope,benign
+151,84,dermatoscope,malignant
+151,85,dermatoscope,malignant
+151,86,dermatoscope,malignant
+152,87,dermatoscope,benign
+152,88,dermatoscope,malignant
+152,89,dermatoscope,malignant
+152,90,dermatoscope,malignant
+152,91,dermatoscope,malignant
+153,92,dermatoscope,malignant
+153,93,dermatoscope,benign
+153,94,dermatoscope,malignant
+153,95,dermatoscope,malignant
+153,96,dermatoscope,malignant
+154,97,dermatoscope,benign
+154,98,dermatoscope,malignant
+154,99,dermatoscope,benign
+154,100,dermatoscope,malignant

@@ -35,5 +35,5 @@ python3 -m http.server
 ## Credits
 
 Tissue pictures: skin tumours of dogs on five scanners (Wilm et al., 2023), CC BY 4.0 according to its page, resized. Skin lesions: Memorial Sloan Kettering Cancer Center and
-Hospital Italiano de Buenos Aires, ISIC Archive, CC BY 4.0 and CC0, resized. Typeface: Instrument Sans, SIL Open Font License (`fonts/OFL-instrument-sans.txt`). Results for Phikon, Phikon-v2, Kaiko and PLIP
+Hospital Italiano de Buenos Aires, ISIC Archive, CC BY 4.0 and CC0, resized. Typeface: Instrument Sans, SIL Open Font License (`fonts/OFL-instrument-sans.txt`). Results for Phikon, Phikon-v2, Kaiko, PLIP, ConvNeXt V2-B, MONET and MAKE
 are shown for non-commercial research only.

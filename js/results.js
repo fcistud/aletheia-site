@@ -270,9 +270,9 @@
   };
   function hospitals() {
     const names = { ...res.encoders, ...res.more }, columns = ["accuracy", "own", "corrected", "reweighted"];
-    grouped(get("hospital-table"), ["Hospital, encoder", "True", "Own test", "Corrected", "By the labels alone", "Own test off by", "Corrected off by", "By the labels off by"],
+    grouped(get("hospital-table"), ["Hospital, encoder", "True", "Own test", "Corrected", "By the labels alone", "Own test off by", "Corrected off by", "By the labels off by", "Interval holds the truth"],
       Object.entries(res.hospitals).map(([place, d]) => [`${place}: the dermatoscope took ${pct(d.malignant)} of the malignant and ${pct(d.benign)} of the benign pictures, link ${fix(d.link)}`,
-        Object.entries(d.encoders).map(([e, v]) => ({ cells: [names[e].name, ...columns.map((k) => pct(v[k], 1)), ...["own", "corrected", "reweighted"].map((k) => gap(v[`off_${k}`]))] }))]));
+        Object.entries(d.encoders).map(([e, v]) => ({ cells: [names[e].name, ...columns.map((k) => pct(v[k], 1)), ...["own", "corrected", "reweighted"].map((k) => gap(v[`off_${k}`])), pct(v.covered)] }))]));
     predictions(get("hospital-rules"), HOSPITAL_RULES, res.hospitals, {}, ["Rule", "Supported"], names);
   }
 

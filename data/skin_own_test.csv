@@ -1,0 +1,201 @@
+label,device,call,patient
+benign,body scan,benign,1
+benign,dermatoscope,malignant,2
+benign,body scan,benign,3
+benign,body scan,benign,4
+benign,body scan,benign,5
+benign,body scan,benign,6
+benign,body scan,benign,7
+benign,body scan,benign,8
+benign,dermatoscope,malignant,4
+benign,body scan,benign,9
+benign,body scan,benign,5
+benign,body scan,benign,10
+benign,body scan,benign,11
+benign,dermatoscope,malignant,12
+benign,body scan,benign,13
+benign,body scan,benign,14
+benign,body scan,benign,15
+benign,dermatoscope,malignant,16
+benign,body scan,benign,17
+benign,body scan,benign,13
+benign,body scan,benign,18
+benign,body scan,benign,19
+benign,body scan,benign,20
+benign,body scan,benign,21
+benign,body scan,benign,22
+benign,body scan,benign,23
+benign,body scan,benign,24
+benign,dermatoscope,benign,25
+benign,body scan,benign,15
+benign,body scan,benign,26
+benign,body scan,benign,27
+benign,body scan,benign,28
+benign,body scan,benign,20
+benign,body scan,benign,29
+benign,body scan,benign,30
+benign,body scan,benign,31
+benign,body scan,benign,32
+benign,body scan,benign,33
+benign,body scan,benign,34
+benign,body scan,benign,35
+benign,dermatoscope,malignant,36
+benign,body scan,benign,37
+benign,dermatoscope,malignant,38
+benign,body scan,benign,39
+benign,body scan,benign,40
+benign,body scan,benign,41
+benign,body scan,benign,42
+benign,body scan,benign,29
+benign,dermatoscope,malignant,43
+benign,body scan,benign,44
+benign,body scan,benign,45
+benign,dermatoscope,benign,46
+benign,body scan,benign,47
+benign,body scan,benign,10
+benign,body scan,benign,27
+benign,dermatoscope,malignant,48
+benign,dermatoscope,benign,49
+benign,body scan,benign,32
+benign,body scan,benign,50
+benign,body scan,benign,51
+benign,body scan,benign,3
+benign,body scan,benign,24
+benign,body scan,benign,11
+benign,body scan,benign,5
+benign,body scan,benign,52
+benign,body scan,benign,53
+benign,body scan,benign,54
+benign,body scan,benign,21
+benign,body scan,benign,10
+benign,body scan,benign,10
+benign,body scan,benign,21
+benign,body scan,benign,55
+benign,body scan,benign,3
+benign,dermatoscope,malignant,56
+benign,body scan,benign,52
+benign,body scan,benign,57
+benign,dermatoscope,benign,58
+benign,body scan,benign,11
+benign,dermatoscope,malignant,59
+benign,body scan,benign,20
+benign,dermatoscope,benign,60
+benign,body scan,benign,61
+benign,body scan,benign,50
+benign,body scan,benign,62
+benign,body scan,benign,63
+benign,body scan,benign,37
+benign,body scan,benign,32
+benign,body scan,benign,64
+benign,body scan,benign,3
+benign,body scan,benign,61
+benign,body scan,benign,65
+benign,dermatoscope,malignant,66
+benign,dermatoscope,malignant,12
+benign,body scan,benign,40
+benign,body scan,benign,67
+benign,body scan,benign,68
+benign,body scan,benign,37
+benign,body scan,benign,15
+benign,body scan,benign,69
+benign,dermatoscope,malignant,70
+malignant,dermatoscope,malignant,71
+malignant,dermatoscope,malignant,38
+malignant,dermatoscope,malignant,72
+malignant,body scan,benign,73
+malignant,dermatoscope,malignant,74
+malignant,dermatoscope,malignant,75
+malignant,dermatoscope,malignant,76
+malignant,dermatoscope,malignant,77
+malignant,dermatoscope,malignant,75
+malignant,body scan,malignant,78
+malignant,dermatoscope,malignant,79
+malignant,body scan,benign,7
+malignant,dermatoscope,malignant,80
+malignant,dermatoscope,malignant,81
+malignant,body scan,malignant,82
+malignant,dermatoscope,malignant,83
+malignant,dermatoscope,malignant,84
+malignant,dermatoscope,malignant,85
+malignant,dermatoscope,malignant,75
+malignant,body scan,malignant,32
+malignant,dermatoscope,malignant,86
+malignant,dermatoscope,malignant,75
+malignant,dermatoscope,malignant,87
+malignant,body scan,benign,46
+malignant,dermatoscope,malignant,88
+malignant,body scan,benign,9
+malignant,dermatoscope,malignant,89
+malignant,dermatoscope,malignant,90
+malignant,dermatoscope,malignant,91
+malignant,dermatoscope,malignant,92
+malignant,dermatoscope,malignant,93
+malignant,dermatoscope,malignant,94
+malignant,body scan,benign,95
+malignant,dermatoscope,malignant,96
+malignant,dermatoscope,malignant,97
+malignant,dermatoscope,malignant,94
+malignant,dermatoscope,malignant,75
+malignant,dermatoscope,malignant,75
+malignant,dermatoscope,malignant,98
+malignant,dermatoscope,malignant,99
+malignant,dermatoscope,malignant,100
+malignant,dermatoscope,malignant,101
+malignant,dermatoscope,malignant,102
+malignant,dermatoscope,malignant,75
+malignant,body scan,malignant,21
+malignant,dermatoscope,malignant,75
+malignant,dermatoscope,malignant,65
+malignant,body scan,malignant,103
+malignant,dermatoscope,malignant,94
+malignant,body scan,benign,65
+malignant,body scan,malignant,54
+malignant,dermatoscope,malignant,85
+malignant,body scan,benign,52
+malignant,dermatoscope,malignant,75
+malignant,dermatoscope,malignant,90
+malignant,body scan,benign,104
+malignant,dermatoscope,malignant,105
+malignant,body scan,malignant,54
+malignant,dermatoscope,malignant,65
+malignant,dermatoscope,malignant,106
+malignant,dermatoscope,malignant,107
+malignant,body scan,benign,54
+malignant,dermatoscope,malignant,108
+malignant,dermatoscope,malignant,109
+malignant,body scan,benign,86
+malignant,dermatoscope,malignant,110
+malignant,dermatoscope,malignant,65
+malignant,dermatoscope,malignant,111
+malignant,dermatoscope,malignant,112
+malignant,dermatoscope,malignant,113
+malignant,dermatoscope,malignant,114
+malignant,dermatoscope,malignant,75
+malignant,body scan,malignant,115
+malignant,dermatoscope,malignant,69
+malignant,body scan,malignant,116
+malignant,body scan,benign,24
+malignant,body scan,benign,81
+malignant,dermatoscope,malignant,117
+malignant,dermatoscope,malignant,112
+malignant,dermatoscope,malignant,118
+malignant,dermatoscope,malignant,91
+malignant,dermatoscope,malignant,119
+malignant,dermatoscope,malignant,46
+malignant,dermatoscope,malignant,120
+malignant,dermatoscope,malignant,112
+malignant,body scan,benign,121
+malignant,dermatoscope,malignant,122
+malignant,dermatoscope,malignant,123
+malignant,dermatoscope,malignant,124
+malignant,dermatoscope,malignant,125
+malignant,body scan,benign,126
+malignant,dermatoscope,malignant,127
+malignant,body scan,benign,86
+malignant,dermatoscope,malignant,124
+malignant,body scan,benign,126
+malignant,dermatoscope,malignant,128
+malignant,body scan,malignant,86
+malignant,dermatoscope,malignant,74
+malignant,dermatoscope,malignant,120
+malignant,dermatoscope,malignant,111

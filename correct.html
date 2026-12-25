@@ -25,7 +25,7 @@
 <main id="main">
 <div class="wrap calc-head">
   <h1>Correct your own test</h1>
-  <p class="lead">If one label came mostly from one scanner, your accuracy may be too high. Fill in your counts to see by how much. Everything runs in this page: nothing you type or open leaves your computer.</p>
+  <p class="lead">If one label came mostly from one scanner or camera, your accuracy may be too high. Fill in your counts to see by how much. Everything runs in this page: nothing you type or open leaves your computer.</p>
 </div>
 
 <div class="wrap calc">
@@ -55,14 +55,18 @@
 
     <form id="tables" hidden>
       <fieldset><legend>The test you reported</legend>
-        <p class="hint">One row per tile or slide, with the columns <code>label</code>, <code>scanner</code>, <code>call</code> and <code>slide</code>.</p>
+        <p class="hint">One row per tile, slide or picture, with the columns <code>label</code>, <code>scanner</code>, <code>call</code> and <code>slide</code>.</p>
         <p class="file"><input type="file" id="file-own" accept=".csv,.tsv,.txt" aria-label="Table of the test you reported"></p>
       </fieldset>
       <fieldset><legend>The same slides on every scanner</legend>
         <p class="hint">One row per tile and scanner, with the columns <code>slide</code>, <code>tile</code>, <code>scanner</code> and <code>call</code>. No labels. If the scans are not aligned, leave out <code>tile</code>. If some are slides of your test, name them alike in both files.</p>
         <p class="file"><input type="file" id="file-rescans" accept=".csv,.tsv,.txt" aria-label="Table of the rescanned slides"></p>
       </fieldset>
-      <p class="small"><button type="button" class="link" id="load">Use our example</button>, or open its two files to see the format: <a href="data/own_test.csv" download>own_test.csv</a> and <a href="data/rescans.csv" download>rescans.csv</a>. More than two scanners are fine. A test from a single scanner has no link to correct; the page then says how many calls change on the other one. If a patient has several slides, put the patient under <code>slide</code>.</p>
+      <dl class="examples">
+        <div><dt><button type="button" class="link" data-example="tissue">Example: tissue on two scanners</button></dt><dd>We planted the link. Files: <a href="data/own_test.csv" download>test</a>, <a href="data/rescans.csv" download>rescans</a></dd></div>
+        <div><dt><button type="button" class="link" data-example="skin">Example: skin on two cameras</button></dt><dd>A hospital’s own link. Files: <a href="data/skin_own_test.csv" download>test</a>, <a href="data/skin_twice.csv" download>both cameras</a></dd></div>
+      </dl>
+      <p class="small">Cameras work like scanners: name the columns <code>device</code>, <code>patient</code> and <code>lesion</code> instead of scanner, slide and tile. More than two scanners are fine. A test from a single scanner has no link to correct; the page then says how many calls change on the other one. If a patient has several slides, put the patient under <code>slide</code>.</p>
     </form>
   </div>
 
@@ -76,6 +80,7 @@
       <div id="ruler"></div>
       <p class="num" id="r-sum"></p>
       <p id="r-text"></p>
+      <p class="small" id="r-known" hidden></p>
       <dl class="lines" id="r-lines"></dl>
     </div>
   </div>
@@ -85,7 +90,7 @@
   <h2>How to get the numbers</h2>
   <ol class="how">
     <li><b>Count your test.</b> For every tile or slide of the test you reported: its label, the scanner it came from, and what the model called it.</li>
-    <li><b>Scan ten slides on both scanners.</b> Take slides of the kind that the test holds, with both labels in about equal shares, and none that taught the model. Nobody has to mark anything on them. Ten are enough if each gives some eighteen tiles. If your model gives one answer per slide, plan for about a hundred.</li>
+    <li><b>Scan ten slides on both scanners.</b> Take slides of the kind that the test holds, with both labels in about equal shares, and none that taught the model. Nobody has to mark anything on them. Ten are enough if each gives some eighteen tiles. If your model gives one answer per slide or per picture, plan for about a hundred.</li>
     <li><b>Run the model on both scans.</b> They have to be the same slides, not the same tiles. Only to count the calls that change must the tiles match, and two scans of a slide are shifted and slightly turned. Our code has a tool that finds the matching tiles.</li>
     <li><b>Keep the cut-off.</b> Use the one with which you reported the accuracy, on both scanners.</li>
   </ol>
@@ -95,7 +100,7 @@
   <h2>When not to trust it</h2>
   <div class="six">
     <div><h3>Other tissue on the ten slides</h3><p>The scanner may move the calls on other tissue more or less than on yours. With pieces of other organs, or with other slides from another hospital, the correction can go much too far.</p></div>
-    <div><h3>More than the scanner changes</h3><p>If each scanner stands in another hospital, patients and staining differ as well. The correction takes out what the rescans show, and that is the scanner alone.</p></div>
+    <div><h3>More than the scanner changes</h3><p>If each scanner stands in another hospital, patients and staining differ as well. The correction takes out what the rescans show, and that is the scanner alone. Inside one hospital, too, two devices may see different kinds of cases. On skin pictures from New York the corrected accuracy came out too low, probably for this reason.</p></div>
     <div><h3>More than two labels</h3><p>The net shift no longer settles the accuracy. Correct one label against all others, one at a time.</p></div>
   </div>
   <p class="small" style="margin-top:1.8rem">The same calculation on the command line: <code>python -m aletheia.correct own_test.csv rescans.csv</code>. Page and program agree on 1,000 random tables to twelve decimal places.<span class="if-private"> The code, with the tool that finds the matching tiles, will be public with the paper.</span></p>

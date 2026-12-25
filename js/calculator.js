@@ -1,38 +1,41 @@
 /* The calculator page. Counts give the corrected accuracy; two tables also give its interval. Nothing is sent anywhere. */
 (function () {
   const { pct, fix, onResize } = Chart, get = (id) => document.getElementById(id), make = (tag, text) => { const n = document.createElement(tag); n.textContent = text; return n; };
-  const START = window.REPORT, example = START.models.linked, about = START.task;
+  const START = window.REPORT, example = START.models.linked, about = START.task, OURS = { scanner: "scanner", slide: "slide", tile: "tile" };
   let shown = null;
 
+  /* The answer uses the words of the tables: tiles of slides on scanners, or lesions of patients on cameras. */
   function show(d) {
-    shown = d; get("message").hidden = true; get("out").hidden = false;
+    const { scanner, slide, tile } = d.words || OURS, rescanned = slide === "slide", twice = rescanned ? "rescanned slides" : `${slide}s recorded on every ${scanner}`;
+    shown = d; get("message").hidden = true; get("out").hidden = false; get("r-known").hidden = true;
     get("r-own").textContent = pct(d.own, 1); get("r-corrected").textContent = pct(d.corrected, 1);
     const points = 100 * d.overstated;
     get("r-sum").textContent = sumOf(d);
     const interval = d.low === undefined ? "" : ` The 95% interval of the corrected accuracy runs from ${pct(d.low, 1)} to ${pct(d.high, 1)}.`;
-    get("r-text").textContent = (Math.abs(points) < 0.05 ? "The link between label and scanner does not change this accuracy."
-      : points > 0 ? `${fix(points, 1)} points of the reported accuracy come from the link between label and scanner.`
-        : `The link between label and scanner hides ${fix(-points, 1)} points of accuracy.`) + interval;
-    const lines = [["Link between label and scanner, from 0 to 1", fix(Math.abs(d.link))], ...d.called.map((v, i) => [`Called “${d.positive}” on ${d.scanners[i]}`, pct(v, 1)])];
+    get("r-text").textContent = (Math.abs(points) < 0.05 ? `The link between label and ${scanner} does not change this accuracy.`
+      : points > 0 ? `${fix(points, 1)} points of the reported accuracy come from the link between label and ${scanner}.`
+        : `The link between label and ${scanner} hides ${fix(-points, 1)} points of accuracy.`) + interval;
+    const lines = [[`Link between label and ${scanner}, from 0 to 1`, fix(Math.abs(d.link))], ...d.called.map((v, i) => [`Called “${d.positive}” on ${d.scanners[i]}`, pct(v, 1)])];
     if (d.low !== undefined) {
-      if (d.matched) lines.push(["Calls that change with the scanner", `${pct(d.changed, 1)} (95% interval ${pct(d.changedLow, 1)} to ${pct(d.changedHigh, 1)})`]);
-      if (Number.isFinite(d.reweighted)) lines.push(["From the labels alone, every scanner counted alike", pct(d.reweighted, 1)]);
-      lines.push(["Your test", `${d.tiles.toLocaleString("en")} tiles, ${d.slides} slides`], ["Rescanned", `${d.rescannedTiles.toLocaleString("en")} tiles, ${d.rescannedSlides} slides`]);
-      if (d.dropped) lines.push(["Left out, not seen on every scanner", `${d.dropped} tile${d.dropped > 1 ? "s" : ""}`]);
-      if (points > 0.05 && d.error > 0) lines.push(["What would narrow the interval most", d.errorRescans > d.errorTest ? "more rescanned slides" : "more slides in the test"]);
-      if (d.shared) lines.push(["Slides in both tables", `${d.shared}, each left out of both at once for the interval. If these are different slides, give them different names`]);
-      if (d.error < 1e-9) lines.push(["Take care", "all slides agree, so the interval has no width and says nothing about other slides"]);
-      if (Math.min(d.slides, d.rescannedSlides) < 5) lines.push(["Take care", "fewer than five slides, so the interval is rough"]);
+      if (d.matched) lines.push([`Calls that change with the ${scanner}`, `${pct(d.changed, 1)} (95% interval ${pct(d.changedLow, 1)} to ${pct(d.changedHigh, 1)})`]);
+      if (Number.isFinite(d.reweighted)) lines.push([`From the labels alone, every ${scanner} counted alike`, pct(d.reweighted, 1)]);
+      lines.push(["The test", `${d.tiles.toLocaleString("en")} ${tile}s, ${d.slides} ${slide}s`], [rescanned ? "Rescanned" : `Recorded on every ${scanner}`, `${d.rescannedTiles.toLocaleString("en")} ${tile}s, ${d.rescannedSlides} ${slide}s`]);
+      if (d.dropped) lines.push([`Left out, not seen on every ${scanner}`, `${d.dropped} ${tile}${d.dropped > 1 ? "s" : ""}`]);
+      if (points > 0.05 && d.error > 0) lines.push(["What would narrow the interval most", d.errorRescans > d.errorTest ? `more ${twice}` : `more ${slide}s in the test`]);
+      if (d.shared) lines.push([`In both tables`, `${d.shared} ${slide}s, each left out of both at once for the interval. If these are different ${slide}s, give them different names`]);
+      if (d.error < 1e-9) lines.push(["Take care", `all ${slide}s agree, so the interval has no width and says nothing about other ${slide}s`]);
+      if (Math.min(d.slides, d.rescannedSlides) < 5) lines.push(["Take care", `fewer than five ${slide}s, so the interval is rough`]);
     }
     get("r-lines").replaceChildren(...lines.map(([k, v]) => { const row = document.createElement("div"); row.append(make("dt", k), make("dd", v)); return row; }));
     Ruler(get("ruler"), d);
   }
   /* A test from one scanner has no link. What the rescans still give is a ceiling: a call that stays the same stays right or wrong. */
   function ceiling(d) {
-    refuse(`This test holds one scanner only, so there is no link to correct. Of the calls on your rescanned slides, ${pct(d.share, 1)} change with the scanner (95% interval ${pct(d.low, 1)} to ${pct(d.high, 1)}). `
-      + `A call that stays the same stays right or wrong. So on tissue like that of these slides, the accuracy on ${d.others.join(" or ")} differs from your ${pct(d.own, 1)} by ${Math.ceil(100 * d.high)} points at most, up or down. That is a ceiling, not a forecast.`
-      + (d.share === 0 ? " No call changed on these slides. That does not show that none would on others." : "")
-      + (d.dropped ? ` ${d.dropped} rescanned tiles were left out, because a scanner is missing.` : "") + (d.rescannedSlides < 5 ? " Fewer than five slides: the interval is rough." : ""));
+    const { scanner, slide, tile } = d.words;
+    refuse(`This test holds one ${scanner} only, so there is no link to correct. Of the calls on the ${tile}s in your second table, ${pct(d.share, 1)} change with the ${scanner} (95% interval ${pct(d.low, 1)} to ${pct(d.high, 1)}). `
+      + `A call that stays the same stays right or wrong. So on cases like these ${tile}s, the accuracy on ${d.others.join(" or ")} differs from your ${pct(d.own, 1)} by ${Math.ceil(100 * d.high)} points at most, up or down. That is a ceiling, not a forecast.`
+      + (d.share === 0 ? ` No call changed on these ${slide}s. That does not show that none would on others.` : "")
+      + (d.dropped ? ` ${d.dropped} ${tile}${d.dropped > 1 ? "s" : ""} of the second table ${d.dropped > 1 ? "were" : "was"} left out, because a ${scanner} is missing.` : "") + (d.rescannedSlides < 5 ? ` Fewer than five ${slide}s: the interval is rough.` : ""));
   }
   function refuse(text) { shown = null; get("out").hidden = true; get("message").hidden = false; get("message").textContent = text; }
 
@@ -67,18 +70,28 @@
   /* ---- Two tables ---- */
   const text = { own: null, rescans: null };
   function fromTables() {
-    if (text.own === null || text.rescans === null) return refuse(text.own === null && text.rescans === null ? "Choose the two tables, or use our example." : "Now choose the second table.");
+    if (text.own === null || text.rescans === null) return refuse(text.own === null && text.rescans === null ? "Choose the two tables, or open an example." : "Now choose the second table.");
     try {
-      const own = Correct.parse(text.own), rescans = Correct.parse(text.rescans);
-      return new Set(own.map((r) => r.scanner)).size === 1 && own[0].scanner ? ceiling(Correct.oneScanner(own, rescans)) : show(Correct.fromTables(own, rescans));
+      const own = Correct.parse(text.own), rescans = Correct.parse(text.rescans), devices = new Set(Correct.inOurWords(own, rescans)[0].map((r) => r.scanner));
+      return devices.size === 1 && !devices.has(undefined) && !devices.has("") ? ceiling(Correct.oneScanner(own, rescans)) : show(Correct.fromTables(own, rescans));
     } catch (e) { return refuse(`This cannot be corrected: ${e.message}.`); }
   }
   for (const k of ["own", "rescans"]) get(`file-${k}`).addEventListener("change", async (e) => { const f = e.target.files[0]; text[k] = f ? await f.text() : null; fromTables(); });
-  get("load").addEventListener("click", async () => {
-    try { [text.own, text.rescans] = await Promise.all(["own_test", "rescans"].map(async (n) => { const r = await fetch(`data/${n}.csv`); if (!r.ok) throw new Error(n); return r.text(); })); } catch (e) { return refuse("The example could not be loaded."); }
+  /* Two examples. The true accuracy of each model is known from other cases, which neither table holds. */
+  const EXAMPLES = {
+    tissue: { files: ["own_test.csv", "rescans.csv"], where: "on other tissue" },
+    skin: { files: ["skin_own_test.csv", "skin_twice.csv", "skin_example.json"], where: "on other patients", credit: " Pictures: Memorial Sloan Kettering Cancer Center, ISIC Archive, CC BY 4.0 and CC0." },
+  };
+  async function open(name) {
+    const { files, where, credit = "" } = EXAMPLES[name]; let known;
+    try { [text.own, text.rescans, known] = await Promise.all(files.map(async (n) => { const r = await fetch(`data/${n}`); if (!r.ok) throw new Error(n); return r.text(); })); } catch (e) { return refuse("The example could not be loaded."); }
     ["own", "rescans"].forEach((k) => { get(`file-${k}`).value = ""; });
-    return fromTables();
-  });
+    fromTables();
+    get("r-known").textContent = `Its true accuracy, measured ${where}: ${pct(known ? JSON.parse(known).accuracy : example.accuracy, 1)}.${credit}`;
+    get("r-known").hidden = false;
+    return undefined;
+  }
+  document.querySelectorAll("[data-example]").forEach((b) => b.addEventListener("click", () => open(b.dataset.example)));
 
   const update = () => { const tables = document.querySelector("[name=way]:checked").value === "tables"; get("counts").hidden = tables; get("tables").hidden = !tables; return tables ? fromTables() : fromCounts(); };
   /* The form starts with the model of the sample report. */
@@ -89,6 +102,8 @@
   document.querySelectorAll("[name=way]").forEach((r) => r.addEventListener("change", update));
   get("counts").addEventListener("input", fromCounts);
   ["counts", "tables"].forEach((id) => get(id).addEventListener("submit", (e) => e.preventDefault()));
-  update();
+  /* correct.html#skin opens that example. */
+  const wanted = location.hash.slice(1);
+  if (Object.hasOwn(EXAMPLES, wanted)) { document.querySelector("[name=way][value=tables]").checked = true; get("counts").hidden = true; get("tables").hidden = false; open(wanted); } else update();
   onResize(() => { if (shown) Ruler(get("ruler"), shown); });
 })();

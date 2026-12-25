@@ -1,6 +1,6 @@
 /* node tools/check_correct.js [FILE] : the calculator against results of the Python version (python -m aletheia.correct).
-   tools/correct_cases.json holds random tables with one to four scanners, matched or not, in three file formats, and what
-   Python says. */
+   tools/correct_cases.json holds random tables with one to four scanners, matched or not, in three file formats, some in the
+   words of other fields and some with a mistake, and what Python says. */
 const path = require("path"), Correct = require("../js/correct.js"), cases = require(path.resolve(process.argv[2] || path.join(__dirname, "correct_cases.json")));
 let largest = 0, wrong = 0;
 cases.forEach((c, i) => {

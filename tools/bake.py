@@ -120,7 +120,7 @@ def facts(r, names):
     human_too = r["sixth"]["cells"]  # the same encoder on the human slides, link 1
     said = {"own": "own", "corrected": "corrected", "true": "accuracy", "off_own": "off_own", "off_corrected": "off"}
     out |= {f"sixth_human_{k}": spread([100 * human_too[v]]) for k, v in said.items()}
-    if "hospitals" in r:  # nothing planted, three encoders that may be used commercially
+    if "hospitals" in r:  # nothing planted, the encoders that may be used commercially
         licences = {e: v["licence"] for e, v in (r["encoders"] | r["more"]).items()}
         for key, place in (("ny", r["hospitals"]["New York"]), ("ba", r["hospitals"]["Buenos Aires"])):
             shown = [v for e, v in place["encoders"].items() if licences[e] in OPEN]
