@@ -5,7 +5,7 @@
   const OTHER_WORDS = { scanner: ["device", "camera", "source", "hospital"], slide: ["patient"], kind: ["diagnosis", "tissue"] };
   const NEEDED = { "own test": ["label", "scanner", "score", "slide"], "other cases": ["kind", "scanner", "score", "slide"] };
   const MISSING = new Set(["", "NA", "N/A", "n/a", "#N/A", "NaN", "nan", "null", "NULL", "None"]);
-  const DRAWS = 2000, FEWEST = 5, HARDLY = 0.05; // samples for the interval; cases of a kind from each scanner, or its shift is left out; a link below this is none
+  const DRAWS = 2000, FEWEST = 5, HARDLY = 0.05, EDGE = 1e-6, MANY = 0.2; // samples for the interval; cases of a kind from each scanner, or its shift is left out; a link below this is none; a probability this close to 0 or 1 is cut there, and with more than this share of them we refuse
   const sum = (v) => v.reduce((a, b) => a + b, 0), mean = (v) => sum(v) / v.length;
 
   /* The generator mulberry32 with seed 0, as in the Python version: numbers from 0 up to 1. */
@@ -93,7 +93,9 @@
     let cut = cutoff ?? (odds ? 0.5 : 0);
     if (odds) {
       if (!(cut > 0 && cut < 1)) throw new Error("the scores are probabilities, so the cut-off has to lie between 0 and 1");
-      const clip = (v) => Math.min(Math.max(v, 1e-6), 1 - 1e-6), logit = (p) => Math.log(clip(p) / clip(1 - p));
+      const all = [...score, ...theirs], ends = all.filter((v) => Math.abs(v - 0.5) >= 0.5 - EDGE).length / all.length;
+      if (ends > MANY) throw new Error(`${Math.floor(100 * ends + 0.5)}% of the probabilities are 0 or 1, or nearly so, and do not show how far they move. Give the scores before they became probabilities`);
+      const clip = (v) => Math.min(Math.max(v, EDGE), 1 - EDGE), logit = (p) => Math.log(clip(p) / clip(1 - p));
       score = score.map(logit); theirs = theirs.map(logit); cut = logit(cut);
     }
     score = score.map((v) => v - cut); theirs = theirs.map((v) => v - cut);
