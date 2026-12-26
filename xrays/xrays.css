@@ -102,4 +102,4 @@ code { font: 0.92em ui-monospace, "SF Mono", Menlo, Consolas, monospace; backgro
   .criteria td.n::before { content: attr(data-who) ": "; color: var(--ink-2); }
   .criteria td.none { display: none; }
 }
-.choose td small { display: block; color: var(--ink-2, inherit); font-size: 0.82em; font-weight: 400; margin-top: 0.2rem; }
+.choose td small, .again td small { display: block; color: var(--ink-2, inherit); font-size: 0.82em; font-weight: 400; margin-top: 0.2rem; }

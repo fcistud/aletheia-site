@@ -129,8 +129,24 @@
       <tr><th scope="row">With radiologists’ eyes</th><td class="what">The first two again, for lung opacity as radiologists saw it on the films, without any report. Those readings are for research only, so this page gives no numbers</td><td class="n none"></td><td class="n none"></td><td>{{X6}}</td></tr>
     </tbody>
   </table>
-  <p class="aside">The numbers leave out two of the public classifiers, which may be used for research only. The outcome counts all of them.{{guess_words}}</p>
+  <p class="aside">The numbers leave out two of the public classifiers, which may be used for research only. The outcome counts all of them.{{guess_words}}{{weak_words}}</p>
   <details style="margin-top:1rem"><summary>Show all accuracies</summary><div id="numbers" style="margin-top:0.6rem"></div></details>
+</section>
+
+<section class="wrap" id="again">
+  <h2 style="max-width:20em">Then we tried it on four findings we had left out</h2>
+  <p class="lead" style="margin-top:0.9rem">Infiltration, mass, nodule and emphysema, under a second plan that we fixed before any classifier had learned them. {{again_held}} of its five criteria held. The one that failed is the main result: the correction took out only about half of the error, and a rule of thumb came nearer.</p>
+  <table class="criteria again">
+    <thead><tr><th scope="col">Criterion</th><th scope="col">What it asks</th><th scope="col">New classifiers</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">The main result again</th><td class="what">The correction leaves at most half of the error, and comes nearer than any rule of thumb. The best one takes off 11 points for a complete link and needs no pairs</td><td class="n" data-who="New classifiers">{{again_Y1_own}} → {{again_Y1_corrected}}<small>rule of thumb: {{again_Y1_known}}</small></td><td>{{Y1}}</td></tr>
+      <tr><th scope="row">Test the AI on the pairs</th><td class="what">In a small test, its accuracy on 25 and 25 patients X-rayed both ways is nearer to the truth than the corrected one</td><td class="n" data-who="New classifiers">{{again_Y2_scored}}<small>corrected: {{again_Y2_corrected}}</small></td><td>{{Y2}}</td></tr>
+      <tr><th scope="row">With all the pairs</th><td class="what">The same in a large test, with every patient X-rayed both ways</td><td class="n" data-who="New classifiers">{{again_Y3_scored}}<small>corrected: {{again_Y3_corrected}}</small></td><td>{{Y3}}</td></tr>
+      <tr><th scope="row">Still too high</th><td class="what">On average the corrected accuracy is above the truth for each of the four findings</td><td class="n" data-who="New classifiers">{{again_low}} to {{again_high}}</td><td>{{Y4}}</td></tr>
+      <tr><th scope="row">Where the rest is</th><td class="what">Patients X-rayed both ways set off more alarms than others when they stand, and at most half as many more in bed. In points, with and without the finding</td><td class="n" data-who="New classifiers">{{again_standing_cases}}, {{again_standing_controls}}<small>in bed: {{again_bed_cases}}, {{again_bed_controls}}</small></td><td>{{Y5}}</td></tr>
+    </tbody>
+  </table>
+  <p class="aside">Points off the truth where nothing else is said, bed against clinic. The hospital, the films and the patients are the same as before, so this is no check elsewhere. A second program, written from the plan alone by another AI agent, agrees on all five.</p>
 </section>
 
 <section class="wrap" id="choose">
@@ -145,7 +161,7 @@
       <tr><th scope="row">The sick were in bed, the others stood, and nobody was X-rayed both ways</th><td class="what">Nothing here can repair this test. The next one should hold both kinds of X-ray in both groups</td><td class="n" data-who="Public classifiers">–</td><td class="n" data-who="New classifiers">–</td></tr>
     </tbody>
   </table>
-  <p class="aside">Points off the truth, first as measured, then this way: averages over small tests with 200 films and up to 50 patients X-rayed both ways. We thought of the second row only after we had seen first results, so it was not one of our criteria and needs a check elsewhere.</p>
+  <p class="aside">Points off the truth, first as measured, then this way: averages over small tests with 200 films and up to 50 patients X-rayed both ways. We thought of the second row only after we had seen first results. For new classifiers it then held <a href="#again">under a second plan</a>. For public ones it needs a check, and in large tests they needed 50 patients of each group.</p>
 </section>
 
 <section class="wrap" id="yours">
@@ -223,7 +239,7 @@
 <section class="wrap" id="limits">
   <h2>Where it is weak</h2>
   <div class="split even weak">
-    <div><h3>It takes out most of the error, not all</h3><p>Bed against clinic, the corrected accuracy was still {{ready_X2_corrected}} points off for public classifiers and {{heads_X2_corrected}} for new ones, {{over_words}} So read the upper end of its 95% interval as “at most”. The interval covers chance, not this rest.{{worse_words}}</p></div>
+    <div><h3>It takes out most of the error, not all</h3><p>Bed against clinic, the corrected accuracy was still {{ready_X2_corrected}} points off for public classifiers and {{heads_X2_corrected}} for new ones, {{over_words}} So read the upper end of its 95% interval as “at most”. The interval covers chance, not this rest.{{worse_words}} For <a href="#again">four more findings</a> only about half of the error came out.</p></div>
     <div><h3>Two films are two moments</h3><p>A patient in bed is often sicker at that time than when standing, even if both reports say the same. So the change belongs to the whole situation: the view, the machine, the tubes and the state of the patient.</p></div>
     <div><h3>One hospital</h3><p>All films come from the NIH Clinical Center near Washington, a research hospital that admits people for its studies. They were taken between 1992 and 2015, and the patients and machines of a general hospital today are different. Six of the seven public classifiers learned from one other hospital.</p></div>
     <div><h3>Findings from reports</h3><p>A program read the findings out of written reports, and it misses more in some views than in others. Every accuracy here, the true one too, is an accuracy against these reports.</p></div>
@@ -234,7 +250,7 @@
 <footer class="wrap">
   <div class="split even">
     <p>Films and findings: ChestX-ray14, NIH Clinical Center (<a href="https://nihcc.app.box.com/v/ChestXray-NIHCC">original download site</a>; Wang et al., <a href="https://arxiv.org/abs/1705.02315">CVPR 2017</a>). We test the correction, not the classifiers: none of them is ranked here, and as far as we know none is offered as a medical product.</p>
-    <p>Aletheia is a research project, not a medical device. The plan with the six criteria was fixed before any classifier read a film for us; its <a href="../plan-xrays.sha256">hash</a> went online on 26 December 2026. The dashboard on our front page of March 2026 showed the model Prov-GigaPath as an example. We hold no data for that audit. Our audit of the model Phikon did run, and we have repeated it. <a href="../results.html">Earlier studies</a></p>
+    <p>Aletheia is a research project, not a medical device. The plan with the six criteria was fixed before any classifier read a film for us, the second plan before any had learned its four findings. Their hashes (<a href="../plan-xrays.sha256">first</a>, <a href="../plan-xrays-again.sha256">second</a>) went online on 26 December 2026, before the results. The dashboard on our front page of March 2026 showed the model Prov-GigaPath as an example. We hold no data for that audit. Our audit of the model Phikon did run, and we have repeated it. <a href="../results.html">Earlier studies</a></p>
   </div>
 </footer>
 <script src="data.js"></script>

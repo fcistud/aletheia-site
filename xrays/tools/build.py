@@ -62,6 +62,16 @@ for family, table in rows.items():
 for family, each in D["single"].items():
     for kind, r in each.items():
         facts |= {f"{family}_{'clinic' if 'clinic' in kind else 'come'}_{k}": points(v) for k, v in r.items()}
+A = D["again"]  # the second plan, four more findings
+for c, v in A["held"].items():
+    facts[c] = f'<span class="mark" data-holds="{OPEN[v]}">{WORDS[v]}</span>'
+facts |= {f"again_{c}_{k}": points(v) for c, r in A["points"].items() for k, v in r.items()}
+facts |= {f"again_{k}": whole(v) for k, v in A["gap"].items()}
+facts |= dict(again_low=points(min(A["above"].values())), again_high=points(max(A["above"].values())),
+              again_held=("None", "One", "Two", "Three", "Four", "Five")[sum(v is True for v in A["held"].values())])  # fmt: skip
+W = D["weakest"]
+facts["weak_words"] = (f" The third row says less than it seems: in {whole(W['ready']['weak'])} of 100 pairs of public classifiers the worse one was one of the same two. "
+                       "It shows that a weak one is found, not that close ones are told apart.")  # fmt: skip
 # Sentences that depend on what came out
 failed = [c for c, v in D["held"].items() if v is not True]
 says = {"X1": "the correction of films as they come", "X2": "the correction of bed against clinic", "X3": "the choice between two classifiers",
@@ -92,6 +102,13 @@ typed = {
     "only the average of the public classifiers for pneumothorax moved away from the truth": worse == [("ready", "Pneumothorax")],
     "like with like is best if both groups were X-rayed both ways": all(r["labels"] <= min(r["corrected"], r["scored"]) for r in come),
     "patients X-rayed both ways are the better test if the sick were in bed and the others stood": all(r["scored"] < r["corrected"] < r["own"] for r in clinic),
+}
+typed |= {
+    "in the second plan only the main result failed, and only at the rule of thumb": A["held"] == dict(Y1=False, Y2=True, Y3=True, Y4=True, Y5=True)
+    and A["held_free"] == A["held"] and A["points"]["Y1"]["known"] < A["points"]["Y1"]["corrected"] <= A["points"]["Y1"]["own"] / 2,
+    "there only about half of the error came out": 0.42 < A["points"]["Y1"]["corrected"] / A["points"]["Y1"]["own"] < 0.58,
+    "none of the four that held did so narrowly": not any(A["narrowly"].values()),
+    "nearly always the worse public classifier is one of two": W["ready"]["weak"] > 0.9,
 }
 wrong = [words for words, true in typed.items() if not true]
 if wrong and not D["invented"]:
