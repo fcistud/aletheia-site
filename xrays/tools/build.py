@@ -70,6 +70,8 @@ facts["failed_words"] = f" What did not hold: {', and '.join(says[c] for c in fa
 F = D["families"]
 facts["guess_words"] = (f" A rule of thumb that needs no pairs, 11 points for a complete link, ends {points(F['ready']['X2']['known'])} and "
                         f"{points(F['heads']['X2']['known'])} points from the truth, bed against clinic.")  # fmt: skip
+near = [who for k, who in (("ready", "public"), ("heads", "new")) if F[k]["X2"]["known"] < F[k]["X2"]["corrected"] + 0.005]
+facts["guess_words"] += f" For {' and '.join(near)} classifiers that is as near as the correction." if near else ""
 over = [r["corrected_full"] > r["true_full"] for table in rows.values() for r in table.values()]
 facts["over_words"] = "and for every finding it was too high." if all(over) else f"and it was too high for {sum(over)} of {len(over)} averages."
 names, who = {"Edema": "oedema"}, dict(ready="public classifiers", heads="new classifiers")
