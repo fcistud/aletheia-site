@@ -5,6 +5,7 @@
   const get = (id) => document.getElementById(id), encoder = get("encoder"), family = get("family");
   const option = (parent, value, text) => { const o = document.createElement("option"); o.value = value; o.textContent = text; parent.appendChild(o); };
   Object.entries(res.encoders).forEach(([k, e]) => option(encoder, k, e.name));
+  if (res.encoders.dinob) encoder.value = "dinob"; // the page opens with the encoder whose licence allows any use
   const first = Object.keys(res.encoders)[0];
   Object.entries(FAMILIES).forEach(([k, f]) => { if (res.endpoints[first][k]) option(family, k, f.name); });
   option(family, "interference", "Biological imbalance (should stay silent)");
@@ -281,9 +282,10 @@
   };
   function biopsies() {
     const b = res.biopsies, names = res.encoders, at = (e, k, d) => { const c = b.curves[e]; return c[k][c.dose.findIndex((x) => Math.abs(x - d) < 1e-6)]; }, every = Object.keys(b.models);
+    const beside = (d) => { const v = b.beside.by[d.toFixed(1)]; return { cells: ["Midnight-12k (added)", ...["accuracy", "own", "corrected"].map((k) => pct(v[k], 1)), ...["own", "corrected", "labelled", "guess", "half", "perfect"].map((k) => gap(v[`off_${k}`])), pct(v.covered)] }; };
     grouped(get("biopsy-table"), ["Link, encoder", "True", "Own test", "Corrected", "Own test off by", "Corrected off by", "Labelled audit off by", "Guess off by", "Flat “50%” off by", "A perfect value off by", "Interval holds the truth"],
       [...[[0.5, "Link 0.5: three quarters of the slides with cancer from one scanner"], [0.8, "Link 0.8: nine in ten from one scanner"], [1, "Link 1: all from one scanner"]].map(([d, title]) => [title,
-        every.map((e) => ({ cells: [names[e].name, ...["accuracy", "own", "corrected"].map((k) => pct(at(e, k, d), 1)), ...["own", "corrected", "labelled", "guess", "half", "perfect"].map((k) => gap(at(e, `off_${k}`, d))), pct(at(e, "covered", d))] }))]),
+        [...every.map((e) => ({ cells: [names[e].name, ...["accuracy", "own", "corrected"].map((k) => pct(at(e, k, d), 1)), ...["own", "corrected", "labelled", "guess", "half", "perfect"].map((k) => gap(at(e, `off_${k}`, d))), pct(at(e, "covered", d))] })), beside(d)]]),
       ["Link 0.8, models that weigh the 60 squares themselves (attention), 20 divisions", every.map((e) => { const v = b.models[e].attention["0.8"]; return { cells: [names[e].name, ...["accuracy", "own", "corrected"].map((k) => pct(v[k], 1)), ...["own", "corrected", "labelled", "guess", "half", "perfect"].map((k) => gap(v[`off_${k}`])), pct(v.covered)] }; })]]);
     const WAYS = { corrected: "Corrected", labelled: "Labelled audit", guess: "Best guess, chosen afterwards", half: "Flat “50%”" };
     const CHOICE = { corrected: "Corrected", changed: "Count of the calls that change", fixed: "Always the model that saw slides on both scanners", own: "Own test" };

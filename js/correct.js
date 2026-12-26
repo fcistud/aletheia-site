@@ -204,20 +204,21 @@
   const MISSING = new Set(["", "NA", "N/A", "n/a", "#N/A", "NaN", "nan", "null", "NULL", "None"]);
 
   function parse(text, name = "a table") {
-    const src = text.replace(/^\uFEFF/, ""), head = src.split(/\r?\n/, 1)[0];
+    const src = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").replace(/^\s*\n/, ""), head = src.split("\n", 1)[0];
     const sep = [",", ";", "\t"].sort((p, q) => head.split(q).length - head.split(p).length)[0];
     const rows = []; let row = [], cell = "", quoted = false;
     for (let i = 0; i < src.length; i++) {
       const c = src[i];
       if (quoted) { if (c !== '"') cell += c; else if (src[i + 1] === '"') { cell += c; i++; } else quoted = false; }
-      else if (c === '"') quoted = true;
+      else if (c === '"' && cell.trim() === "") { cell = ""; quoted = true; } // elsewhere in a cell it is a character like any other, as in 5"
       else if (c === sep) { row.push(cell); cell = ""; }
       else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
-      else if (c !== "\r") cell += c;
+      else cell += c;
     }
     if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
     const names = (rows.shift() || []).map((v) => v.trim().toLowerCase()), again = names.find((n, i) => n && names.indexOf(n) !== i);
     if (again) throw new Error(`${name} has two columns named ${again}`);
+    if (rows.some((r) => r.slice(names.length).some((v) => v.trim() !== ""))) throw new Error(`${name} has rows with more cells than its first line. Do the numbers have a decimal comma?`);
     return rows.filter((r) => r.some((v) => v.trim() !== "")).map((r) => Object.fromEntries(names.map((k, i) => [k, (r[i] ?? "").trim()])));
   }
 
@@ -245,6 +246,9 @@
     else if (both[0].length && "slide" in both[0][0] && once(...both, "slide")) { both[1] = both[1].map((r) => ({ ...r, tile: r.slide })); words.tile = words.slide; }
     return [...both, words];
   }
+
+  /* A column patient that ``inOurWords`` did not take: only one table has it, or the model answers per tile. */
+  const unusedIn = (...tables) => tables.some((t) => t.length > 0 && "patient" in t[0]);
 
   /* The two labels and the scanners of the test. Says in words what does not fit. */
   function checked(own, rescans) {
@@ -304,7 +308,7 @@
     if (c.low - c.high > 1e-9) { // the whole interval lies outside
       throw new Error(`the model would be right for ${(100 * c.corrected).toFixed(0)}% of the ${words.tile}s, so the ${words.scanner} does not move the calls in the second table as it does in the test (are the names of the ${words.scanner}s the right way round?)`);
     }
-    return { ...c, scanners, labels, positive: labels[1], tiles: own.length, slides: tested.size, ...about, shared, interval, words };
+    return { ...c, scanners, labels, positive: labels[1], tiles: own.length, slides: tested.size, ...about, shared, interval, words, unused: unusedIn(own, rescans) };
   }
 
   /* The calls that change, for a test whose tiles all come from one scanner. */
@@ -315,7 +319,7 @@
     const { twice, twiceSlide, ...about } = seenOn(rescans, [home, ...others], labels[1]);
     if (about.rescannedSlides < 2) throw new Error("the interval needs at least two rescanned slides");
     return { ...changes(twice, twiceSlide, interval), own: own.filter((r) => r.label === r.call).length / own.length, home, others, tiles: own.length,
-      slides: new Set(own.map((r) => r.slide)).size, ...about, interval, words };
+      slides: new Set(own.map((r) => r.slide)).size, ...about, interval, words, unused: unusedIn(own, rescans) };
   }
 
   /* Without an interval, from counts that fit on a slip of paper: tiles by label and scanner, and shares called positive. */
@@ -324,6 +328,6 @@
     return { own, overstated: over, corrected: own - over, link: linkOf(counts), called, counts };
   }
 
-  const api = { correct, fromTables, fromCounts, oneScanner, inOurWords, changes, parse, reachOf, links, linkOf };
+  const api = { correct, fromTables, fromCounts, oneScanner, inOurWords, changes, parse, reachOf, independent, links, linkOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Correct = api;
 })(typeof window !== "undefined" ? window : globalThis);

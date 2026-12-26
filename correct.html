@@ -73,12 +73,12 @@
 
     <form id="others" hidden>
       <fieldset><legend>The test you reported</legend>
-        <p class="hint">One row per case, with the columns <code>label</code>, <code>scanner</code>, <code>score</code> and <code>slide</code>. The score is what the model gives before the cut-off: a probability or any other number, not the yes or no, and on the same scale in both tables.</p>
+        <p class="hint">One row per case, with the columns <code>label</code>, <code>scanner</code>, <code>score</code> and <code>slide</code>. The score is what the model gives before the cut-off: a probability or any other number, not the yes or no, and on the same scale in both tables. Keep all decimals, and divide percentages by 100.</p>
         <p class="file"><input type="file" id="file-test" accept=".csv,.tsv,.txt" aria-label="Table of the test you reported, with scores"></p>
         <p class="row"><label for="cutoff">Cut-off, if it is not 0.5 for probabilities and 0 for others</label><input id="cutoff" inputmode="decimal"></p>
       </fieldset>
       <fieldset><legend>Other cases from both scanners</legend>
-        <p class="hint">Cases that show neither of your two labels, such as other diagnoses, at least five of a kind from each scanner. Columns: <code>kind</code>, <code>scanner</code>, <code>score</code> and <code>slide</code>. If a patient is in both tables, use the same name.</p>
+        <p class="hint">Cases that show neither of your two labels, such as other diagnoses, at least five of a kind from each scanner, on slides of three or more patients on either side. Columns: <code>kind</code>, <code>scanner</code>, <code>score</code> and <code>slide</code>. If a patient has several slides or pictures, add a column <code>patient</code> to both tables, or the interval comes out too short. If a patient is in both, use the same name.</p>
         <p class="file"><input type="file" id="file-other" accept=".csv,.tsv,.txt" aria-label="Table of the other cases"></p>
       </fieldset>
       <dl class="examples">
@@ -108,13 +108,26 @@
   <h2>How to get the numbers</h2>
   <ol class="how">
     <li><b>Count your test.</b> For every tile or slide of the test you reported: its label, the scanner it came from, and what the model called it.</li>
-    <li><b>Scan ten slides on both scanners.</b> Take slides of the kind that the test holds, with both labels in about equal shares, and none that taught the model. Nobody has to mark anything on them. Ten are enough if each gives some eighteen tiles. The slides of your test count, too: on invented slides with 25 tiles each, one 95% interval reached about <span data-fact="many_half_6">14</span> points to either side with six of them in the test and ten on both scanners, <span data-fact="many_half_20">6</span> with twenty and twenty, and <span data-fact="many_half_60">4</span> with sixty and thirty. Ten slides can miss a fault that sits on few slides: if one slide in ten has it, a third of all sets of ten hold none. If your model gives one answer per slide or per picture, plan for 40 to 100. In our trial on prostate biopsies, with a test of about 63 slides and a link of 0.5, one 95% interval reached <span data-fact="bio_weak_width_10">14</span> points to either side with ten slides on both scanners and <span data-fact="bio_weak_width_40">11</span> with forty.</li>
+    <li><b>Scan ten slides on both scanners.</b> Take slides of the kind that the test holds, with both labels in about equal shares, and none that taught the model. Nobody has to mark anything on them. If your model gives one answer per slide or per picture, take 40 to 100.</li>
     <li><b>Run the model on both scans.</b> They have to be the same slides, not the same tiles. Only to count the calls that change must the tiles match, and two scans of a slide are shifted and slightly turned. Our code has a tool that finds the matching tiles.</li>
     <li><b>Keep the cut-off.</b> Use the one with which you reported the accuracy, on both scanners.</li>
   </ol>
+  <h3 class="after">How many slides?</h3>
+  <p class="after">The slides of your own test count, too. This is how far the 95% interval reached to either side of the corrected accuracy in our trials, on average:</p>
+  <div class="scroll reach"><table>
+    <thead><tr><th scope="col">The model answers</th><th scope="col" class="n">Slides in the test</th><th scope="col" class="n">Slides on both scanners</th><th scope="col" class="n">Interval, points to either side</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">for every tile</th><td class="n">6</td><td class="n">10</td><td class="n"><span data-fact="many_half_6">14</span></td></tr>
+      <tr><th scope="row">for every tile</th><td class="n">20</td><td class="n">20</td><td class="n"><span data-fact="many_half_20">6</span></td></tr>
+      <tr><th scope="row">for every tile</th><td class="n">60</td><td class="n">30</td><td class="n"><span data-fact="many_half_60">4</span></td></tr>
+      <tr><th scope="row">once per slide</th><td class="n">63</td><td class="n">10</td><td class="n"><span data-fact="bio_weak_width_10">14</span></td></tr>
+      <tr><th scope="row">once per slide</th><td class="n">63</td><td class="n">40</td><td class="n"><span data-fact="bio_weak_width_40">11</span></td></tr>
+    </tbody></table></div>
+  <p class="after small">For every tile: invented slides with 25 tiles each in the test and 18 on either scan of the others. Once per slide: human prostate biopsies at a link of 0.5.</p>
+  <p class="after">Ten slides can miss a fault that sits on few slides. If one slide in ten has it, a third of all sets of ten hold none.</p>
   <h3 class="after">If no case was recorded twice</h3>
-  <p class="after">Take cases of three or more other kinds, such as other diagnoses, that both scanners or hospitals hold: about twenty of each kind from either side, and none that taught the model. Run the model and keep its scores. The page works out how far the scores of these cases move from one side to the other, moves the score of every case in your test as far, and takes the accuracy over both scores. Nobody has to scan anything again, but this way assumes more. Accuracy here is the mean of sensitivity and specificity. If one label is more common in your test, it differs from the share of right calls that you reported.</p>
-  <p class="after">Its 95% interval takes the shift from one of the other kinds at a time, so it is wide if they differ: 26 points on average on our skin pictures. There it held the truth in 96% of the tests with the encoder DINOv2-B, and in 92 to 97% with four other encoders. Our first version allowed for the choice of patients only, not for differences between the kinds, and held the truth in 65% with DINOv2-B. With one or two other kinds the interval is too narrow, and with three or four it can be. More cases of the same kinds do not help: with about 100 in place of 20 from either side it held the truth in 91% with DINOv2-B. More kinds do.</p>
+  <p class="after">Take cases of other kinds, such as other diagnoses, that both scanners or hospitals hold: five or more kinds if you can, about twenty cases of each from either side, and none that taught the model. Run the model and keep its scores. The page works out how far the scores of these cases move from one side to the other, moves the score of every case in your test as far, and takes the accuracy over both scores. Nobody has to scan anything again, but this way assumes more. Accuracy here is the mean of sensitivity and specificity. If one label is more common in your test, it differs from the share of right calls that you reported.</p>
+  <p class="after">Its 95% interval is wide, because a few other kinds of case show only roughly how far a source moves yours. On our skin pictures, with three to seven other diagnoses and the encoder DINOv2-B, it was 34 points wide on average and held the truth in 98% of the tests (97 to 99% with four other encoders). On invented tests it held the truth in at least 91%, in each of 123 settings. Two or three other kinds give an interval that says little, and a single one gives none. Close relatives, such as three kinds of nevus, count for less than their number, and more cases of the same kinds hardly help. If your model is right or wrong about all pictures of a patient together, give one picture per patient, or the interval can be too short. This is our third version: the first two were too short more often.</p>
 </section>
 
 <section class="wrap">
@@ -125,7 +138,7 @@
     <div><h3>Other cases instead of rescans</h3><p>This way compares different patients. If a hospital changes the look of one diagnosis in a way of its own, the others cannot show it. On skin pictures one corrected value was off by 1 to 6 points on average if one source was phones, and by 11 with one of five encoders. There the models had learned little but the device, so a flat “50%” would be nearly as close. Between a London hospital and a second source with the same kind of device the corrected accuracy stayed 8 to 11 points too high, and the reported one was 22 to 30 too high.</p></div>
     <div><h3>More than two labels</h3><p>The net shift no longer settles the accuracy. Correct one label against all others, one at a time.</p></div>
   </div>
-  <p class="small" style="margin-top:1.8rem">The same on the command line: <code>python -m aletheia.correct own_test.csv rescans.csv</code> and <code>python -m aletheia.other_cases own_test.csv other_cases.csv</code>. Page and programs agree to twelve decimal places on the 139 random tables that come with the page's code.<span class="if-private"> The code, with the tool that finds the matching tiles, will be public with the paper.</span></p>
+  <p class="small" style="margin-top:1.8rem">The same on the command line: <code>python -m aletheia.correct own_test.csv rescans.csv</code> and <code>python -m aletheia.other_cases own_test.csv other_cases.csv</code>. Page and programs agree to twelve decimal places on the 235 random tables that come with the page's code.<span class="if-private"> The code, with the tool that finds the matching tiles, will be public with the paper.</span></p>
 </section>
 </main>
 

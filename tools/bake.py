@@ -134,6 +134,10 @@ def facts(r, names):
         out |= {f"bio_weak_{k}": at(f"off_{k}", 0.5, digits=1) for k in near}
         user = lambda n: each(lambda e: b["models"][e]["user"][n]["half"]["0.5"])  # noqa: E731, half the width of the interval
         out |= {f"bio_weak_width_{n}": user(n) for n in ("10", "40")}
+        mid = b["beside"]["by"]["0.8"]  # the pathology encoder beside the plan
+        out |= {f"bio_mid_{k}": spread([100 * mid[k]], unit="%") for k in ("own", "corrected", "accuracy")}
+        out |= {f"bio_mid_off_{k}": spread([100 * mid[f"off_{k}"]], digits=1) for k in ("own", "corrected")}
+        out["bio_mid_poor"] = spread([100 * b["beside"]["poor"]], digits=1)
         weighs = lambda key: each(lambda e: b["models"][e]["attention"]["0.8"][f"off_{key}"], digits=1)  # noqa: E731
         out |= {f"bio_weighs_{k}": weighs(k) for k in ("own", "corrected", "half")}
         out |= {f"bio_{k}": each(lambda e, k=k: b["models"][e][k], unit="%") for k in ("found", "flagged", "flagged_complete")}

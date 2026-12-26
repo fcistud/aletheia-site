@@ -2,6 +2,7 @@
 (function () {
   const { pct, fix, onResize } = Chart, get = (id) => document.getElementById(id), make = (tag, text) => { const n = document.createElement(tag); n.textContent = text; return n; };
   const START = window.REPORT, example = START.models.linked, about = START.task, OURS = { scanner: "scanner", slide: "slide", tile: "tile" };
+  const UNUSED = "the column patient is not used, so the interval counts every slide for itself. If a patient has several, add the column to both tables or, with tiles, put the patient under slide";
   let shown = null;
 
   /* The answer uses the words of the tables: tiles of slides on scanners, or lesions of patients on cameras. */
@@ -26,6 +27,7 @@
       if (d.shared) lines.push([`In both tables`, `${d.shared} ${slide}s, each left out of both at once for the interval. If these are different ${slide}s, give them different names`]);
       if (d.error < 1e-9) lines.push(["Take care", `all ${slide}s agree, so the interval rests on the counts alone`]);
       if (Math.min(d.slides, d.rescannedSlides) < 5) lines.push(["Take care", `fewer than five ${slide}s, so the interval is rough`]);
+      if (d.unused) lines.push(["Take care", UNUSED]);
     }
     if (d.corrected > 1.0005 || d.corrected < -0.0005) lines.push(["Take care", `no accuracy can be ${pct(d.corrected, 1)}. Either chance did this, or the ${scanner} does not move the calls on the ${twice} as in the test. Are the ${d.low === undefined ? "counts" : "names"} of the ${scanner}s the right way round?`]);
     get("r-lines").replaceChildren(...lines.map(([k, v]) => { const row = document.createElement("div"); row.append(make("dt", k), make("dd", v)); return row; }));
@@ -35,13 +37,15 @@
   function ceiling(d) {
     const { scanner, slide, tile } = d.words;
     refuse(`This test holds one ${scanner} only, so there is no link to correct. Of the calls on the ${tile}s in your second table, ${pct(d.share, 1)} change with the ${scanner} (95% interval ${pct(d.low, 1)} to ${pct(d.high, 1)}). `
-      + `A call that stays the same stays right or wrong. So on cases like these ${tile}s, the accuracy on ${d.others.join(" or ")} differs from your ${pct(d.own, 1)} by ${Math.ceil(100 * d.high)} points at most, up or down. That is a ceiling, not a forecast.`
+      + `A call that stays the same stays right or wrong. So on cases like these ${tile}s, the accuracy on ${d.others.join(" or ")} differs from your ${pct(d.own, 1)} by ${Math.ceil(100 * d.high)} points at most, up or down. That is a ceiling for slides like these, not a forecast. It cannot know a fault that sits on few ${slide}s and on none of these.`
       + (d.share === 0 ? ` No call changed on these ${slide}s. That does not show that none would on others.` : "")
-      + (d.dropped ? ` ${d.dropped} ${tile}${d.dropped > 1 ? "s" : ""} of the second table ${d.dropped > 1 ? "were" : "was"} left out, because a ${scanner} is missing.` : "") + (d.rescannedSlides < 5 ? ` Fewer than five ${slide}s: the interval is rough.` : ""));
+      + (d.dropped ? ` ${d.dropped} ${tile}${d.dropped > 1 ? "s" : ""} of the second table ${d.dropped > 1 ? "were" : "was"} left out, because a ${scanner} is missing.` : "") + (d.rescannedSlides < 5 ? ` Fewer than five ${slide}s: the interval is rough.` : "")
+      + (d.unused ? ` ${UNUSED[0].toUpperCase()}${UNUSED.slice(1)}.` : ""));
   }
   /* No case recorded twice: the scores of other cases from both sources say how far the source moves a score. */
   function showOthers(d) {
-    const { scanner, slide, kind } = d.words, sign = d.shift < 0 ? -1 : 1, [from, to] = sign < 0 ? [...d.scanners].reverse() : d.scanners, points = 100 * d.overstated, plus = (v) => `${v < 0 ? "−" : "+"}${fix(Math.abs(v), 1)}`;
+    const { scanner, slide, kind } = d.words, sign = d.shift < 0 ? -1 : 1, [from, to] = sign < 0 ? [...d.scanners].reverse() : d.scanners, points = 100 * d.overstated, most = Math.max(...d.shifts.map(Math.abs)),
+      decimals = most > 0 ? Math.min(20, Math.max(1, 1 - Math.floor(Math.log10(most)))) : 1, plus = (v) => `${v < 0 ? "−" : "+"}${fix(Math.abs(v), decimals)}`; // two that count, if the scores are small
     shown = d; get("message").hidden = true; get("out").hidden = false; get("r-known").hidden = true;
     get("r-own-name").textContent = "Your test, both labels counted alike"; get("r-own").textContent = pct(d.own, 1); get("r-corrected").textContent = pct(d.corrected, 1);
     get("r-sum").textContent = `Scores move by ${plus(sign * d.shift)}${d.odds ? " (log-odds)" : ""} from ${from} to ${to}, towards “${d.positive}”`;
@@ -49,12 +53,13 @@
       : Math.abs(points) < 0.05 ? `The link between label and ${scanner} does not change this accuracy.`
       : points > 0 ? `${fix(points, 1)} points of this accuracy come from the link between label and ${scanner}, if the ${scanner} moves your scores as it moves those of the other cases.`
         : `The link between label and ${scanner} hides ${fix(-points, 1)} points of accuracy, if the ${scanner} moves your scores as it moves those of the other cases.`)
-      + ` The 95% interval of the corrected accuracy runs from ${pct(d.low, 1)} to ${pct(d.high, 1)}. ` + (d.kinds.length > 4 ? "It is wide if the other kinds of case do not move alike." : d.kinds.length > 2 ? `It is wide if the other kinds of case do not move alike. With only ${d.kinds.length === 3 ? "three" : "four"} of them it can still be too narrow.` : d.kinds.length === 2 ? "With two other kinds of case it is still too narrow. Take three or more." : "With one other kind of case it cannot show how far kinds differ, so it is much too narrow. Take three or more.");
+      + (d.kinds.length === 1 ? ` There is no 95% interval, because a single other ${kind} cannot show how far ${kind.replace("diagnosis", "diagnose")}s differ. Take five or more.`
+        : ` The 95% interval of the corrected accuracy runs from ${pct(d.low, 1)} to ${pct(d.high, 1)}. ${d.kinds.length > 4 ? "It is wide if the other kinds of case do not move alike." : `${["Two", "Three", "Four"][d.kinds.length - 2]} other kinds of case can hardly show how far kinds differ. Take five or more.`}`);
     const lines = [[`Link between label and ${scanner}, from 0 to 1`, fix(Math.abs(d.link))], ...d.kinds.map((k, i) => [`Shift for ${k}`, plus(sign * d.shifts[i])])];
     if (Number.isFinite(d.reweighted)) lines.push([`From the labels alone, both labels given the same mix of ${scanner}s`, pct(d.reweighted, 1)]);
     if (Math.abs(d.plain - d.own) >= 0.005) lines.push(["Your test as the plain share of right calls", pct(d.plain, 1)]);
-    lines.push(["The test", `${d.cases.toLocaleString("en")} cases, ${d.slides} ${slide}s`], ["Other cases", `${d.otherCases.toLocaleString("en")} cases, ${d.otherSlides} ${slide}s`]);
-    if (d.leftOut) lines.push(["Left out", `${d.leftOut} other cases, because one ${scanner} has fewer than five of the same ${kind}`]);
+    lines.push(["The test", `${d.cases.toLocaleString("en")} cases, ${d.slides} ${slide}s`], ["Other cases", `${d.otherCases.toLocaleString("en")} cases, ${d.otherSlides} ${d.words.otherSlide}s`]);
+    if (d.leftOut) lines.push(["Left out", `${d.leftOut} other case${d.leftOut === 1 ? "" : "s"}, because one ${scanner} has fewer than five of the same ${kind}`]);
     get("r-lines").replaceChildren(...lines.map(([k, v]) => { const row = document.createElement("div"); row.append(make("dt", k), make("dd", v)); return row; }));
     Ruler(get("ruler"), d);
   }

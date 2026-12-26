@@ -5,8 +5,8 @@
 const path = require("path"), Correct = require("../js/correct.js"), OtherCases = require("../js/other_cases.js");
 const cases = (i, name) => require(path.resolve(process.argv[2 + i] || path.join(__dirname, name))), tried = (f) => { try { return f(); } catch (e) { return { refused: e.message }; } };
 const PROGRAMS = {
-  correct: [cases(0, "correct_cases.json"), (c) => Correct[c.single ? "oneScanner" : "fromTables"](Correct.parse(c.own), Correct.parse(c.rescans), c.interval)],
-  other_cases: [cases(1, "other_cases.json"), (c) => OtherCases.fromTables(Correct.parse(c.own), Correct.parse(c.other), c.options)],
+  correct: [cases(0, "correct_cases.json"), (c) => Correct[c.single ? "oneScanner" : "fromTables"](Correct.parse(c.own, "own.csv"), Correct.parse(c.rescans, "rescans.csv"), c.interval)],
+  other_cases: [cases(1, "other_cases.json"), (c) => OtherCases.fromTables(Correct.parse(c.own, "own.csv"), Correct.parse(c.other, "other.csv"), c.options)],
 };
 let failed = false;
 for (const [name, [tables, ours]] of Object.entries(PROGRAMS)) {

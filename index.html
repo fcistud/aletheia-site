@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aletheia: how much of the accuracy is the scanner?</title>
-<meta name="description" content="A pathology model can learn the scanner instead of the disease. Ten slides scanned on both scanners, or 40 to 100 if it gives one answer per slide, tell how much of its reported accuracy that is. Nobody has to label them.">
+<meta name="description" content="A pathology model can learn the scanner instead of the disease. Ten slides scanned on both scanners, or 40 to 100 if it gives one answer per slide, can tell how much of its reported accuracy that is. Nobody has to mark anything on them.">
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -26,7 +26,7 @@
   <div class="opening">
     <h1>How much of the accuracy is the scanner?</h1>
     <div>
-      <p class="lead">A pathology model can learn the scanner instead of the disease, and its developer’s own test will not show it. Ten slides scanned on both scanners will, or 40 to 100 if the model gives one answer per slide. Nobody has to label them.</p>
+      <p class="lead">A pathology model can learn the scanner instead of the disease, and its developer’s own test will not show it. Ten slides scanned on both scanners can, or 40 to 100 if the model gives one answer per slide, about half of them with each answer. Nobody has to mark anything on them.</p>
       <div class="actions"><a class="button" href="correct.html">Correct your own test</a><a class="button plain" href="sample-report.html">Read a sample report</a></div>
       <p class="small" style="margin-top:1.1rem">Found on skin tumours of dogs. Then tested on pictures of human skin and on 333 human prostate biopsies, under four plans fixed in advance: <span data-fact="rules_correction">21</span> of their 26 rules held.</p>
     </div>
@@ -140,7 +140,7 @@
     </div>
     <div class="stack">
       <p>Other audits read the same models on the skin tumours of dogs, from published methods to our own recipe of March 2026. When the link is complete, those that compare labelled cases within the own test are blind. <a href="results.html#audits">All of them side by side</a>.</p>
-      <p>DINOv2-B learned from everyday photographs. <a href="results.html#corrected">Midnight-12k</a>, which learned from tissue, gives the same picture: at a complete link one own test was off by <span data-fact="sixth_off_own">20</span> points for tumour or dermis, one corrected value by <span data-fact="sixth_off_corrected">4</span>.</p>
+      <p>DINOv2-B learned from everyday photographs. <a href="results.html#corrected">Midnight-12k</a>, which learned from tissue, gives the same picture: at a complete link one own test was off by <span data-fact="sixth_off_own">20</span> points for tumour or dermis, one corrected value by <span data-fact="sixth_off_corrected">4</span>. On the human biopsies at a strong link it was <span data-fact="bio_mid_off_own">25.8</span> and <span data-fact="bio_mid_off_corrected">3.7</span>.</p>
     </div>
   </div>
 </section>
@@ -195,7 +195,7 @@
       <p style="margin-top:0.5rem">Plan for 40 to 100 slides. With ten, the corrected accuracy itself is up to one and a half points further off, its interval is wide, and at a complete link one clean model in three is blamed. Measured on the prostate biopsies with <span class="nb">DINOv2-B</span>:</p>
       <div id="many-table" style="margin-top:0.9rem"></div>
       <h3 style="margin-top:1.8rem">No case can be recorded twice</h3>
-      <p style="margin-top:0.5rem">The two hospitals that sent the cases of a test also hold cases of other kinds, and these can stand in: about twenty of each of three or more other diagnoses, from either side. In 62 such tests on pictures of skin, with <span class="nb">DINOv2-B</span> and BiomedCLIP, the own test said <span data-fact="src_own">97%</span> on average, the corrected one <span data-fact="src_corrected">65%</span>, and <span data-fact="src_true">61%</span> was true. It is the second choice: for one of three pairs of sources <span data-fact="src_london_corrected">10</span> points of error stayed. <a href="results.html#sources">How it did</a>, and <a href="correct.html#sources">an example in the calculator</a>.</p>
+      <p style="margin-top:0.5rem">The two hospitals that sent the cases of a test also hold cases of other kinds, and these can stand in: about twenty of each of several other diagnoses, from either side. In 62 such tests on pictures of skin, with <span class="nb">DINOv2-B</span> and BiomedCLIP, the own test said <span data-fact="src_own">97%</span> on average, the corrected one <span data-fact="src_corrected">65%</span>, and <span data-fact="src_true">61%</span> was true. It is the second choice: for one of three pairs of sources <span data-fact="src_london_corrected">10</span> points of error stayed. <a href="results.html#sources">How it did</a>, and <a href="correct.html#sources">an example in the calculator</a>.</p>
       <h3 style="margin-top:1.6rem">Your test comes from one scanner</h3>
       <p style="margin-top:0.5rem">Then there is no link to correct. Slides on both scanners still tell how far the accuracy can move on the second one.</p>
     </div>
