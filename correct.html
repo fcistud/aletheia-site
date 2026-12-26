@@ -73,7 +73,7 @@
 
     <form id="others" hidden>
       <fieldset><legend>The test you reported</legend>
-        <p class="hint">One row per case, with the columns <code>label</code>, <code>scanner</code>, <code>score</code> and <code>slide</code>. The score is what the model gives before the cut-off: a probability or any other number, not the yes or no, and on the same scale in both tables. Keep all decimals, and divide percentages by 100.</p>
+        <p class="hint">One row per case, with the columns <code>label</code>, <code>scanner</code>, <code>score</code> and <code>slide</code>. The score is what the model gives before the cut-off: a probability or any other number, not the yes or no, and on the same scale in both tables. Keep all decimals, and divide percentages by 100. Grades, such as 1 to 5, are too coarse.</p>
         <p class="file"><input type="file" id="file-test" accept=".csv,.tsv,.txt" aria-label="Table of the test you reported, with scores"></p>
         <p class="row"><label for="cutoff">Cut-off, if it is not 0.5 for probabilities and 0 for others</label><input id="cutoff" inputmode="decimal"></p>
       </fieldset>
@@ -138,7 +138,7 @@
     <div><h3>Other cases instead of rescans</h3><p>This way compares different patients. If a hospital changes the look of one diagnosis in a way of its own, the others cannot show it. On skin pictures one corrected value was off by 1 to 6 points on average if one source was phones, and by 11 with one of five encoders. There the models had learned little but the device, so a flat “50%” would be nearly as close. Between a London hospital and a second source with the same kind of device the corrected accuracy stayed 8 to 11 points too high, and the reported one was 22 to 30 too high.</p></div>
     <div><h3>More than two labels</h3><p>The net shift no longer settles the accuracy. Correct one label against all others, one at a time.</p></div>
   </div>
-  <p class="small" style="margin-top:1.8rem">The same on the command line: <code>python -m aletheia.correct own_test.csv rescans.csv</code> and <code>python -m aletheia.other_cases own_test.csv other_cases.csv</code>. Page and programs agree to twelve decimal places on the 235 random tables that come with the page's code.<span class="if-private"> The code, with the tool that finds the matching tiles, will be public with the paper.</span></p>
+  <p class="small" style="margin-top:1.8rem">The same on the command line: <code>python -m aletheia.correct own_test.csv rescans.csv</code> and <code>python -m aletheia.other_cases own_test.csv other_cases.csv</code>. Page and programs agree to twelve decimal places on the 243 random tables that come with the page's code.<span class="if-private"> The code, with the tool that finds the matching tiles, will be public with the paper.</span></p>
 </section>
 </main>
 

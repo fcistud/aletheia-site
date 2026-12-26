@@ -5,7 +5,7 @@
   const OTHER_WORDS = { scanner: ["device", "camera", "source", "hospital"], slide: ["patient"], kind: ["diagnosis", "tissue"] };
   const NEEDED = { "own test": ["label", "scanner", "score", "slide"], "other cases": ["kind", "scanner", "score", "slide"] };
   const MISSING = new Set(["", "NA", "N/A", "n/a", "#N/A", "NaN", "nan", "null", "NULL", "None"]);
-  const DRAWS = 2000, FEWEST = 5, HARDLY = 0.05, EDGE = 1e-6, MANY = 0.2; // samples for the interval; cases of a kind from each scanner, or its shift is left out; a link below this is none; a probability this close to 0 or 1 is cut there, and with more than this share of them we refuse
+  const DRAWS = 2000, FEWEST = 5, HARDLY = 0.05, EDGE = 1e-6, MANY = 0.2, STEPS = 13; // samples for the interval; cases of a kind from each scanner, or its shift is left out; a link below this is none; a probability this close to 0 or 1 is cut there, and with more than this share of them we refuse; with fewer different scores they lie in steps too wide to be moved
   const sum = (v) => v.reduce((a, b) => a + b, 0), mean = (v) => sum(v) / v.length;
   const variance = (v) => { const m = mean(v); return sum(v.map((x) => (x - m) ** 2)) / (v.length - 1); };
   const { reachOf, independent } = typeof module !== "undefined" && module.exports ? require("./correct.js") : root.Correct;
@@ -145,12 +145,16 @@
     const [odds, othersToo] = [score, theirs].map((v) => v.every((x) => x >= 0 && x <= 1));
     if (odds !== othersToo) throw new Error("only one of the two tables holds nothing but numbers from 0 to 1. Are both on the same scale? If so, take the cut-off off every score in both tables and use 0");
     const every = [...score, ...theirs], [least, most] = every.reduce(([a, b], v) => [Math.min(a, v), Math.max(b, v)], [Infinity, -Infinity]);
-    if (least >= 0 && most > 50 && most <= 100) throw new Error("all scores lie between 0 and 100. If they are percentages, divide them and the cut-off by 100, because near 0 and 100 a score has no room to move. If not, take the cut-off off every score and use 0");
+    if (!odds && least >= 0 && most <= 100) throw new Error("all scores lie between 0 and 100. If they are percentages, divide them and the cut-off by 100, because near 0 and 100 a score has no room to move. If not, take the cut-off off every score and use 0");
     let cut = cutoff ?? (odds ? 0.5 : 0), calls = [], last = [];
+    const fine = (v, name, n = new Set(v).size) => { if (n < STEPS && v.length >= 3 * n) throw new Error(`the table of the ${name} holds only ${n} different scores, too few to move them. Give all decimals, or the number that the model computes before it grades`); };
     if (odds) {
       if (!(cut > 0 && cut < 1)) throw new Error("the scores are probabilities, so the cut-off has to lie between 0 and 1");
       const ends = theirs.filter((v) => Math.abs(v - 0.5) >= 0.5 - EDGE).length / theirs.length; // the shift is measured on these alone
       if (ends > MANY) throw new Error(`${Math.floor(100 * ends + 0.5)}% of the probabilities are 0 or 1, or nearly so, in the table of the other cases, and do not show how far they move. Give the scores before they became probabilities`);
+    }
+    fine(score, "own test"); fine(theirs, "other cases");
+    if (odds) {
       const edge = half(score); calls = score.map((v) => v > cut); last = score.map((v) => v <= edge || v >= 1 - edge);
       score = score.map(logit(edge)); theirs = theirs.map(logit(half(theirs))); cut = logit(edge)(cut);
     }
