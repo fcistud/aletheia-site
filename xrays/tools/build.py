@@ -70,10 +70,15 @@ facts |= {f"again_{c}_{k}": points(v) for c, r in A["points"].items() for k, v i
 facts |= {f"again_{k}": whole(v) for k, v in A["gap"].items()}
 facts |= dict(again_low=points(min(A["above"].values())), again_high=points(max(A["above"].values())),
               again_held=("None", "One", "Two", "Three", "Four", "Five")[sum(v is True for v in A["held"].values())])  # fmt: skip
+facts["again_held_small"] = facts["again_held"].lower()
 W = D["weakest"]
 facts["weak_words"] = (f" The third row says less than it seems: in {whole(W['ready']['weak'])} of 100 pairs of public classifiers the worse one was one of the same two. "
                        "It shows that a weak one is found, not that close ones are told apart.")  # fmt: skip
 M, B = D["margin"], D["boston"]  # the margin of a test on patients X-rayed both ways; reports of another hospital
+L = D["limit"]  # how far above the truth the upper end of a corrected accuracy's margin lies in small tests
+left, below = ([f(v) for v in (L["ready"], L["heads"], L["again"])] for f in (lambda v: v["corrected"], lambda v: v["own"] - v["limit"]))
+facts |= dict(left_low=whole(min(left)), left_high=whole(max(left)), limit_below=whole(max(below)))
+facts |= {f"oedema_below_{k}": whole(v["own"] - v["limit"]) for k, v in L["edema"].items()}
 facts |= {f"margin_{k}": whole(v) for k, v in M["holds"].items()} | dict(margin_half=whole(M["half"]), margin_air=whole(M["pneumothorax"]))
 facts |= dict(boston_pairs=f"{B['pairs']:,}", boston_most=whole(max(abs(B["low"]), abs(B["high"]))), boston_alarms=whole(B["alarms"]),
               boston_tubes_standing=whole(B["devices"][0]), boston_tubes_bed=whole(B["devices"][1]))  # fmt: skip
@@ -101,7 +106,6 @@ facts["worse_words"] = (f" For pneumothorax, the average of the public classifie
 come, clinic = ([each[k] for each in D["single"].values()] for k in ("as they come", "bed and clinic"))
 typed = {
     "it takes out most of the error, not all": all(0 < F[f][c]["corrected"] < F[f][c]["own"] / 2 for f in F for c in ("X1", "X2")),
-    # The upper end of the interval as "at most": in the small tests of singles.csv.gz the truth lay above it in 0.3%.
     "on average the corrected accuracy is still too high": all(sum(r[f"corrected{k}"] - r[f"true{k}"] for r in table.values()) > 0
                                                                for table in rows.values() for k in ("", "_full")),
     "only the average of the public classifiers for pneumothorax moved away from the truth": worse == [("ready", "Pneumothorax")],
@@ -115,6 +119,8 @@ typed |= {
     "none of the four that held did so narrowly": not any(A["narrowly"].values()),
     "nearly always the worse public classifier is one of two": W["ready"]["weak"] > 0.9,
     "the margin holds the truth in more than nine of ten small tests, but not for pneumothorax": min(M["holds"].values()) > 0.9 and M["pneumothorax"] < 0.75,
+    "the upper end of our margin is hardly below the uncorrected number, except for oedema": all(L[k]["own"] - L[k]["limit"] < 0.025 for k in ("ready", "heads", "again"))
+    and all(v["own"] - v["limit"] > 0.09 for v in L["edema"].values()),
     "in Boston the reports change far less than our alarms": max(abs(B["low"]), abs(B["high"])) < 0.2 * B["alarms"],
 }
 wrong = [words for words, true in typed.items() if not true]
