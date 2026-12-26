@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aletheia: how much of the accuracy is the bed?</title>
+<meta name="description" content="Patients who are too sick to stand are mostly X-rayed in bed. An AI can learn the bed instead of the disease. Patients who were X-rayed both ways show how much of its accuracy comes with the bed.">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="xrays.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+  <a class="brand" href="../index.html">Aletheia</a>
+  <nav aria-label="Main">
+    <a href="#result">Result</a>
+    <a href="#criteria">Criteria</a>
+    <a href="#yours">Your archive</a>
+    <a href="../results.html">Earlier studies</a>
+    <a href="../correct.html">Calculator</a>
+  </nav>
+  <button class="theme" type="button" aria-label="Switch between light and dark">Dark</button>
+</header>
+
+<main id="main">
+<div class="wrap hero">
+  <div class="opening xray">
+    <div>
+      <h1>How much of the accuracy is the bed?</h1>
+      <p class="lead">Patients who are too sick to stand are mostly X‑rayed in bed. So an AI can score well on fluid in the lungs (oedema) by noticing the bed. We measured how much of the score comes with the bed, using patients who had been X‑rayed both ways, in bed and standing. Nobody was X‑rayed again.</p>
+      <div class="actions"><a class="button" href="#result">Try it with a slider</a><a class="button plain" href="#yours">Count it in your archive</a></div>
+    </div>
+    <figure class="films">
+      <div class="row">
+        <p class="row-name"><span><b>Standing</b>, X‑rayed from the back</span><output id="called-standing"></output></p>
+        <div class="strip" id="films-standing"></div>
+      </div>
+      <div class="row">
+        <p class="row-name"><span><b>In bed</b>, X‑rayed from the front</span><output id="called-bed"></output></p>
+        <div class="strip" id="films-bed"></div>
+      </div>
+      <p class="legend-line"><span class="key" aria-hidden="true"></span>The classifier raises an alarm for oedema. Every column is one patient, and no report ever named oedema for any of them. These four are the first on our list, picked without looking at the alarms. Among all 168 such patients in this part of the study, 12% had an alarm when standing and 62% in bed.</p>
+    </figure>
+  </div>
+  <dl class="facts">
+    <div><dt class="num">95% → 75%</dt><dd>is what the correction makes of the accuracy for oedema, if a test compares the sick in bed with others who stand. The truth is 72%.</dd></div>
+    <div><dt class="num">6,783</dt><dd>adults in this one archive were X‑rayed both ways. They show how the answers of an AI change when the same person is X‑rayed in bed.</dd></div>
+    <div><dt class="num">5 of 6</dt><dd>criteria held. We fixed them before any classifier read a film for us, for seven public classifiers and for new ones that we trained. What did not hold: the margin of error, which was too narrow.</dd></div>
+  </dl>
+</div>
+
+<section class="wrap" id="result">
+  <h2 style="max-width:20em">When more of the sick are X‑rayed in bed, the AI looks better</h2>
+  <p class="lead" style="margin-top:0.9rem">Pick a finding and move the slider. The AI stays the same, only the mix of patients changes. The measured accuracy goes up all the same. The correction takes most of that out, though not all of it.</p>
+  <div class="bench">
+    <div class="controls">
+      <label>Finding <select id="finding"></select></label>
+      <label>AI <select id="family"><option value="heads">New classifiers, average of 6</option><option value="ready">Public classifiers, average of up to 5</option></select></label>
+    </div>
+    <div class="bench-body">
+      <div class="console">
+        <h3><label for="link">Link between finding and bed</label></h3>
+        <p id="mix"></p>
+        <input id="link" type="range" min="0" max="100" step="1" value="68">
+        <div class="pips"><span id="here">this hospital</span></div>
+        <div class="range-ends"><span>Same mix in both groups</span><span>Bed against clinic</span></div>
+      </div>
+      <div>
+        <dl class="trio-numbers">
+          <div><dt><i style="background:var(--shortcut)"></i>Measured</dt><dd><output class="num" id="own" for="link finding family"></output></dd></div>
+          <div><dt><i style="background:var(--audit)"></i>Corrected</dt><dd><output class="num" id="corrected" for="link finding family"></output></dd></div>
+          <div><dt><i class="tick"></i>True without the link</dt><dd><output class="num" id="true" for="link finding family"></output></dd></div>
+        </dl>
+        <div id="ruler"></div>
+      </div>
+    </div>
+  </div>
+  <p class="aside">Accuracy here is the mean of two shares: the patients with the finding for whom the AI raises an alarm (sensitivity), and the patients without it for whom it raises none (specificity).</p>
+</section>
+
+<section class="wrap" id="why">
+  <div class="split">
+    <div class="stack">
+      <h2>For all seven findings, a larger share of the sick is X‑rayed in bed</h2>
+      <p class="lead">A film in bed is taken from the front (AP), mostly by a mobile machine. The heart looks larger, the lungs hold less air, and tubes lie across the chest.</p>
+      <p>We say “in bed” for every film from the front, because the archive records no more. Some of these patients will have sat in a chair or lain on a trolley.</p>
+      <p>That a patient cannot stand is worth knowing, and a doctor uses it too. But a test that rewards an AI for it says little about intensive care, where nearly all patients are in bed, or about the clinic, where nearly all can stand.</p>
+      <p>In this archive you find oedema with 84% accuracy if you look at nothing but how the film was taken.</p>
+    </div>
+    <figure>
+      <p class="chart-title">Share of patients X‑rayed in bed</p>
+      <ul class="legend"><li><i style="background:none;border:2px solid var(--ink-2)"></i>without the finding</li><li><i style="background:var(--shortcut)"></i>with the finding</li></ul>
+      <div id="shares"></div>
+      <figcaption>One film per patient, up to 2,000 patients in each group. NIH Clinical Center, findings from the written reports. Part of the gap comes from the way we picked the patients, because those with a finding were X‑rayed more often.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap" id="within">
+  <h2 style="max-width:22em">The same patient, twice: what changes with the bed?</h2>
+  <div class="split" style="margin-top:1.4rem">
+    <div class="stack">
+      <p class="lead">Patients in bed are sicker. If an AI raises more alarms for oedema there, does that come with the bed or with the patients? Two films of the same patient help to tell.</p>
+      <p>Each dot is one finding in one group of patients. To the right: how many more alarms the AI raises on films in bed than on films of <em>other</em> patients who stand. Upwards: how many more in the <em>same</em> patients.</p>
+      <p>On the solid line the same patients show all of the difference. On the dashed line they show half of it, which is the least that our criteria accept. On average they show 66% for public classifiers and 65% for new ones.</p>
+      <p>The rest lies between the patients. People who were in bed at some time set off more alarms than others even when they stand. So they are a sicker group, and two films of one patient cannot show that part.</p>
+    </div>
+    <div>
+      <ul class="legend"><li><i style="background:var(--shortcut)"></i>patients with the finding</li><li><i style="background:var(--other)"></i>patients without it</li></ul>
+      <div class="facets two">
+        <figure><p class="chart-title">Public classifiers</p><div id="shift-ready"></div></figure>
+        <figure><p class="chart-title">New classifiers</p><div id="shift-heads"></div></figure>
+      </div>
+      <p class="chart-sub" style="margin-top:0.6rem">Extra alarms: alarms per 100 films in bed minus alarms per 100 films standing. The lines through the dots are 95% intervals.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="criteria">
+  <h2 style="max-width:20em">Six criteria, fixed before any classifier read a film for us</h2>
+  <table class="criteria">
+    <thead><tr><th scope="col">Criterion</th><th scope="col">What it asks</th><th scope="col">Public classifiers</th><th scope="col">New classifiers</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">The link as it is</th><td class="what">Five findings, films as they come: how far the measured and the corrected accuracy are from the truth, in points</td><td class="n" data-who="Public classifiers">6.2 → 1.7</td><td class="n" data-who="New classifiers">7.4 → 2.1</td><td><span class="mark" data-holds="true">held</span></td></tr>
+      <tr><th scope="row">Bed against clinic</th><td class="what">Seven findings, all patients with the finding in bed, all others standing: the same in points</td><td class="n" data-who="Public classifiers">12.6 → 4.4</td><td class="n" data-who="New classifiers">16.0 → 5.6</td><td><span class="mark" data-holds="true">held</span></td></tr>
+      <tr><th scope="row">Choosing a classifier</th><td class="what">Of two classifiers, how often the better one is preferred, by the measured and by the corrected accuracy</td><td class="n" data-who="Public classifiers">47% → 89%</td><td class="n" data-who="New classifiers">72% → 89%</td><td><span class="mark" data-holds="true">held</span></td></tr>
+      <tr><th scope="row">One small test</th><td class="what">200 films and up to 50 patients X‑rayed both ways, bed against clinic: distance from the truth in points</td><td class="n" data-who="Public classifiers">12.8 → 5.4</td><td class="n" data-who="New classifiers">16.0 → 6.1</td><td><span class="mark" data-holds="true">held</span></td></tr>
+      <tr><th scope="row">Honest margin</th><td class="what">How often the 95% interval holds the truth: films as they come, and bed against clinic. We asked for 90% in both</td><td class="n" data-who="Public classifiers">94%, 82%</td><td class="n" data-who="New classifiers">93%, 75%</td><td><span class="mark" data-holds="false">failed</span></td></tr>
+      <tr><th scope="row">With radiologists’ eyes</th><td class="what">The first two again, for lung opacity as radiologists saw it on the films, without any report. Those readings are for research only, so this page gives no numbers</td><td class="n none"></td><td class="n none"></td><td><span class="mark" data-holds="true">held</span></td></tr>
+    </tbody>
+  </table>
+  <p class="aside">The numbers leave out two of the public classifiers, which may be used for research only. The outcome counts all of them. A rule of thumb that needs no pairs, 11 points for a complete link, ends 7.2 and 5.9 points from the truth, bed against clinic.</p>
+  <details style="margin-top:1rem"><summary>Show all accuracies</summary><div id="numbers" style="margin-top:0.6rem"></div></details>
+</section>
+
+<section class="wrap" id="choose">
+  <h2 style="max-width:20em">Which number should you use?</h2>
+  <p class="lead" style="margin-top:0.9rem">That depends on who is in your test. The correction is not always the best way.</p>
+  <table class="criteria choose">
+    <thead><tr><th scope="col">Your test</th><th scope="col">What we would do</th><th scope="col">Public classifiers</th><th scope="col">New classifiers</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Both groups were X‑rayed in bed and standing</th><td class="what">Compare like with like: count both groups as if the same share had been in bed. No patients X‑rayed both ways are needed</td><td class="n" data-who="Public classifiers">5.7 → 2.4</td><td class="n" data-who="New classifiers">6.2 → 2.4</td></tr>
+      <tr><th scope="row">The sick were in bed, the others stood</th><td class="what">Test the AI on patients who were X‑rayed both ways, at least 25 with the finding and 25 without it</td><td class="n" data-who="Public classifiers">12.8 → 4.3</td><td class="n" data-who="New classifiers">16.0 → 3.9</td></tr>
+      <tr><th scope="row">You only know its result and how many of each group were in bed, say from a report</th><td class="what">Correct the result with patients who were X‑rayed both ways, and read it as “at most”</td><td class="n" data-who="Public classifiers">5.7 → 2.6<small>all the sick in bed: 12.8 → 5.4</small></td><td class="n" data-who="New classifiers">6.2 → 2.7<small>all the sick in bed: 16.0 → 6.1</small></td></tr>
+      <tr><th scope="row">The sick were in bed, the others stood, and nobody was X‑rayed both ways</th><td class="what">Nothing here can repair this test. The next one should hold both kinds of X‑ray in both groups</td><td class="n" data-who="Public classifiers">–</td><td class="n" data-who="New classifiers">–</td></tr>
+    </tbody>
+  </table>
+  <p class="aside">Points off the truth, first as measured, then this way: averages over small tests with 200 films and up to 50 patients X‑rayed both ways. We thought of the second row only after we had seen first results, so it was not one of our criteria and needs a check elsewhere.</p>
+</section>
+
+<section class="wrap" id="yours">
+  <h2 style="max-width:20em">Your hospital can do this without a single new film</h2>
+  <ol class="steps">
+    <li><h3>List the patients</h3><p>Ask the manager of your image archive (PACS). Most digital films say how they were taken, in the DICOM field <code>ViewPosition</code>: PA from the back, AP from the front. It can be empty or wrong, so check 20 films of each kind. List the adults who have both. Keep those whose two reports agree on the finding, and take the two films that are closest in time.</p></li>
+    <li><h3>Look up the answers</h3><p>If the AI reads both kinds of film, its past answers may be on file: in PACS, on its platform or with the supplier. Use one version with one threshold. If it reads only X‑rays from GPs, it never saw the ward, and the supplier would have to let it read these films in a test system.</p></li>
+    <li><h3>Count in two groups</h3><p>Split the patients by their reports: with the finding and without it. In each group count four numbers: all patients, those with an alarm on both films, in bed only, and standing only. Eight counts are a fair test, and they name no patient.</p></li>
+  </ol>
+  <form class="count" id="count" autocomplete="off">
+    <div class="count-table">
+      <p></p><p>Patients X‑rayed both ways</p><p>Alarm on both films</p><p>Alarm in bed only</p><p>Alarm standing only</p>
+      <p><b>With the finding</b></p>
+      <label><span>Patients X‑rayed both ways</span><input type="number" min="0" step="1" inputmode="numeric" id="n1" value="38"></label>
+      <label><span>Alarm on both films</span><input type="number" min="0" step="1" inputmode="numeric" id="d1" value="14"></label>
+      <label><span>Alarm in bed only</span><input type="number" min="0" step="1" inputmode="numeric" id="b1" value="23"></label>
+      <label><span>Alarm standing only</span><input type="number" min="0" step="1" inputmode="numeric" id="c1" value="1"></label>
+      <p><b>Without it</b></p>
+      <label><span>Patients X‑rayed both ways</span><input type="number" min="0" step="1" inputmode="numeric" id="n0" value="168"></label>
+      <label><span>Alarm on both films</span><input type="number" min="0" step="1" inputmode="numeric" id="d0" value="17"></label>
+      <label><span>Alarm in bed only</span><input type="number" min="0" step="1" inputmode="numeric" id="b0" value="87"></label>
+      <label><span>Alarm standing only</span><input type="number" min="0" step="1" inputmode="numeric" id="c0" value="3"></label>
+    </div>
+    <div class="count-test">
+      <p class="count-line">Your test on other patients, if you want to correct it</p>
+      <label>Mean of sensitivity and specificity in the test, %<input type="number" min="0" max="100" step="0.1" id="t" value="85.6"></label>
+      <label>X‑rayed in bed, with the finding, %<input type="number" min="0" max="100" step="0.1" id="a1" value="82.3"></label>
+      <label>X‑rayed in bed, without it, %<input type="number" min="0" max="100" step="0.1" id="a0" value="13.3"></label>
+    </div>
+    <div class="count-out" aria-live="polite">
+      <p class="main"><output class="num" id="fair"></output><span id="fair-text"></span></p>
+      <p><output class="num" id="more1"></output><span id="more1-text"></span></p>
+      <p><output class="num" id="more0"></output><span id="more0-text"></span></p>
+      <p><output class="num" id="left"></output><span id="left-text"></span></p>
+    </div>
+    <p class="aside">The numbers in the boxes are from this study: oedema, a new classifier on DINOv2‑B, the first of 100 splits of the patients. Change them. The three boxes about your test can stay empty. Nothing leaves your browser. The margin of the corrected accuracy covers the counts only, not the test. For a margin on both, use the export below.</p>
+  </form>
+  <h3 class="after" style="margin-top:2.6rem">Or let the page do the counting</h3>
+  <div class="split even export-how">
+    <div><p>Export every chest X‑ray of an adult that the AI has read in a period, such as one year. Include the patients who were X‑rayed only once. The page then compares like with like, and checks whether the same patients show the difference, too. One row per film:</p>
+    <ul class="columns">
+      <li><code>patient</code> a running number, never the hospital’s own</li>
+      <li><code>date</code> as 2026-12-31 or 20261231, or days since the first film</li>
+      <li><code>view</code> AP or PA</li>
+      <li><code>finding</code> 1 if the report says that it is there, 0 if not. Pick one finding for each file</li>
+      <li><code>alarm</code> 1 if the AI raised an alarm for this finding, 0 if not</li>
+    </ul></div>
+    <div><p>Leave out patients under 18, films without a report, side views, and films that the AI could not read. If the author of the report had seen the AI’s answer first, the accuracy comes out too high.</p>
+    <p>The page reads the file on your own computer and sends nothing. To check, load the page, switch the network off and choose the file then. Even without names this is patient data, so ask your information governance team first.</p></div>
+  </div>
+  <div class="bench export">
+    <div>
+      <p><label class="pick">Your export, a CSV file<input type="file" id="export-file" accept=".csv,.tsv,.txt"></label></p>
+      <p class="aside">The numbers shown first are an example: oedema on films of the NIH Clinical Center, read by a new classifier on DINOv2‑B (<a href="edema_export.csv" download>its file</a>, where the running number of the film stands for the date). <button type="button" class="link" id="export-example">Show it again</button></p>
+    </div>
+    <div aria-live="polite">
+      <p class="note" id="export-note" hidden></p>
+      <div id="export-out" hidden>
+        <p class="what" id="e-what"></p>
+        <dl class="trio-numbers">
+          <div><dt><i style="background:var(--shortcut)"></i>Measured</dt><dd class="num" id="e-own"></dd></div>
+          <div><dt><i style="background:var(--ink)"></i>Like with like</dt><dd class="num" id="e-like"></dd></div>
+          <div><dt><i style="background:var(--audit)"></i>Corrected with the pairs</dt><dd class="num" id="e-corrected"></dd></div>
+        </dl>
+        <p id="e-text"></p>
+        <div class="scroll"><table id="e-table"></table></div>
+        <p class="aside" id="e-half" hidden>Some patients have two films that are equally close in time. Each then counts by half.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="limits">
+  <h2>Where it is weak</h2>
+  <div class="split even weak">
+    <div><h3>It takes out most of the error, not all</h3><p>Bed against clinic, the corrected accuracy was still 4.4 points off for public classifiers and 5.6 for new ones, and for every finding it was too high. So read it as “at most”. The 95% interval covers chance, not this rest. For pneumothorax and public classifiers it did not help at all: 72% before, 73% after, 69% in truth.</p></div>
+    <div><h3>Two films are two moments</h3><p>A patient in bed is often sicker at that time than when standing, even if both reports say the same. So the change belongs to the whole situation: the view, the machine, the tubes and the state of the patient.</p></div>
+    <div><h3>One hospital</h3><p>All films come from the NIH Clinical Center near Washington, where patients take part in studies. Six of the seven public classifiers learned from one other hospital.</p></div>
+    <div><h3>Findings from reports</h3><p>A program read the findings out of written reports, and it misses more in some views than in others. Every accuracy here, the true one too, is an accuracy against these reports.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <div class="split even">
+    <p>Films and findings: ChestX‑ray14, NIH Clinical Center (<a href="https://nihcc.app.box.com/v/ChestXray-NIHCC">original download site</a>; Wang et al., <a href="https://arxiv.org/abs/1705.02315">CVPR 2017</a>). We test the correction, not the classifiers: none of them is ranked here, and as far as we know none is offered as a medical product.</p>
+    <p>Aletheia is a research project, not a medical device. The plan with the six criteria was fixed before any classifier read a film for us; its <a href="../plan-xrays.sha256">hash</a> went online on 26 December 2026. The dashboard on our front page of March 2026 showed the model Prov-GigaPath as an example. We hold no data for that audit. Our audit of the model Phikon did run, and we have repeated it. <a href="../results.html">Earlier studies</a></p>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="../js/chart.js"></script>
+<script src="../js/shared.js"></script>
+<script src="count.js"></script>
+<script src="archive.js"></script>
+<script src="xrays.js"></script>
+</body>
+</html>

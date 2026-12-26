@@ -1,0 +1,100 @@
+/* The X-ray page. Tokens, type and charts come from ../css/site.css. */
+.opening.xray { grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); align-items: center; }
+.xray h1 { font-size: clamp(2.6rem, 6.4vw, 5.4rem); }
+.xray .lead { margin-top: 1.4rem; max-width: 34rem; }
+.films { background: #0d0b14; color: #f1eef8; border-radius: 14px; padding: clamp(0.9rem, 1.6vw, 1.3rem); }
+.films .pairline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.films .patient { display: grid; gap: 4px; }
+.film { position: relative; aspect-ratio: 1; background-image: url("img/films.webp"); background-color: #1d1a29; border-radius: 4px; }
+.film[data-call]::after { content: ""; position: absolute; inset: 0; border: 4px solid #ea7146; border-radius: 4px; box-shadow: inset 0 0 0 1px #0d0b14; }
+.films .row-name { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.875rem; color: #b9b2cc; margin: 0.15rem 0 0.35rem; max-width: none; }
+.films .row-name b { color: #f1eef8; font-weight: 600; }
+.films .row-name output { color: #f1eef8; font-weight: 600; white-space: nowrap; }
+.films .row + .row { margin-top: 0.8rem; }
+.films .legend-line { font-size: 0.875rem; color: #b9b2cc; margin: 0.85rem 0 0; max-width: none; }
+.films .key { border-color: #ea7146; }
+.strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+
+/* three plain facts under the opening */
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(1.5rem, 4vw, 3.5rem); margin: clamp(2rem, 4vw, 3.4rem) 0 0; border-top: 1px solid var(--rule-strong); }
+.facts > div { padding-top: 1.1rem; }
+.facts dt { font-size: clamp(2rem, 3.8vw, 3.2rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; }
+.facts dd { margin: 0.5rem 0 0; color: var(--ink-2); font-size: 1rem; line-height: 1.5; max-width: 22rem; }
+
+/* the bench: pick a finding, move the link */
+.bench { background: var(--raised); border: 1px solid var(--rule); border-radius: 14px; padding: clamp(1.2rem, 2.6vw, 2.2rem); margin-top: 1.8rem; }
+.bench .controls { margin-bottom: 1.2rem; }
+.bench-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem clamp(2rem, 5vw, 4.5rem); align-items: center; }
+.pips { position: relative; height: 1.5rem; margin-top: 0.1rem; font-size: 0.8125rem; color: var(--ink-2); }
+.pips span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.pips span::before { content: ""; display: block; width: 2px; height: 0.4rem; background: var(--ink-3); margin: 0 auto 0.1rem; }
+
+.criteria { width: 100%; margin-top: 1.6rem; }
+.criteria td, .criteria th { padding-block: 0.85rem; }
+.criteria th[scope="row"] { font-weight: 600; width: 12rem; }
+.criteria td.what { color: var(--ink-2); }
+.criteria .mark { font-weight: 600; }
+.aside { margin-top: 1rem; color: var(--ink-2); font-size: 0.9375rem; max-width: 46rem; }
+.steps { counter-reset: s; list-style: none; margin: 1.8rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.4rem, 3vw, 2.6rem); }
+.steps li { counter-increment: s; border-top: 1px solid var(--rule-strong); padding-top: 1rem; }
+.steps h3::before { content: counter(s) ". "; color: var(--ink-3); }
+.steps p { margin-top: 0.5rem; color: var(--ink-2); font-size: 1rem; line-height: 1.55; }
+.count { background: var(--raised); border: 1px solid var(--rule); border-radius: 14px; padding: clamp(1.2rem, 2.6vw, 2.2rem); margin-top: 2.2rem; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.8rem clamp(2rem, 5vw, 4rem); }
+.count p { margin: 0; max-width: none; }
+.count-table { display: grid; grid-template-columns: 7.5rem repeat(4, minmax(0, 1fr)); gap: 0.7rem 0.9rem; align-items: center; }
+.count-table > p { font-size: 0.875rem; line-height: 1.3; color: var(--ink-2); align-self: end; }
+.count-table > p:has(b) { align-self: center; }
+.count-table > p b { color: var(--ink); }
+.count-table label span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.count input { width: 100%; font: inherit; font-weight: 600; color: var(--ink); background: var(--page); border: 1px solid var(--rule-strong); border-radius: 8px; padding: 0.55rem 0.7rem; }
+.count-line { font-size: 0.9375rem; font-weight: 600; }
+.count-test { display: grid; gap: 0.7rem; }
+.count-test label { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; align-items: center; gap: 1rem; font-size: 0.9375rem; color: var(--ink-2); }
+.count-out { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem 2rem; border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+.count-out p { font-size: 0.9375rem; line-height: 1.45; color: var(--ink-2); }
+.count-out output { display: block; font-size: 2.4rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: var(--ink); margin-bottom: 0.3rem; }
+.count-out .main output { color: var(--audit); }
+.count .aside { grid-column: 1 / -1; }
+.export { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.6rem clamp(2rem, 5vw, 4rem); margin-top: 1.4rem; }
+.columns { list-style: none; margin: 0 0 1.05rem; padding: 0; display: grid; gap: 0.35rem; }
+.columns li { display: grid; grid-template-columns: 6.2rem 1fr; gap: 0.8rem; align-items: baseline; }
+.columns code { justify-self: start; }
+.export p { margin: 0 0 0.9rem; max-width: none; }
+.export .what { font-weight: 600; }
+.export .pick { display: grid; gap: 0.5rem; font-weight: 600; }
+.export input[type="file"] { font: inherit; font-weight: 400; font-size: 0.9375rem; max-width: 100%; }
+.export input[type="file"]::file-selector-button { font: inherit; font-weight: 600; margin-right: 0.8rem; min-height: 2.6rem; padding: 0.4rem 1.05rem; border: 1px solid var(--rule-strong); border-radius: 6px; background: none; color: var(--ink); cursor: pointer; }
+.export input[type="file"]::file-selector-button:hover { background: var(--sunken, rgba(91, 69, 201, 0.08)); }
+.weak { gap: 2.2rem clamp(2rem, 4vw, 4rem); margin-top: 2rem; }
+.weak > div { border-top: 1px solid var(--rule-strong); padding-top: 1rem; }
+.weak h3 { margin-bottom: 0.5rem; }
+.weak p { font-size: 1rem; line-height: 1.55; color: var(--ink-2); }
+.export-how { margin: 0.8rem 0 0; }
+.export-how p { margin: 0 0 0.9rem; }
+.export .trio-numbers { margin: 0 0 1rem; }
+.export table { width: 100%; }
+.trio-numbers.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+button.link { font: inherit; color: var(--audit-text); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+code { font: 0.92em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--wash); border-radius: 4px; padding: 0.1em 0.35em; }
+
+@media (max-width: 62rem) {
+  .opening.xray, .bench-body, .export { grid-template-columns: minmax(0, 1fr); }
+  .steps, .count, .count-out { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+  .facts dd { max-width: none; }
+  .trio-numbers > div { display: grid; grid-template-rows: 1fr auto; }
+  .criteria, .criteria tbody, .criteria tr, .criteria td, .criteria th { display: block; width: auto; }
+  .criteria thead { display: none; }
+  .count-table { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .count-table > p:not(:has(b)) { display: none; }
+  .count-table > p:has(b) { grid-column: 1 / -1; }
+  .count-table label span { position: static; width: auto; height: auto; clip-path: none; display: block; font-size: 0.8125rem; line-height: 1.25; min-height: 2.1rem; color: var(--ink-2); }
+  .criteria td, .criteria th { border: 0; padding-block: 0.15rem; }
+  .criteria tr { border-bottom: 1px solid var(--rule); padding-block: 0.8rem; }
+  .criteria td.n { text-align: left; }
+  .criteria td.n::before { content: attr(data-who) ": "; color: var(--ink-2); }
+  .criteria td.none { display: none; }
+}
+.choose td small { display: block; color: var(--ink-2, inherit); font-size: 0.82em; font-weight: 400; margin-top: 0.2rem; }

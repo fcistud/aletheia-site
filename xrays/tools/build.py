@@ -1,0 +1,88 @@
+"""Builds the X-ray page: python3 xrays/tools/build.py
+
+Reads xrays/data.json (written by experiments/xrays_page.py in the research repository) and writes data.js and
+index.html (from tools/page.html, in which {{name}} stands for a number). No number on the page is typed by hand.
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+D = json.loads((HERE / "data.json").read_text())
+WORDS = {True: "held", False: "failed", None: "not judged"}
+OPEN = {True: "true", False: "false", None: "open"}
+
+
+def whole(x: float) -> str:
+    return f"{int(100 * x + 0.5)}"
+
+
+def points(x: float) -> str:
+    return f"{100 * x:.1f}".replace("-", "−")
+
+
+keys = ("own", "true", "corrected", "own_full", "true_full", "corrected_full")
+rows = {}
+for family, table in D["rows"].items():
+    rows[family] = {}
+    for f, r in table.items():
+        between, within = (r[f"{s}_controls"] + r[f"{s}_cases"] for s in ("between", "within"))
+        rows[family][f] = {k: r[k] for k in keys} | dict(between=between, within=within)
+shifts = [dict(family=s["family"], label=s["finding"], group=s["group"], between=s["between"]["value"],
+               **{k: s["within"][k] for k in ("low", "high")}, within=s["within"]["value"]) for s in D["shifts"]]  # fmt: skip
+edges = [v for s in shifts for v in (s["between"], s["low"], s["high"])]
+reach, floor = (round(max(0.4, max(edges) + 0.03), 2), round(min(0.0, min(edges)) - 0.03, 2))
+findings = [f | dict(label=f["key"], link=f["sick"] - f["without"], mean=(f["sick"] + f["without"]) / 2) for f in D["findings"]]
+page = dict(findings=findings, rows=rows, shifts=shifts, reach=reach, floor=floor, shown=D["shown"]["patients"], models=D["models"])
+(HERE / "data.js").write_text("window.XRAYS = " + json.dumps(page, separators=(",", ":")) + ";\n")
+
+facts = dict(both_ways="6,783", ready=D["models"]["ready"], heads=D["models"]["heads"],
+             held=sum(v is True for v in D["held"].values()))  # fmt: skip
+facts["called_standing"], facts["called_bed"] = (whole(D["shown"]["called"][k]) for k in ("standing", "bed"))
+facts["called_of"] = D["shown"]["of"]
+c = D["shown"]["count"]
+facts |= {f"count_{k}": c[k] for k in ("n1", "d1", "b1", "c1", "n0", "d0", "b0", "c0")}
+facts |= dict(count_own=f"{100 * c['own']:.1f}", count_a0=f"{100 * c['bed'][0]:.1f}", count_a1=f"{100 * c['bed'][1]:.1f}",
+              count_what="oedema, a new classifier on DINOv2‑B, the first of 100 splits of the patients")  # fmt: skip
+for family, each in D["families"].items():
+    for c, r in each.items():
+        for k, v in r.items():
+            if isinstance(v, float):
+                facts[f"{family}_{c}_{k}".replace(" ", "_")] = whole(v) if c in ("X3", "X5") or "found" in k else points(v)
+for c, v in D["held"].items():
+    facts[c] = f'<span class="mark" data-holds="{OPEN[v]}">{WORDS[v]}</span>'
+for f in findings:
+    facts |= {f"{f['key']}_with": whole(f["sick"]), f"{f['key']}_without": whole(f["without"]),
+              f"{f['key']}_alone": whole(0.5 + f["link"] / 2)}  # fmt: skip
+for family, table in rows.items():
+    for f, r in table.items():
+        facts |= {f"{family}_{f}_{k}": whole(v) for k, v in r.items()}
+for family, each in D["single"].items():
+    for kind, r in each.items():
+        facts |= {f"{family}_{'clinic' if 'clinic' in kind else 'come'}_{k}": points(v) for k, v in r.items()}
+# Sentences that depend on what came out
+failed = [c for c, v in D["held"].items() if v is not True]
+says = {"X1": "the correction of films as they come", "X2": "the correction of bed against clinic", "X3": "the choice between two classifiers",
+        "X4": "the correction of one small test", "X5": "the margin of error, which was too narrow", "X6": "the finding that radiologists saw"}
+facts["failed_words"] = f" What did not hold: {', and '.join(says[c] for c in failed)}." if failed else ""
+F = D["families"]
+facts["guess_words"] = (f" A rule of thumb that needs no pairs, 11 points for a complete link, ends {points(F['ready']['X2']['known'])} and "
+                        f"{points(F['heads']['X2']['known'])} points from the truth, bed against clinic.")  # fmt: skip
+over = [r["corrected_full"] > r["true_full"] for table in rows.values() for r in table.values()]
+facts["over_words"] = "and for every finding it was too high." if all(over) else f"and it was too high for {sum(over)} of {len(over)} averages."
+names, who = {"Edema": "oedema"}, dict(ready="public classifiers", heads="new classifiers")
+worse = [(names.get(f, f.lower()), who[family], r) for family, table in rows.items() for f, r in table.items()
+         if abs(r["corrected_full"] - r["true_full"]) >= abs(r["own_full"] - r["true_full"])]  # fmt: skip
+facts["worse_words"] = "".join(f" For {f} and {w} it did not help at all: {whole(r['own_full'])}% before, {whole(r['corrected_full'])}% after, "
+                               f"{whole(r['true_full'])}% in truth." for f, w, r in worse)  # fmt: skip
+text = (HERE / "tools" / "page.html").read_text()
+if D["invented"]:
+    text = text.replace("<body>", '<body><p style="background:#b00;color:#fff;margin:0;padding:.6rem 1rem">Invented numbers, for the layout only</p>')
+missing = sorted(set(re.findall(r"\{\{([^}]+)\}\}", text)) - set(facts))
+if missing:
+    sys.exit(f"no number for {missing}")
+head, body = re.sub(r"\{\{([^}]+)\}\}", lambda m: str(facts[m[1]]), text).split("<body>")
+(HERE / "index.html").write_text(head + "<body>" + re.sub(r"X-ray(?!s?\.)", "X\u2011ray", body))  # no line break inside the word
+print("built,", len(facts), "facts, held:", facts["held"])
