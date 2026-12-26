@@ -1,4 +1,4 @@
-> Archived in December 2026. The conclusion of this audit does not hold, and the demo showed an invented audit. See [what was wrong](../index.html).
+> Archived in December 2026. This audit was run, but its conclusion does not hold. The demo on the front page was a mock-up with made-up numbers. See [what was wrong](../index.html).
 
 # Aletheia
 
