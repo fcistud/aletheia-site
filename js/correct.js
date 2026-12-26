@@ -95,8 +95,8 @@
     };
   }
 
-  /* As many independent tiles say as much as these slides with ``tiles`` each: calls on a slide go together, here with a correlation of 0.1. */
-  const TOGETHER = 0.1, independent = (tiles) => sum(tiles) ** 2 / sum(tiles.map((n) => n * (1 + TOGETHER * Math.max(n - 1, 0))));
+  /* As many independent tiles say as much as these slides with ``tiles`` each: calls on a slide go together, here with a correlation of 0.1 unless another is given. */
+  const TOGETHER = 0.1, independent = (tiles, together = TOGETHER) => sum(tiles) ** 2 / sum(tiles.map((n) => n * (1 + together * Math.max(n - 1, 0))));
 
   /* Limits of a share that was counted on so many ``tiles`` of each slide (Korn and Graubard, 1998). They have a width even if all slides
      agree. The exact limits are wide enough if the tiles are worth as many. The others (Jeffreys) are shorter and right on average over all shares. */
@@ -328,6 +328,6 @@
     return { own, overstated: over, corrected: own - over, link: linkOf(counts), called, counts };
   }
 
-  const api = { correct, fromTables, fromCounts, oneScanner, inOurWords, changes, parse, reachOf, independent, links, linkOf };
+  const api = { correct, fromTables, fromCounts, oneScanner, inOurWords, changes, parse, reachOf, independent, TOGETHER, links, linkOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Correct = api;
 })(typeof window !== "undefined" ? window : globalThis);

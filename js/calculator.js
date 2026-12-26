@@ -53,8 +53,8 @@
       : Math.abs(points) < 0.05 ? `The link between label and ${scanner} does not change this accuracy.`
       : points > 0 ? `${fix(points, 1)} points of this accuracy come from the link between label and ${scanner}, if the ${scanner} moves your scores as it moves those of the other cases.`
         : `The link between label and ${scanner} hides ${fix(-points, 1)} points of accuracy, if the ${scanner} moves your scores as it moves those of the other cases.`)
-      + (d.kinds.length === 1 ? ` There is no 95% interval, because a single other ${kind} cannot show how far ${kind.replace("diagnosis", "diagnose")}s differ. Take five or more.`
-        : ` The 95% interval of the corrected accuracy runs from ${pct(d.low, 1)} to ${pct(d.high, 1)}. ${d.kinds.length > 4 ? "It is wide if the other kinds of case do not move alike." : `${["Two", "Three", "Four"][d.kinds.length - 2]} other kinds of case can hardly show how far kinds differ. Take five or more.`}`);
+      + (d.kinds.length === 1 ? ` There is no 95% interval, because a single other ${kind} cannot show how far ${kind.replace("diagnosis", "diagnose")}s differ. Take five or more, but no close relatives.`
+        : ` The 95% interval of the corrected accuracy runs from ${pct(d.low, 1)} to ${pct(d.high, 1)}. ${d.kinds.length > 4 ? "It is wide if the other kinds of case do not move alike." : `${["Two", "Three", "Four"][d.kinds.length - 2]} other kinds of case can hardly show how far kinds differ. Take five or more, but no close relatives.`}`);
     const lines = [[`Link between label and ${scanner}, from 0 to 1`, fix(Math.abs(d.link))], ...d.kinds.map((k, i) => [`Shift for ${k}`, plus(sign * d.shifts[i])])];
     if (Number.isFinite(d.reweighted)) lines.push([`From the labels alone, both labels given the same mix of ${scanner}s`, pct(d.reweighted, 1)]);
     if (Math.abs(d.plain - d.own) >= 0.005) lines.push(["Your test as the plain share of right calls", pct(d.plain, 1)]);

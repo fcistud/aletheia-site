@@ -8,7 +8,7 @@
   const DRAWS = 2000, FEWEST = 5, HARDLY = 0.05, EDGE = 1e-6, MANY = 0.2, STEPS = 13; // samples for the interval; cases of a kind from each scanner, or its shift is left out; a link below this is none; a probability this close to 0 or 1 is cut there, and with more than this share of them we refuse; with fewer different scores they lie in steps too wide to be moved
   const sum = (v) => v.reduce((a, b) => a + b, 0), mean = (v) => sum(v) / v.length;
   const variance = (v) => { const m = mean(v); return sum(v.map((x) => (x - m) ** 2)) / (v.length - 1); };
-  const { reachOf, independent } = typeof module !== "undefined" && module.exports ? require("./correct.js") : root.Correct;
+  const { reachOf, independent, TOGETHER } = typeof module !== "undefined" && module.exports ? require("./correct.js") : root.Correct;
 
   /* The generator mulberry32 with seed 0, as in the Python version: numbers from 0 up to 1. */
   function random() {
@@ -38,14 +38,26 @@
     return (1 - share) * alike(0) + share * alike(1);
   }
 
+  /* Correlation of the calls of a patient in this test (analysis of variance), but never less than TOGETHER. ``groups``: the calls of
+     each patient. */
+  function gathered(groups) {
+    const cases = groups.map((v) => v.length), n = sum(cases), many = groups.length;
+    if (many === 1 || many === n) return TOGETHER;
+    const middle = sum(groups.map(sum)) / n, own = groups.map(mean);
+    const between = sum(groups.map((v, g) => v.length * (own[g] - middle) ** 2)) / (many - 1), within = sum(groups.map((v, g) => sum(v.map((x) => (x - own[g]) ** 2)))) / (n - many);
+    const total = between + ((n - sum(cases.map((v) => v * v)) / n) / (many - 1) - 1) * within;
+    return total > 1e-20 ? Math.min(1, Math.max(TOGETHER, (between - within) / total)) : TOGETHER;
+  }
+
   /* Limits of the mean of sensitivity and specificity from the numbers alone, so they have a width even if no call is wrong.
-     ``right``: with what share of its two scores a case is judged rightly. */
+     ``right``: the share of a case's two scores that is judged rightly, each weighted by the share of its scanner in the test. The
+     cases of a patient count for less than their number. */
   function rights(right, y, who, interval) {
     let middle = 0, spread = 0;
     for (const k of [0, 1]) {
       const cases = new Map(); let hits = 0, n = 0;
-      y.forEach((v, i) => { if (v === k) { cases.set(who[i], (cases.get(who[i]) || 0) + 1); hits += right[i]; n += 1; } });
-      const worth = independent([...cases.values()]), share = ((hits / n) * worth + 1) / (worth + 2);
+      y.forEach((v, i) => { if (v === k) { if (!cases.has(who[i])) cases.set(who[i], []); cases.get(who[i]).push(right[i]); hits += right[i]; n += 1; } });
+      const groups = [...cases.values()], worth = independent(groups.map((v) => v.length), gathered(groups)), share = ((hits / n) * worth + 1) / (worth + 2);
       middle += share / 2; spread += (share * (1 - share)) / (worth + 2) / 4;
     }
     const reach = reachOf(interval, new Set(who).size - 1) * Math.sqrt(spread);
@@ -53,11 +65,11 @@
   }
   /* How far the mean shift of the test's two labels may lie from that of the other kinds, whose shifts are ``each``, and how far
      either of the two from their mean. ``eachTime``: the same with the patients drawn again, which tells how much of the distance
-     between the kinds is chance. */
+     between the kinds is chance, once what a patient does to all kinds alike is taken off. */
   function astray(each, eachTime, interval) {
-    const chance = mean(each.map((_, k) => variance(eachTime.map((v) => v[k])))), between = Math.max(variance(each), chance);
-    const apart = (between - chance) / 2, together = Math.max(between / each.length, variance(eachTime.map(mean))) + apart;
-    return [together, apart].map((v) => reachOf(interval, each.length - 1) * Math.sqrt(v));
+    const kinds = each.length, middles = eachTime.map(mean), chance = sum(each.map((_, k) => variance(eachTime.map((v, d) => v[k] - middles[d])))) / (kinds - 1);
+    const between = Math.max(variance(each), chance), apart = (between - chance) / 2, together = (between - chance) / kinds + variance(middles) + apart;
+    return [together, apart].map((v) => reachOf(interval, kinds - 1) * Math.sqrt(v));
   }
 
   /* Scores are positive for label 1; y, at and otherAt are 0 or 1, kind counts from 0. The interval is the longer of two on either
@@ -159,7 +171,7 @@
       score = score.map(logit(edge)); theirs = theirs.map(logit(half(theirs))); cut = logit(edge)(cut);
     }
     score = score.map((v) => v - cut); theirs = theirs.map((v) => v - cut);
-    const hair = 1e-11 * score.reduce((a, v) => Math.max(a, Math.abs(v)), 0); score = score.map((v) => v - hair); // a moved score on the cut-off is a no, however the computer rounds it
+    score = score.map((v) => v - 1e-11 * Math.abs(v)); // a moved score on the cut-off is a no, however the computer rounds it
     crossed(score.some((v, i) => last[i] && (v > 0) !== calls[i]), words);
     if (new Set(score.map((v) => v > 0)).size === 1) throw new Error("the model calls every case of the test the same. Are the scores in percent, or is the cut-off another one?");
     const level = (k) => mean(score.filter((_, i) => own[i].label === labels[k])), yes = positive ?? labels[level(1) > level(0) ? 1 : 0];
