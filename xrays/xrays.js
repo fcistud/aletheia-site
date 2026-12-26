@@ -91,6 +91,25 @@
     });
   });
 
+  /* The same people in bed and standing: what the reports of another hospital say, and what our classifiers say */
+  onResize(() => {
+    const host = $("boston"), w = host.clientWidth, left = Math.min(130, w * 0.32), row = 30, h = row * D.boston.length + 34;
+    const svg = canvas(host, w, h, "Change from standing to bed in the same people, for each finding: reports and alarms"), x = scale(-0.1, 0.5, left, w - 12);
+    (w < 480 ? [0, 0.2, 0.4] : [-0.1, 0, 0.1, 0.2, 0.3, 0.4, 0.5]).forEach((t) => {
+      el("line", { x1: x(t), x2: x(t), y1: 4, y2: h - 28, class: "axis", ...(t === 0 && { style: `stroke:${css("--ink-3")}` }) }, svg);
+      el("text", { x: x(t), y: h - 8, "text-anchor": "middle" }, svg, (t < 0 ? "−" : t > 0 ? "+" : "") + Math.round(Math.abs(100 * t)));
+    });
+    D.boston.forEach((f, i) => {
+      const y = 18 + i * row, r = 5.5;
+      el("text", { x: 0, y: y + 4, class: "strong" }, svg, named(f.key));
+      el("circle", { cx: x(f.heads), cy: y, r: r + 0.5, fill: css("--other"), stroke: css("--page"), "stroke-width": 2 }, svg);
+      el("circle", { cx: x(f.ready), cy: y, r, fill: css("--page"), stroke: css("--other"), "stroke-width": 2 }, svg);
+      el("rect", { x: x(f.reports) - r, y: y - r, width: 2 * r, height: 2 * r, fill: css("--ink"), stroke: css("--page"), "stroke-width": 1.5 }, svg);
+      const more = (v) => (v < 0 ? "−" : "+") + points(Math.abs(v));
+      hoverable(el("rect", { x: 0, y: y - row / 2, width: w, height: row, class: "hit" }, svg), () => [[more(f.reports), "reports that name it, Boston"], [more(f.ready), "alarms, public classifiers"], [more(f.heads), "alarms, new classifiers"], [null, explained(f.key)]]);
+    });
+  });
+
   /* The count: four numbers per group, and what they leave of an accuracy */
   const read = (id) => ($(id).value.trim() === "" ? NaN : Number($(id).value)), signed = (v) => (v < 0 ? "−" : "+") + Math.abs(100 * v).toFixed(0);
   function count() {

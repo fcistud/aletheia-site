@@ -104,6 +104,8 @@
       <p>Each dot is one finding in one group of patients. To the right: how many more alarms the AI raises on films in bed than on films of <em>other</em> patients who stand. Upwards: how many more in the <em>same</em> patients.</p>
       <p>On the solid line the same patients show all of the difference. On the dashed line they show half of it, which is the least that our criteria accept. On average they show 66% for public classifiers and 65% for new ones.</p>
       <p>The rest lies between the patients. People who were in bed at some time set off more alarms than others even when they stand. So they are a sicker group, and two films of one patient cannot show that part.</p>
+      <p><b>Could it be a sicker day?</b> For a hospital in Boston there are open counts of what the reports say about the same people in bed and standing, less than two days apart (<a href="https://doi.org/10.5281/zenodo.25167242">Özgür 2026</a>). None of our seven findings is named more than 7 points more or less often in bed. The alarms of our classifiers rise by up to 46. So the illness that reports name explains little of it, if our patients are like those.</p>
+      <p>Tubes and lines may explain more. Reports name them for 39% of the X‑rays in bed and for 24% of those standing.</p>
     </div>
     <div>
       <ul class="legend"><li><i style="background:var(--shortcut)"></i>patients with the finding</li><li><i style="background:var(--other)"></i>patients without it</li></ul>
@@ -112,6 +114,12 @@
         <figure><p class="chart-title">New classifiers</p><div id="shift-heads"></div></figure>
       </div>
       <p class="chart-sub" style="margin-top:0.6rem">Extra alarms: alarms per 100 films in bed minus alarms per 100 films standing. The lines through the dots are 95% intervals.</p>
+      <figure style="margin-top:2.6rem">
+        <p class="chart-title" style="margin-bottom:0.5rem">The same people, in bed minus standing: reports and alarms</p>
+        <ul class="legend"><li><i class="report"></i>reports in Boston</li><li><i class="open"></i>alarms of public classifiers</li><li><i style="background:var(--other)"></i>alarms of new ones</li></ul>
+        <div id="boston"></div>
+        <p class="chart-sub" style="margin-top:0.6rem">Per 100 films, in bed minus standing. Reports: how often they name the finding, 6,591 pairs of films. Alarms: our first hospital, patients without the finding on either film. Two hospitals, so only the size compares.</p>
+      </figure>
     </div>
   </div>
 </section>
@@ -162,6 +170,7 @@
     </tbody>
   </table>
   <p class="aside">Points off the truth, first as measured, then this way: averages over small tests with 200 films and up to 50 patients X‑rayed both ways. We thought of the second row only after we had seen first results. For new classifiers it then held <a href="#again">under a second plan</a>. For public ones it needs a check, and in large tests they needed 50 patients of each group.</p>
+  <p class="aside">How sure is a test on 25 and 25 such patients? Its 95% interval reaches about 10 points either way. It held the truth in 92 of 100 small tests with public classifiers and in 95 with new ones, but in only 68 for pneumothorax with public ones. We looked at this last, after all other results.</p>
 </section>
 
 <section class="wrap" id="yours">
@@ -241,7 +250,7 @@
   <div class="split even weak">
     <div><h3>It takes out most of the error, not all</h3><p>Bed against clinic, the corrected accuracy was still 4.4 points off for public classifiers and 5.6 for new ones, and for every finding it was too high. So read the upper end of its 95% interval as “at most”. The interval covers chance, not this rest. For pneumothorax, the average of the public classifiers even moved away from the truth: 72% before, 73% after, 69% in truth. Only two of them judge it: one came nearer, the other did not. For <a href="#again">four more findings</a> only about half of the error came out.</p></div>
     <div><h3>Two films are two moments</h3><p>A patient in bed is often sicker at that time than when standing, even if both reports say the same. So the change belongs to the whole situation: the view, the machine, the tubes and the state of the patient.</p></div>
-    <div><h3>One hospital</h3><p>All films come from the NIH Clinical Center near Washington, a research hospital that admits people for its studies. They were taken between 1992 and 2015, and the patients and machines of a general hospital today are different. Six of the seven public classifiers learned from one other hospital.</p></div>
+    <div><h3>One hospital</h3><p>All films come from the NIH Clinical Center near Washington, a research hospital that admits people for its studies. They were taken between 1992 and 2015, and the patients and machines of a general hospital today are different. Six of the seven public classifiers learned from one other hospital. The plan for a second hospital, in Boston, is fixed, and its programs are tested. That archive is open to approved persons only, and we have not seen it.</p></div>
     <div><h3>Findings from reports</h3><p>A program read the findings out of written reports, and it misses more in some views than in others. Every accuracy here, the true one too, is an accuracy against these reports.</p></div>
   </div>
 </section>

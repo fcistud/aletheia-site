@@ -35,7 +35,8 @@ shifts = [dict(family=s["family"], label=s["finding"], group=s["group"], between
 edges = [v for s in shifts for v in (s["between"], s["low"], s["high"])]
 reach, floor = (round(max(0.4, max(edges) + 0.03), 2), round(min(0.0, min(edges)) - 0.03, 2))
 findings = [f | dict(label=f["key"], link=f["sick"] - f["without"], mean=(f["sick"] + f["without"]) / 2) for f in D["findings"]]
-page = dict(findings=findings, rows=rows, shifts=shifts, reach=reach, floor=floor, shown=D["shown"]["patients"], models=D["models"])
+page = dict(findings=findings, rows=rows, shifts=shifts, reach=reach, floor=floor, shown=D["shown"]["patients"], models=D["models"],
+            boston=D["boston"]["each"])  # fmt: skip
 (HERE / "data.js").write_text("window.XRAYS = " + json.dumps(page, separators=(",", ":")) + ";\n")
 
 facts = dict(both_ways="6,783", ready=D["models"]["ready"], heads=D["models"]["heads"],
@@ -72,6 +73,10 @@ facts |= dict(again_low=points(min(A["above"].values())), again_high=points(max(
 W = D["weakest"]
 facts["weak_words"] = (f" The third row says less than it seems: in {whole(W['ready']['weak'])} of 100 pairs of public classifiers the worse one was one of the same two. "
                        "It shows that a weak one is found, not that close ones are told apart.")  # fmt: skip
+M, B = D["margin"], D["boston"]  # the margin of a test on patients X-rayed both ways; reports of another hospital
+facts |= {f"margin_{k}": whole(v) for k, v in M["holds"].items()} | dict(margin_half=whole(M["half"]), margin_air=whole(M["pneumothorax"]))
+facts |= dict(boston_pairs=f"{B['pairs']:,}", boston_most=whole(max(abs(B["low"]), abs(B["high"]))), boston_alarms=whole(B["alarms"]),
+              boston_tubes_standing=whole(B["devices"][0]), boston_tubes_bed=whole(B["devices"][1]))  # fmt: skip
 # Sentences that depend on what came out
 failed = [c for c, v in D["held"].items() if v is not True]
 says = {"X1": "the correction of films as they come", "X2": "the correction of bed against clinic", "X3": "the choice between two classifiers",
@@ -109,6 +114,8 @@ typed |= {
     "there only about half of the error came out": 0.42 < A["points"]["Y1"]["corrected"] / A["points"]["Y1"]["own"] < 0.58,
     "none of the four that held did so narrowly": not any(A["narrowly"].values()),
     "nearly always the worse public classifier is one of two": W["ready"]["weak"] > 0.9,
+    "the margin holds the truth in more than nine of ten small tests, but not for pneumothorax": min(M["holds"].values()) > 0.9 and M["pneumothorax"] < 0.75,
+    "in Boston the reports change far less than our alarms": max(abs(B["low"]), abs(B["high"])) < 0.2 * B["alarms"],
 }
 wrong = [words for words, true in typed.items() if not true]
 if wrong and not D["invented"]:
