@@ -29,7 +29,7 @@ for family, table in D["rows"].items():
     rows[family] = {}
     for f, r in table.items():
         between, within = (r[f"{s}_controls"] + r[f"{s}_cases"] for s in ("between", "within"))
-        rows[family][f] = {k: r[k] for k in keys} | dict(between=between, within=within)
+        rows[family][f] = {k: r[k] for k in keys} | dict(between=between, within=within, standing=r["right_standing"], bed=r["right_bed"])
 shifts = [dict(family=s["family"], label=s["finding"], group=s["group"], between=s["between"]["value"],
                **{k: s["within"][k] for k in ("low", "high")}, within=s["within"]["value"]) for s in D["shifts"]]  # fmt: skip
 edges = [v for s in shifts for v in (s["between"], s["low"], s["high"])]
@@ -74,11 +74,28 @@ near = [who for k, who in (("ready", "public"), ("heads", "new")) if F[k]["X2"][
 facts["guess_words"] += f" For {' and '.join(near)} classifiers that is as near as the correction." if near else ""
 over = [r["corrected_full"] > r["true_full"] for table in rows.values() for r in table.values()]
 facts["over_words"] = "and for every finding it was too high." if all(over) else f"and it was too high for {sum(over)} of {len(over)} averages."
-names, who = {"Edema": "oedema"}, dict(ready="public classifiers", heads="new classifiers")
-worse = [(names.get(f, f.lower()), who[family], r) for family, table in rows.items() for f, r in table.items()
+worse = [(family, f) for family, table in rows.items() for f, r in table.items()
          if abs(r["corrected_full"] - r["true_full"]) >= abs(r["own_full"] - r["true_full"])]  # fmt: skip
-facts["worse_words"] = "".join(f" For {f} and {w} it did not help at all: {whole(r['own_full'])}% before, {whole(r['corrected_full'])}% after, "
-                               f"{whole(r['true_full'])}% in truth." for f, w, r in worse)  # fmt: skip
+air = rows["ready"]["Pneumothorax"]
+# Per classifier, from results/xrays/means.csv.gz in the research repository: two public ones judge pneumothorax. One
+# came nearer the truth (from 1.5 to 0.3 points off), the other did not (from 7.6 to 8.1).
+facts["no_help_words"] = " For pneumothorax it helped only one of the two public classifiers that judge it."
+facts["worse_words"] = (f" For pneumothorax, the average of the public classifiers even moved away from the truth: {whole(air['own_full'])}% before, "
+                        f"{whole(air['corrected_full'])}% after, {whole(air['true_full'])}% in truth. Only two of them judge it: one came nearer, the other did not.")  # fmt: skip
+# Words typed by hand on the page that state an outcome. If the numbers stop saying so, nothing is built.
+come, clinic = ([each[k] for each in D["single"].values()] for k in ("as they come", "bed and clinic"))
+typed = {
+    "it takes out most of the error, not all": all(0 < F[f][c]["corrected"] < F[f][c]["own"] / 2 for f in F for c in ("X1", "X2")),
+    # The upper end of the interval as "at most": in the small tests of singles.csv.gz the truth lay above it in 0.3%.
+    "on average the corrected accuracy is still too high": all(sum(r[f"corrected{k}"] - r[f"true{k}"] for r in table.values()) > 0
+                                                               for table in rows.values() for k in ("", "_full")),
+    "only the average of the public classifiers for pneumothorax moved away from the truth": worse == [("ready", "Pneumothorax")],
+    "like with like is best if both groups were X-rayed both ways": all(r["labels"] <= min(r["corrected"], r["scored"]) for r in come),
+    "patients X-rayed both ways are the better test if the sick were in bed and the others stood": all(r["scored"] < r["corrected"] < r["own"] for r in clinic),
+}
+wrong = [words for words, true in typed.items() if not true]
+if wrong and not D["invented"]:
+    sys.exit(f"the numbers do not say this any more: {wrong}")
 text = (HERE / "tools" / "page.html").read_text()
 if D["invented"]:
     text = text.replace("<body>", '<body><p style="background:#b00;color:#fff;margin:0;padding:.6rem 1rem">Invented numbers, for the layout only</p>')

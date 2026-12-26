@@ -45,6 +45,9 @@ def main() -> None:
     cases.append(dict(text=clinic, says=asdict(archive.measure(archive.read(io.StringIO(clinic)))), interval=0.95))  # the sick in bed only
     pairs = "patient,date,view,finding,alarm\n" + "".join(f"{g}{i},{v},{'PA AP'.split()[v]},{g},{int(v and i % 3 == 0)}\n" for g in (0, 1) for i in range(30) for v in (0, 1))
     cases.append(dict(text=pairs, says=asdict(archive.measure(archive.read(io.StringIO(pairs)))), interval=0.95))
+    for apart in (";", "\t"):  # Excel writes semicolons in many countries
+        text = export(rng, 60, days=True, words=False, apart=apart)
+        cases.append(dict(text=text, says=asdict(archive.measure(archive.read(io.StringIO(text)))), interval=0.95))
     for c in cases:
         c["only_pairs"] = archive.measure(archive.read(io.StringIO(c["text"]))).only_pairs
     OUT.write_text(json.dumps(cases))

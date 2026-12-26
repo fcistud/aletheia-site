@@ -22,22 +22,22 @@
     Effusion: ["Effusion", "fluid around the lungs"], Cardiomegaly: ["Cardiomegaly", "enlarged heart"], Pneumothorax: ["Pneumothorax", "air around the lung"] };
   const named = (key) => (NAMES[key] || [key])[0], explained = (key) => (NAMES[key] ? NAMES[key].join(" (") + ")" : key);
 
-  /* The bench. With the answers of an AI fixed, the measured accuracy is a straight line in the link, and so is the correction. */
+  /* The bench. The answers of an AI are fixed, only the shares in bed move (count.js). At the link of this hospital and at
+     100 it shows the numbers of the table at the end of the criteria. */
   const pick = $("finding"), who = $("family"), link = $("link");
   D.findings.forEach((f) => pick.add(new Option(explained(f.key), f.key)));
   function state() {
-    const r = D.rows[who.value][pick.value], phi = link.value / 100;
-    const own = r.true_full + (phi * r.between) / 4;
-    return { r, phi, own, corrected: own - (phi * r.within) / 4, accuracy: r.true_full };
+    const f = D.findings.find((x) => x.key === pick.value), phi = link.value / 100;
+    return { f, phi, ...window.Count.mix(phi, f.mean), ...window.Count.reached(D.rows[who.value][pick.value], phi, f.mean) };
   }
+  const whole = (v) => Math.round(100 * v) / 100;  // so that the words on the ruler fit the numbers above it
   function bench() {
-    const s = state(), f = D.findings.find((x) => x.key === pick.value);
-    const a = Math.min(1, f.mean + s.phi / 2), b = a - s.phi, sick = Math.min(1, a), well = Math.max(0, b);
+    const s = state(), f = s.f;
     $("mix").textContent = s.phi === 0 ? "Patients with and without the finding are X‑rayed in bed equally often." :
       s.phi === 1 ? "All patients with the finding are X‑rayed in bed, all others standing in the clinic." :
-      `${pct(sick)} of the patients with the finding are X‑rayed in bed, and ${pct(well)} of the others.`;
+      `${pct(s.sick)} of the patients with the finding are X‑rayed in bed, and ${pct(s.well)} of the others.`;
     $("own").textContent = pct(s.own); $("corrected").textContent = pct(s.corrected); $("true").textContent = pct(s.accuracy);
-    window.Ruler($("ruler"), { own: s.own, corrected: s.corrected, accuracy: s.accuracy, words: { scanner: "bed" } });
+    window.Ruler($("ruler"), { own: whole(s.own), corrected: whole(s.corrected), accuracy: whole(s.accuracy), words: { scanner: "correction" } });
     $("here").style.left = `calc(${100 * f.link}% + ${(0.5 - f.link) * 1}rem)`;
     $("here").firstChild.textContent = "this hospital";
   }
@@ -82,7 +82,11 @@
         const colour = css(s.group ? "--shortcut" : "--other");
         el("line", { x1: x(s.between), x2: x(s.between), y1: y(s.low), y2: y(s.high), stroke: colour, "stroke-width": 2, opacity: 0.45 }, svg);
         el("circle", { cx: x(s.between), cy: y(s.within), r: 6, fill: colour, stroke: css("--page"), "stroke-width": 2 }, svg);
-        hoverable(el("circle", { cx: x(s.between), cy: y(s.within), r: 14, class: "hit" }, svg), () => [[points(s.within), "more alarms per 100 films in bed, same patients"], [points(s.between), "the same for other patients"], [null, `${named(s.label)}, patients ${s.group ? "with" : "without"} it`]]);
+      });
+      // Drawn last, and no larger than half the way to the next dot, so that a dot answers for itself
+      const next = (s) => Math.min(...all.filter((o) => o !== s).map((o) => Math.hypot(x(o.between) - x(s.between), y(o.within) - y(s.within))));
+      all.forEach((s) => {
+        hoverable(el("circle", { cx: x(s.between), cy: y(s.within), r: Math.max(5, Math.min(14, next(s) / 2)), class: "hit" }, svg), () => [[points(s.within), "more alarms per 100 films in bed, same patients"], [points(s.between), "the same for other patients"], [null, `${named(s.label)}, patients ${s.group ? "with" : "without"} it`]]);
       });
     });
   });
@@ -90,21 +94,24 @@
   /* The count: four numbers per group, and what they leave of an accuracy */
   const read = (id) => ($(id).value.trim() === "" ? NaN : Number($(id).value)), signed = (v) => (v < 0 ? "−" : "+") + Math.abs(100 * v).toFixed(0);
   function count() {
-    const s = [1, 0].map((k) => window.Count.more(read("n" + k), read("b" + k), read("c" + k)));
+    const clash = (k) => read("d" + k) + read("b" + k) + read("c" + k) > read("n" + k);  // false as long as a box is empty
+    const s = [1, 0].map((k) => (clash(k) ? null : window.Count.more(read("n" + k), read("b" + k), read("c" + k))));
     const f = window.Count.fair(...[1, 0].map((k) => ({ n: read("n" + k), a: read("d" + k), b: read("b" + k), c: read("c" + k) })));
     $("fair").textContent = f ? pct(f.value) : "–";
     $("fair-text").textContent = f ? `is the accuracy on these patients, where the bed cannot help the AI: ${pct(f.standing)} on their films standing, ${pct(f.bed)} on those in bed. 95% interval ${pct(f.low)} to ${pct(f.high)}` :
-      "The counts do not fit together: in each group the three alarm counts cannot be more than the patients.";
+      "Not ready yet. Each group needs four whole numbers and at least one patient, and its three alarm counts cannot add up to more than its patients.";
+    const alarms = (k, view) => pct((read("d" + k) + read(view + k)) / read("n" + k)), missed = (view) => pct(1 - (read("d1") + read(view + "1")) / read("n1"));
+    $("fair-both").textContent = f ? `Look behind the ${pct(f.value)}: the AI misses ${missed("c")} of the patients with the finding when they stand, and ${missed("b")} in bed. It raises a false alarm for ${alarms(0, "c")} of the others when they stand, and ${alarms(0, "b")} in bed.` : "";
     s.forEach((x, i) => {
       const k = 1 - i, who = k ? "patients with the finding" : "patients without it";
       $("more" + k).textContent = x ? signed(x.value) : "–";
       $(`more${k}-text`).textContent = x ? `alarms per 100 ${who} if they are X‑rayed in bed instead of standing (95% interval ${signed(x.low)} to ${signed(x.high)})` :
-        `The counts for ${who} do not fit together: the two alarm counts cannot be more than the patients.`;
+        `Not ready yet for the ${who}. This takes whole numbers, at least one patient, and alarm counts that do not add up to more than the patients.`;
     });
     const l = window.Count.left(read("t") / 100, read("a1") / 100, read("a0") / 100, s[0], s[1]);
     $("left").textContent = l ? pct(l.value) : "–";
-    $("left-text").textContent = l ? `is what is left of the ${pct(read("t") / 100)} in your test on other patients, if you take out the extra alarms. Read it as “at most”. 95% interval ${pct(l.low)} to ${pct(l.high)}, from the counts alone` :
-      "Nothing to correct yet. For it, give the three shares of your test in percent, from 0 to 100.";
+    $("left-text").textContent = l ? `is what is left of the ${pct(read("t") / 100)} in your test on other patients, if you take out the extra alarms.${l.value < read("t") / 100 ? " On average that is still too high." : ""} 95% interval ${pct(l.low)} to ${pct(l.high)}, from the counts alone` :
+      "Nothing to correct yet. This takes the counts of both groups and the three numbers about your test, in percent from 0 to 100.";
   }
   $("count").addEventListener("input", count); $("count").addEventListener("submit", (e) => e.preventDefault()); count();
 
@@ -123,9 +130,9 @@
     if (noTest && r.labels !== null) says.push(`Every patient in this file was X‑rayed both ways. So it holds no test to correct. But the bed cannot help the AI here either: ${pct(r.labels)}${ends(r.labels, r.labels_reach)} is what it reaches on these patients.`);
     else if (r.labels !== null) {
       const off = 100 * (r.own - r.labels), reach = 100 * (r.kind_reach || 0), size = Math.abs(off);
-      says.push(`If both groups had the same share of films in bed, the AI would reach ${pct(r.labels)}${ends(r.labels, r.labels_reach)}.`);
+      says.push(`If both groups had the same share of films in bed, the AI would reach ${pct(r.labels)}${ends(r.labels, r.labels_reach)}.${r.labels_reach === null ? ` This number has no margin and can be far off, because one group has fewer than ${LEAST} patients with a film in bed, or standing.` : ""}`);
       if (r.kind_reach !== null && size >= 0.05) says.push(`So the test is too ${off > 0 ? "kind" : "strict"} by ${size.toFixed(1)} points (${(size - reach).toFixed(1)} to ${(size + reach).toFixed(1)}).${size <= reach ? " This includes zero: the file does not show that the bed changes the test." : ""}`);
-      if (given) says.push(Math.abs(r.corrected - r.labels) > r.apart_reach ? "The same patients show only a part of the difference, by more than chance. Believe like with like." : `The same patients, X‑rayed both ways, leave ${pct(r.corrected)} (${pct(r.low)} to ${pct(r.high)}). That agrees within chance.`);
+      if (given) says.push(Math.abs(r.corrected - r.labels) > r.apart_reach ? `The same patients show ${(r.corrected - r.labels) * (r.own - r.labels) > 0 ? "only a part of" : "more than"} the difference, by more than chance. Believe like with like.` : `The same patients, X‑rayed both ways, leave ${pct(r.corrected)} (${pct(r.low)} to ${pct(r.high)}). That agrees within chance.`);
     }
     $("e-text").textContent = says.join(" ");
     const cell = (v, turn) => (v === null ? "no film" : pct(turn ? 1 - v : v));
@@ -142,6 +149,7 @@
   }
   const example = () => fetch("edema_export.csv").then((r) => { if (!r.ok) throw new Error("no example"); return r.text(); }).then((s) => show(s, "Example: oedema, NIH Clinical Center")).catch(() => {});
   $("export-file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) f.text().then((s) => show(s, f.name)); });
+  $("export-file").addEventListener("click", (e) => { e.target.value = ""; });  // so that the same file can be chosen again
   $("export-example").addEventListener("click", example); example();
 
   /* The numbers behind the charts */

@@ -1,7 +1,6 @@
-/* How many more alarms the same patients get in bed, what that leaves of an accuracy, and how the AI does on these
-   patients alone. Used by the page and by
-   tools/check_count.js. Interval of a difference of paired shares: Agresti and Min, Statistics in Medicine 2005
-   (half a patient added to each of the four cells). */
+/* How many more alarms the same patients get in bed, what that leaves of an accuracy, how the AI does on these patients
+   alone, and what the slider shows. Used by the page and by tools/check_count.js. Interval of a difference of paired
+   shares: Agresti and Min, Statistics in Medicine 2005 (half a patient added to each of the four cells). */
 (function (root) {
   const Z = 1.959964;
   function more(n, b, c) {
@@ -15,8 +14,8 @@
     if (![own, a1, a0].every((v) => v >= 0 && v <= 1) || !s1 || !s0) return null;
     const link = a1 - a0, value = own - (link / 4) * (s1.value + s0.value);
     const centre = own - (link / 4) * ((s1.low + s1.high) / 2 + (s0.low + s0.high) / 2);
-    const half = Z * Math.abs(link / 4) * Math.hypot(s1.se, s0.se);
-    return { value, low: centre - half, high: centre + half, link };
+    const half = Z * Math.abs(link / 4) * Math.hypot(s1.se, s0.se), share = (v) => Math.min(1, Math.max(0, v));
+    return { value: share(value), low: share(centre - half), high: share(centre + half), link };
   }
   /* The patients X-rayed both ways as a test of their own. In each group: n patients, a with an alarm on both films, b in
      bed only, c standing only. Each patient is one vote; the margin has two patients added on either side and takes
@@ -32,5 +31,16 @@
     const middle = (bed + standing) / 2, half = (reachOf(0.95, free) * Math.sqrt(v[0] + v[1])) / 2;
     return { value: middle, bed, standing, low: Math.max(0, middle - half), high: Math.min(1, middle + half) };
   }
-  root.Count = { more, left, fair };
+  /* The slider. The shares X-rayed in bed for a link: with the finding (sick), without it (well), and of both groups (all),
+     which stays at that of the archive (mean) as long as the link allows it. */
+  function mix(link, mean) {
+    const sick = Math.min(1, Math.max(link, mean + link / 2));
+    return { sick, well: sick - link, all: sick - link / 2 };
+  }
+  /* What the same answers of an AI reach there. r.standing, r.bed: its accuracy if everybody is X-rayed that way. */
+  function reached(r, link, mean) {
+    const accuracy = r.standing + mix(link, mean).all * (r.bed - r.standing), own = accuracy + (link / 4) * r.between;
+    return { accuracy, own, corrected: own - (link / 4) * r.within };
+  }
+  root.Count = { more, left, fair, mix, reached };
 })(typeof window === "undefined" ? module.exports : window);
