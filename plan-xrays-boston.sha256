@@ -2,3 +2,6 @@
 0f25467d4414ed043f5acce113411b81ceedfe05ba2f93b3b980b2a722a65a5e  experiments/xrays_boston.py
 53b4a753798c1d6f52056392c07ff2375370967135aabae712aef63e4dc2d959  replication/xrays_boston/replicate.py
 commit 86a09f7347b452ca6ffc3317f30f65c68afe2504 of the repository Aletheia
+
+67ea920fee82e14c1d07706f7a5ff555272ad23c512dc25d15104f3712c05375  protocol/XRAYS_BOSTON_ADDED.md
+additions of the same day, commit 44752db068d14c570853e88a46f62751417b52c5 of the repository Aletheia
